@@ -143,6 +143,46 @@ describe("test-access CLI", () => {
     );
     expect(write).not.toHaveBeenCalledWith(expect.stringContaining("machine-bootstrap-token"));
   });
+  it("opts into Matrix ownership only on the named one-shot session command", async () => {
+    const broker = vi.fn(async () => 0);
+    const dependencies = {
+      baseUrl: "https://dreambau.com/testmails/api/v1",
+      identity: "codex-m4-oriso",
+      readKeychainToken: () => "fixture-machine-token",
+      fetch: vi.fn() as unknown as typeof fetch,
+      write: vi.fn(),
+      playwrightLoginBroker: broker
+    };
+    await runTestAccessCommand(
+      ["session", "open", "oriso/dev/fixture-counsellor", "--transfer-matrix-device"], dependencies
+    );
+    expect(broker).toHaveBeenCalledWith("oriso/dev/fixture-counsellor", dependencies, true);
+  });
+
+  it("combines Matrix ownership with the strict App-TOTP switch and rejects repeats", async () => {
+    const broker = vi.fn(async () => 0);
+    const writeError = vi.fn();
+    const dependencies = {
+      baseUrl: "https://dreambau.com/testmails/api/v1",
+      identity: "agent-fixture",
+      readKeychainToken: () => "synthetic-token",
+      fetch: vi.fn() as unknown as typeof fetch,
+      write: vi.fn(),
+      writeError,
+      playwrightLoginBroker: broker
+    };
+    const account = "oriso/dev/fixture-counsellor";
+    expect(await runTestAccessCommand(
+      ["session", "open", account, "--transfer-matrix-device", "--require-app-totp"], dependencies
+    )).toBe(0);
+    expect(broker).toHaveBeenCalledWith(account, expect.objectContaining({ requireAppTotp: true }), true);
+    expect(await runTestAccessCommand(
+      ["session", "open", account, "--require-app-totp", "--require-app-totp"], dependencies
+    )).toBe(1);
+    expect(await runTestAccessCommand(["playwright-login", account, "--transfer-matrix-device"], dependencies)).toBe(1);
+    expect(broker).toHaveBeenCalledTimes(1);
+  });
+
   it("routes playwright-login without sending credentials through normal CLI output", async () => {
     const broker = vi.fn(async () => 0);
     const result = await runTestAccessCommand(

@@ -21,6 +21,7 @@ const AUTH_STATE_TIMEOUT_MS = 10_000;
 const TOTP_SAFETY_MARGIN_MS = 8_000;
 const TEST_ACCESS_GATEWAY = "https://dreambau.com/testmails/api/v1";
 const ORISO_DEV_ORIGIN = "https://dev.oriso.org";
+const BROWSER_MATRIX_DEVICE = /^ORISO_WEB_[0-9A-Z]{24}$/;
 const ORISO_LOGIN_PATHS = ["/", "/login", "/login/"];
 const ORISO_TOKEN_PATH = "/auth/realms/online-beratung/protocol/openid-connect/token";
 const APP_TOTP = "app-totp";
@@ -42,6 +43,7 @@ export interface BrowserLoginRequest {
   loginUrl: string;
   statePath: string;
   ignoreHTTPSErrors: boolean;
+  transferMatrixDevice?: boolean;
   requireAppTotp?: boolean;
   getOtp: () => Promise<string>;
   requiredAuthState?: {
@@ -52,6 +54,16 @@ export interface BrowserLoginRequest {
   // it only holds for that moment. Saving before that leaves a session whose
   // browser never unlocked and asks for a recovery key (ORISO-Frontend#1741).
   awaitChatUnlock?: ChatUnlockWait;
+}
+
+/**
+ * What a browser login proved. `secondFactor` is set only after the App-TOTP
+ * grant and readback were verified; `ownedMatrixDeviceId` only when the broker
+ * observed the issuance of the saved Matrix device and its bearer.
+ */
+export interface BrowserLoginResult {
+  secondFactor?: typeof APP_TOTP;
+  ownedMatrixDeviceId?: string;
 }
 
 export interface ChatUnlockWait {
@@ -82,7 +94,7 @@ export interface BrokerDependencies extends MachineAuthOptions {
   readKeychainToken: (identity: string) => string;
   fetch: typeof fetch;
   requireAppTotp?: boolean;
-  login?: (request: BrowserLoginRequest) => Promise<void | typeof APP_TOTP>;
+  login?: (request: BrowserLoginRequest) => Promise<BrowserLoginResult | void>;
   stateRoot?: string;
   write: (value: string) => void;
   writeError?: (value: string) => void;
@@ -379,6 +391,49 @@ async function waitForChatUnlock(
   }
 }
 
+function observeMatrixDeviceIssuance(context: BrowserContext, origin: string) {
+  const issued = new Map<string, Set<string>>();
+  const pending = new Set<Promise<void>>();
+  const observe = (response: BrowserResponse) => {
+    const url = new URL(response.url());
+    const deviceId = url.searchParams.get("deviceId");
+    if (url.origin !== origin || url.pathname !== "/service/matrix/me/token" ||
+        response.request().method() !== "GET" || response.status() !== 200 ||
+        response.fromServiceWorker() || !deviceId || !BROWSER_MATRIX_DEVICE.test(deviceId)) return;
+
+    const promise = response.json().then(value => {
+      if (value?.deviceId !== deviceId || typeof value?.accessToken !== "string" || !value.accessToken) return;
+      const tokens = issued.get(deviceId) ?? new Set<string>();
+      tokens.add(value.accessToken);
+      issued.set(deviceId, tokens);
+    }).catch(() => {
+      // No issuance proof if the response could not be read.
+    }).finally(() => pending.delete(promise));
+    pending.add(promise);
+  };
+  context.on("response", observe);
+
+  return async (state: Awaited<ReturnType<BrowserContext["storageState"]>>) => {
+    context.off("response", observe);
+    if (pending.size > 0) {
+      const deadline = new AbortController();
+      try {
+        await Promise.race([
+          Promise.all(pending),
+          delay(1_000, undefined, { signal: deadline.signal })
+        ]);
+      } finally {
+        deadline.abort();
+      }
+    }
+
+    const storage = state.origins.find(entry => entry.origin === origin)?.localStorage;
+    const deviceId = storage?.find(entry => entry.name === "matrix_device_id")?.value;
+    const token = storage?.find(entry => entry.name === "matrix_access_token")?.value;
+    return deviceId && token && issued.get(deviceId)?.has(token) ? deviceId : undefined;
+  };
+}
+
 function isOrisoLoginPage(url: URL, origin: string) {
   return url.origin === origin && ORISO_LOGIN_PATHS.includes(url.pathname)
     && !url.username && !url.password && !url.search && !url.hash;
@@ -523,6 +578,7 @@ async function saveVerifiedAppState(page: Page, request: BrowserLoginRequest, or
     throw new AppTotpVerificationError("The verified ORISO Dev App-TOTP session could not be restored");
   }
   await writeFile(request.statePath, JSON.stringify(state), { mode: 0o600, flag: "wx" });
+  return state;
 }
 
 export async function playwrightLogin(request: BrowserLoginRequest) {
@@ -536,6 +592,10 @@ export async function playwrightLogin(request: BrowserLoginRequest) {
     throw error;
   });
   try {
+    const applicationOrigin = new URL(request.loginUrl).origin;
+    const ownedMatrixDevice = request.transferMatrixDevice
+      ? observeMatrixDeviceIssuance(context, applicationOrigin)
+      : undefined;
     const page = await context.newPage();
     const matrix = request.awaitChatUnlock ? trackMatrixTraffic(page) : undefined;
     const failedResponses: string[] = [];
@@ -552,7 +612,6 @@ export async function playwrightLogin(request: BrowserLoginRequest) {
         if (response.status() >= 400) failedResponses.push(`${response.status()} ${new URL(response.url()).pathname}`);
       });
     }
-    const applicationOrigin = new URL(request.loginUrl).origin;
     const privateOrigin = request.requireAppTotp ? applicationOrigin : undefined;
     await page.goto(request.loginUrl, { waitUntil: "domcontentloaded" });
     if (privateOrigin && !isOrisoLoginPage(new URL(page.url()), privateOrigin)) {
@@ -601,8 +660,8 @@ export async function playwrightLogin(request: BrowserLoginRequest) {
       await page.waitForURL((url) => isOrisoAppPage(url, privateOrigin),
         { waitUntil: "domcontentloaded", timeout: FIELD_TIMEOUT_MS });
       if (request.awaitChatUnlock && matrix) await waitForChatUnlock(page, request.awaitChatUnlock, matrix);
-      await saveVerifiedAppState(page, request, privateOrigin, token);
-      return APP_TOTP;
+      const state = await saveVerifiedAppState(page, request, privateOrigin, token);
+      return { secondFactor: APP_TOTP, ownedMatrixDeviceId: await ownedMatrixDevice?.(state) } satisfies BrowserLoginResult;
     }
 
     const postLoginNavigation = page.waitForURL(
@@ -672,7 +731,8 @@ export async function playwrightLogin(request: BrowserLoginRequest) {
     }
     if (request.awaitChatUnlock && matrix) await waitForChatUnlock(page, request.awaitChatUnlock, matrix);
     // IndexedDB carries the unlocked chat keys into the reused session.
-    await context.storageState({ path: request.statePath, indexedDB: Boolean(request.awaitChatUnlock) });
+    const state = await context.storageState({ path: request.statePath, indexedDB: Boolean(request.awaitChatUnlock) });
+    return { ownedMatrixDeviceId: await ownedMatrixDevice?.(state) } satisfies BrowserLoginResult;
   } finally {
     try {
       await context.close();
@@ -682,7 +742,11 @@ export async function playwrightLogin(request: BrowserLoginRequest) {
   }
 }
 
-export async function runPlaywrightLoginBroker(accountId: string, dependencies: BrokerDependencies) {
+export async function runPlaywrightLoginBroker(
+  accountId: string,
+  dependencies: BrokerDependencies,
+  transferMatrixDevice = false
+) {
   const writeError = dependencies.writeError ?? ((value: string) => process.stderr.write(value));
   const cleanUpLater = dependencies.scheduleCleanup ?? scheduleCleanup;
   const secrets: string[] = [];
@@ -712,6 +776,10 @@ export async function runPlaywrightLoginBroker(accountId: string, dependencies: 
     if (requireAppTotp && (account.project !== scope.project || account.environment !== scope.environment
       || !isOrisoLoginPage(new URL(account.loginUrl), ORISO_DEV_ORIGIN))) {
       throw new AppTotpVerificationError("The catalog account does not use the canonical ORISO Dev counselling app");
+    }
+    if (transferMatrixDevice && (account.project !== "oriso" || account.environment !== "dev" ||
+        new URL(account.loginUrl).origin !== ORISO_DEV_ORIGIN)) {
+      throw new Error("Matrix device transfer requires a scoped ORISO Dev account");
     }
     secrets.push(account.username);
 
@@ -752,18 +820,21 @@ export async function runPlaywrightLoginBroker(accountId: string, dependencies: 
       return code;
     };
 
-    const factor = await (dependencies.login ?? playwrightLogin)({
+    const result = await (dependencies.login ?? playwrightLogin)({
       proxy,
       username: account.username,
       password,
       loginUrl: account.loginUrl,
       statePath,
+      transferMatrixDevice,
       ignoreHTTPSErrors: account.environment === "local" || account.environment === "pre-dev",
       ...(requireAppTotp ? { requireAppTotp } : {}),
       getOtp,
       requiredAuthState: account.project === "oriso" ? ORISO_REQUIRED_AUTH_STATE : undefined,
       awaitChatUnlock: account.project === "oriso" ? ORISO_CHAT_UNLOCK_WAIT : undefined
     });
+    const factor = result ? result.secondFactor : undefined;
+    const ownedMatrixDeviceId = result ? result.ownedMatrixDeviceId : undefined;
     if (requireAppTotp && factor !== APP_TOTP) {
       throw new AppTotpVerificationError("The browser did not verify App-TOTP");
     }
@@ -775,6 +846,7 @@ export async function runPlaywrightLoginBroker(accountId: string, dependencies: 
       accountId,
       storageState: statePath,
       expiresAt: new Date(now.getTime() + STATE_TTL_MS).toISOString(),
+      ownedMatrixDeviceId: transferMatrixDevice ? ownedMatrixDeviceId : undefined,
       ...(requireAppTotp ? { secondFactor: factor } : {})
     })}\n`);
     return 0;

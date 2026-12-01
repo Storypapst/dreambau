@@ -127,9 +127,11 @@ export async function runTestAccessCommand(args: string[], dependencies: CliDepe
   if (["help", "--help", "-h"].includes(args[0])) {
     dependencies.write(`usage: test-access <list|lookup|get|enroll-totp|otp|mail|env|doctor|sync|session open|run|renew> ...
 
-Browser session: session open <account-id> [--require-app-totp]
+Browser session: session open <account-id> [--require-app-totp] [--transfer-matrix-device]
 Alias: playwright-login <account-id> [--require-app-totp]
 App-TOTP verification is available for the canonical ORISO Dev counselling app.
+One-shot ORISO Dev login: session open <account-id> --transfer-matrix-device
+Returns the ID only when the broker can prove that it issued the saved Matrix device.
 Private OTP lookup: otp <account-id> --source totp [--json]
 
 Operator renewal: renew --operator-host <SSH host> [--days 1..90] [--dry-run]
@@ -152,14 +154,21 @@ network-proxy permits only https://dreambau.com/testmails/api/v1.
   const isSessionOpen = args[0] === "session" && args[1] === "open";
   if (args[0] === "playwright-login" || isSessionOpen) {
     const [accountId = "", ...options] = args.slice(isSessionOpen ? 2 : 1);
-    if (accountId.startsWith("--") || (options.length > 0
-      && (options.length !== 1 || options[0] !== "--require-app-totp"))) {
+    // Each switch at most once; Matrix device transfer only on the named one-shot session command.
+    const allowed = isSessionOpen ? ["--require-app-totp", "--transfer-matrix-device"] : ["--require-app-totp"];
+    if (accountId.startsWith("--") || new Set(options).size !== options.length
+      || options.some((option) => !allowed.includes(option))) {
       const writeError = dependencies.writeError ?? ((value: string) => process.stderr.write(value));
-      writeError("usage: test-access session open <account-id> [--require-app-totp]\n");
+      writeError("usage: test-access session open <account-id> [--require-app-totp] [--transfer-matrix-device]\n");
       return 1;
     }
-    const brokerDependencies: BrokerDependencies = options.length ? { ...dependencies, requireAppTotp: true } : dependencies;
-    return (dependencies.playwrightLoginBroker ?? runPlaywrightLoginBroker)(accountId, brokerDependencies);
+    const requireAppTotp = options.includes("--require-app-totp");
+    const transferMatrixDevice = options.includes("--transfer-matrix-device");
+    const brokerDependencies: BrokerDependencies = requireAppTotp ? { ...dependencies, requireAppTotp: true } : dependencies;
+    const broker = dependencies.playwrightLoginBroker ?? runPlaywrightLoginBroker;
+    return transferMatrixDevice
+      ? broker(accountId, brokerDependencies, true)
+      : broker(accountId, brokerDependencies);
   }
   return runTestAccessCli(args, dependencies);
 }
