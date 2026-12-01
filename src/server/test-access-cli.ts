@@ -20,6 +20,7 @@ export interface ApiRequest {
   method?: "POST";
   body?: Record<string, unknown>;
   requiresTotpSecret?: true;
+  verifyTotpFor?: string;
 }
 
 function option(args: string[], name: string) {
@@ -28,11 +29,13 @@ function option(args: string[], name: string) {
 }
 
 function positional(args: string[]) {
-  const options = new Set(["--project", "--environment", "--role", "--version", "--status", "--topics", "--note", "--email"]);
+  const options = new Set(["--project", "--environment", "--role", "--version", "--status", "--topics", "--note", "--email", "--source"]);
   const switches = new Set(["--json", "--repair"]);
   const values: string[] = [];
+  const sources: Array<string | undefined> = [];
   for (let index = 0; index < args.length; index += 1) {
     if (options.has(args[index])) {
+      if (args[index] === "--source") sources.push(args[index + 1]);
       index += 1;
       continue;
     }
@@ -40,11 +43,14 @@ function positional(args: string[]) {
     if (args[index].startsWith("--")) throw new Error(`unknown option: ${args[index]}`);
     values.push(args[index]);
   }
-  return values;
+  return { values, sources };
 }
 
 export function buildApiRequest(args: string[], _baseUrl: string): ApiRequest {
-  const [command, id, ...terms] = positional(args);
+  const { values: [command, id, ...terms], sources } = positional(args);
+  if (sources.length && (sources.length !== 1 || command !== "otp" || sources[0] !== "totp" || terms.length)) {
+    throw new Error("Use otp <account-id> --source totp [--json]");
+  }
   if (command === "list") {
     const query = new URLSearchParams();
     for (const [flag, key] of [["--project", "project"], ["--environment", "environment"], ["--role", "role"]] as const) {
@@ -95,6 +101,9 @@ export function buildApiRequest(args: string[], _baseUrl: string): ApiRequest {
       requiresTotpSecret: true
     };
   }
+  if (command === "otp" && sources.length) {
+    return { path: `/accounts/${encoded}/otp?source=totp`, output: args.includes("--json") ? "json" : "otp", verifyTotpFor: id };
+  }
   const query = terms.length ? `?${new URLSearchParams({ query: terms.join(" ") })}` : "";
   if (command === "otp") return { path: `/accounts/${encoded}/otp${query}`, output: args.includes("--json") ? "json" : "otp" };
   if (command === "mail") return { path: `/accounts/${encoded}/mail/latest${query}`, output: "json" };
@@ -118,8 +127,12 @@ export async function runTestAccessCommand(args: string[], dependencies: CliDepe
   if (["help", "--help", "-h"].includes(args[0])) {
     dependencies.write(`usage: test-access <list|lookup|get|enroll-totp|otp|mail|env|doctor|sync|session open|run|renew> ...
 
+Browser session: session open <account-id> [--require-app-totp] [--transfer-matrix-device]
+Alias: playwright-login <account-id> [--require-app-totp]
+App-TOTP verification is available for the canonical ORISO Dev counselling app.
 One-shot ORISO Dev login: session open <account-id> --transfer-matrix-device
 Returns the ID only when the broker can prove that it issued the saved Matrix device.
+Private OTP lookup: otp <account-id> --source totp [--json]
 
 Operator renewal: renew --operator-host <SSH host> [--days 1..90] [--dry-run]
 Uses independent SSH operator authorization; no machine bearer is used.
@@ -140,10 +153,20 @@ network-proxy permits only https://dreambau.com/testmails/api/v1.
   if (args[0] === "run") return runTestRunCli(args.slice(1), dependencies);
   const isSessionOpen = args[0] === "session" && args[1] === "open";
   if (args[0] === "playwright-login" || isSessionOpen) {
-    const accountId = isSessionOpen ? args[2] ?? "" : args[1] ?? "";
-    const brokerDependencies: BrokerDependencies = dependencies;
+    const [accountId = "", ...options] = args.slice(isSessionOpen ? 2 : 1);
+    // Each switch at most once; Matrix device transfer only on the named one-shot session command.
+    const allowed = isSessionOpen ? ["--require-app-totp", "--transfer-matrix-device"] : ["--require-app-totp"];
+    if (accountId.startsWith("--") || new Set(options).size !== options.length
+      || options.some((option) => !allowed.includes(option))) {
+      const writeError = dependencies.writeError ?? ((value: string) => process.stderr.write(value));
+      writeError("usage: test-access session open <account-id> [--require-app-totp] [--transfer-matrix-device]\n");
+      return 1;
+    }
+    const requireAppTotp = options.includes("--require-app-totp");
+    const transferMatrixDevice = options.includes("--transfer-matrix-device");
+    const brokerDependencies: BrokerDependencies = requireAppTotp ? { ...dependencies, requireAppTotp: true } : dependencies;
     const broker = dependencies.playwrightLoginBroker ?? runPlaywrightLoginBroker;
-    return isSessionOpen && args.slice(3).includes("--transfer-matrix-device")
+    return transferMatrixDevice
       ? broker(accountId, brokerDependencies, true)
       : broker(accountId, brokerDependencies);
   }
@@ -170,7 +193,17 @@ export async function runTestAccessCli(args: string[], dependencies: CliDependen
     });
     if (!response.ok) throw new Error(`Test Access API failed with HTTP ${response.status}`);
     const body = await http.json(response);
-    if (request.output === "secret") {
+    if (request.verifyTotpFor) {
+      const attested = z.object({
+        accountId: z.literal(request.verifyTotpFor),
+        source: z.literal("totp"),
+        code: z.string().regex(/^\d{6}$/),
+        generatedAt: z.iso.datetime(),
+        expiresAt: z.iso.datetime()
+      }).refine(value => Date.parse(value.expiresAt) > Date.parse(value.generatedAt)).parse(body);
+      dependencies.write(request.output === "json" ? `${JSON.stringify(attested, null, 2)}\n` : `${attested.code}\n`);
+    }
+    else if (request.output === "secret") {
       const { secret } = z.object({ secret: z.string() }).passthrough().parse(body);
       dependencies.write(`${secret}\n`);
     }

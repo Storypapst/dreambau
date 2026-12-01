@@ -276,7 +276,7 @@ describe("Playwright login broker", () => {
     const login = vi.fn(async ({ statePath }: { statePath: string }) => {
       await import("node:fs/promises").then(({ writeFile }) =>
         writeFile(statePath, JSON.stringify({ accessToken })));
-      return deviceId;
+      return { ownedMatrixDeviceId: deviceId };
     });
     try {
       const status = await runPlaywrightLoginBroker(accountId, {
@@ -935,7 +935,7 @@ describe("ORISO chat unlock before saving the session", () => {
     const statePath = join(await mkdtemp(join(tmpdir(), "playwright-chat-unlock-")), "state.json");
     try {
       const started = Date.now();
-      const ownedMatrixDeviceId = await playwrightLogin({
+      const { ownedMatrixDeviceId } = await playwrightLogin({
         username: "test-counsellor",
         password: "test-password",
         loginUrl: `http://127.0.0.1:${address.port}/login`,

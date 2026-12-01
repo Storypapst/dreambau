@@ -9,6 +9,15 @@ import { describe, expect, it, vi } from "vitest";
 import { buildApiRequest, runTestAccessCli, runTestAccessCommand } from "../src/server/test-access-cli.js";
 
 describe("test-access CLI", () => {
+  it("keeps a literal source option name when it is the value of a sync note", () => {
+    const body = buildApiRequest(["sync", "oriso/dev/example", "--version", "2.02", "--note", "--source"], "").body;
+    expect(body?.notes).toBe("--source");
+  });
+
+  it("rejects duplicate source options for a TOTP lookup", () => {
+    expect(() => buildApiRequest(["otp", "oriso/dev/example", "--source", "totp", "--source", "totp"], ""))
+      .toThrow("Use otp <account-id> --source totp [--json]");
+  });
   it.each([
     {
       name: "list with file provider", args: ["list", "--project", "oriso", "--environment", "dev"],
@@ -150,6 +159,30 @@ describe("test-access CLI", () => {
     expect(broker).toHaveBeenCalledWith("oriso/dev/fixture-counsellor", dependencies, true);
   });
 
+  it("combines Matrix ownership with the strict App-TOTP switch and rejects repeats", async () => {
+    const broker = vi.fn(async () => 0);
+    const writeError = vi.fn();
+    const dependencies = {
+      baseUrl: "https://dreambau.com/testmails/api/v1",
+      identity: "agent-fixture",
+      readKeychainToken: () => "synthetic-token",
+      fetch: vi.fn() as unknown as typeof fetch,
+      write: vi.fn(),
+      writeError,
+      playwrightLoginBroker: broker
+    };
+    const account = "oriso/dev/fixture-counsellor";
+    expect(await runTestAccessCommand(
+      ["session", "open", account, "--transfer-matrix-device", "--require-app-totp"], dependencies
+    )).toBe(0);
+    expect(broker).toHaveBeenCalledWith(account, expect.objectContaining({ requireAppTotp: true }), true);
+    expect(await runTestAccessCommand(
+      ["session", "open", account, "--require-app-totp", "--require-app-totp"], dependencies
+    )).toBe(1);
+    expect(await runTestAccessCommand(["playwright-login", account, "--transfer-matrix-device"], dependencies)).toBe(1);
+    expect(broker).toHaveBeenCalledTimes(1);
+  });
+
   it("routes playwright-login without sending credentials through normal CLI output", async () => {
     const broker = vi.fn(async () => 0);
     const result = await runTestAccessCommand(
@@ -168,6 +201,26 @@ describe("test-access CLI", () => {
       "oriso/pre-dev/test-consultant-001",
       expect.objectContaining({ identity: "codex-m4-oriso" })
     );
+  });
+
+  it.each([["session", "open"], ["playwright-login"]])("routes the strict App-TOTP switch through %j", async (...command) => {
+    const broker = vi.fn(async () => 0);
+    const writeError = vi.fn();
+    const dependencies = {
+      baseUrl: "https://dreambau.com/testmails/api/v1",
+      identity: "agent-fixture",
+      readKeychainToken: () => "synthetic-token",
+      fetch: vi.fn() as unknown as typeof fetch,
+      write: vi.fn(),
+      writeError,
+      playwrightLoginBroker: broker
+    };
+    const account = "oriso/dev/fixture";
+    expect(await runTestAccessCommand([...command, account, "--require-app-totp"], dependencies)).toBe(0);
+    expect(broker).toHaveBeenCalledWith(account, expect.objectContaining({ requireAppTotp: true }));
+    expect(await runTestAccessCommand([...command, account, "--require-app-top"], dependencies)).toBe(1);
+    expect(broker).toHaveBeenCalledTimes(1);
+    expect(writeError).toHaveBeenCalledWith(expect.stringContaining("--require-app-totp"));
   });
 
   it("builds list, get, OTP, mail and env URLs without embedding a token", () => {
@@ -253,6 +306,48 @@ describe("test-access CLI", () => {
       });
       expect(result).toBe(0);
       expect(output).toEqual([expected]);
+    }
+  });
+
+  it("exposes the explicit account-bound TOTP API through the private CLI", async () => {
+    const accountId = "oriso/dev/fixture-counsellor";
+    const baseUrl = "https://dreambau.com/testmails/api/v1";
+    const response = {
+      accountId, source: "totp", code: "123456",
+      generatedAt: "2026-11-07T20:01:00.000Z", expiresAt: "2026-11-07T20:01:30.000Z"
+    };
+    const output: string[] = [];
+    const fetchMock = vi.fn(async url => {
+      expect(url).toBe(`${baseUrl}/accounts/${encodeURIComponent(accountId)}/otp?source=totp`);
+      return Response.json({ ...response, unrelatedField: "private-upstream-canary" });
+    });
+    const result = await runTestAccessCommand(["otp", accountId, "--source", "totp", "--json"], {
+      baseUrl, identity: "fixture-machine", readKeychainToken: () => "fixture-token",
+      fetch: fetchMock, write: value => output.push(value), writeError: () => {}
+    });
+    expect(result).toBe(0);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(output.map(value => JSON.parse(value))).toEqual([response]);
+  });
+
+  it("prints no code when the broker cannot attest the requested source and account", async () => {
+    const accountId = "oriso/dev/fixture-counsellor";
+    const response = {
+      accountId, source: "totp", code: "123456",
+      generatedAt: "2026-11-07T20:01:00.000Z", expiresAt: "2026-11-07T20:01:30.000Z"
+    };
+    for (const patch of [{ source: undefined }, { source: "mail" }, { accountId: "oriso/dev/foreign" }, { expiresAt: response.generatedAt }]) {
+      const write = vi.fn();
+      const writeError = vi.fn();
+      const fetchMock = vi.fn(async () => Response.json({ ...response, ...patch }));
+      const result = await runTestAccessCli(["otp", accountId, "--source", "totp"], {
+        baseUrl: "https://dreambau.com/testmails/api/v1", identity: "fixture-machine", readKeychainToken: () => "fixture-token",
+        fetch: fetchMock, write, writeError
+      });
+      expect(result).toBe(1);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(write).not.toHaveBeenCalled();
+      expect(writeError).toHaveBeenCalledWith("Test Access API returned an invalid response\n");
     }
   });
 
