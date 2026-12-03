@@ -118,8 +118,9 @@ describe("machine Test Access management API", () => {
     });
   });
 
-  it("enrolls TOTP only with the dedicated action and returns no seed", async () => {
+  it.each(["encoded", "split"])("enrolls TOTP with the dedicated action through a %s account path", async (pathForm) => {
     const record = appRecord();
+    const accountPath = pathForm === "encoded" ? encodeURIComponent(record.id) : record.id;
     const writer: RegistryWriter = {
       async enrollTotp(expected, totpSecret, updatedAt) {
         expect(totpSecret).toBe(seed);
@@ -133,7 +134,7 @@ describe("machine Test Access management API", () => {
       records: [record]
     });
     const response = await request(allowed)
-      .post(`/testmails/api/v1/accounts/${encodeURIComponent(record.id)}/totp`)
+      .post(`/testmails/api/v1/accounts/${accountPath}/totp`)
       .set("Authorization", `Bearer ${token}`)
       .send({ totpSecret: seed });
     expect(response.status).toBe(200);
@@ -146,7 +147,7 @@ describe("machine Test Access management API", () => {
 
     const denied = target({ actions: ["accounts:read"], writer, records: [appRecord()] });
     const forbidden = await request(denied)
-      .post(`/testmails/api/v1/accounts/${encodeURIComponent(record.id)}/totp`)
+      .post(`/testmails/api/v1/accounts/${accountPath}/totp`)
       .set("Authorization", `Bearer ${token}`)
       .send({ totpSecret: seed });
     expect(forbidden.status).toBe(403);

@@ -118,19 +118,20 @@ export function createTestAccessRouter(options: {
     totpSecret: z.string().trim().min(16).max(256)
   }).strict();
 
-  router.post("/accounts/:id/totp", async (req, res, next) => {
+  router.post(["/accounts/:id/totp", `${splitAccountPath}/totp`], async (req, res, next) => {
     const identity = res.locals.machineIdentity as MachineIdentity;
     if (!machineCan(identity, "accounts:totp:write")) return res.status(403).json({ error: "action_denied" });
     if (!options.registryWriter) return res.status(503).json({ error: "totp_enrollment_unavailable" });
     let release: (() => Promise<void>) | null = null;
     try {
-      let match = await scopedRecord(String(req.params.id), identity);
+      const accountId = brokerAccountId(req.params);
+      let match = await scopedRecord(accountId, identity);
       if (!match || (match.kind !== "app-user" && match.kind !== "admin")) {
         return res.status(404).json({ error: "account_not_found" });
       }
       release = await acquireAccountMutationLock(options.databasePath ?? ":memory:", `${match.environment}:${match.email?.trim().toLowerCase()}`);
       if (!release) return res.status(409).json({ error: "oriso_account_mutation_in_progress" });
-      match = await scopedRecord(String(req.params.id), identity);
+      match = await scopedRecord(accountId, identity);
       if (!match || (match.kind !== "app-user" && match.kind !== "admin")) return res.status(404).json({ error: "account_not_found" });
       const parsed = enrollmentSchema.parse(req.body);
       const result = await enrollTotpForRecord({
@@ -150,11 +151,11 @@ export function createTestAccessRouter(options: {
     } finally { await release?.(); }
   });
 
-  router.post("/accounts/:id/catalog", async (req, res, next) => {
+  router.post(["/accounts/:id/catalog", `${splitAccountPath}/catalog`], async (req, res, next) => {
     const identity = res.locals.machineIdentity as MachineIdentity;
     if (!machineCan(identity, "accounts:sync")) return res.status(403).json({ error: "action_denied" });
     try {
-      const match = await scopedRecord(String(req.params.id), identity);
+      const match = await scopedRecord(brokerAccountId(req.params), identity);
       if (!match) return res.status(404).json({ error: "account_not_found" });
       if (!match.email || !isKnownSyntheticEmail(match.email, options.accounts())) {
         return res.status(409).json({ error: "synthetic_account_not_found" });

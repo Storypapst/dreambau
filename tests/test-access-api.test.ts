@@ -68,7 +68,7 @@ function app(mailReader?: TestMailReader) {
 }
 
 describe("test access API v1", () => {
-  it("syncs an exact synthetic email into the Springfield catalog and records secret-free usage", async () => {
+  it.each(["encoded", "split"])("syncs a synthetic email and records secret-free usage through a %s account path", async (pathForm) => {
     const database = createDatabase(path.join(mkdtempSync(path.join(tmpdir(), "catalog-sync-")), "test.sqlite"));
     const abe = account("abe.simpson@dreambau.de", "mailbox-password-never-returned");
     const record: TestAccessRecord = {
@@ -114,8 +114,9 @@ describe("test access API v1", () => {
       }]
     });
 
+    const accountPath = pathForm === "encoded" ? encodeURIComponent(record.id) : record.id;
     const response = await request(target)
-      .post(`/testmails/api/v1/accounts/${encodeURIComponent(record.id)}/catalog`)
+      .post(`/testmails/api/v1/accounts/${accountPath}/catalog`)
       .set("Authorization", `Bearer ${orisoToken}`)
       .send({
         applicationVersion: "2.02",
