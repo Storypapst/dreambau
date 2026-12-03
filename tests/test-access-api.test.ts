@@ -216,7 +216,7 @@ describe("test access API v1", () => {
         environments: ["pre-dev"],
         expiresAt: "2099-01-01T00:00:00.000Z",
         revokedAt: null
-      }]
+      }, identity("oriso-other-environment", orimoToken, "oriso")]
     });
     const list = await request(target)
       .get("/testmails/api/v1/accounts?project=oriso&environment=pre-dev")
@@ -235,6 +235,22 @@ describe("test access API v1", () => {
       .set("Authorization", `Bearer ${orisoToken}`);
     expect(secret.status).toBe(200);
     expect(secret.body).toEqual({ id: record.id, secret: record.secret });
+
+    const proxyPath = `/testmails/api/v1/accounts/${record.id}/secret`;
+    const proxySecret = await request(target).get(proxyPath).set("Authorization", `Bearer ${orisoToken}`);
+    expect(proxySecret.status).toBe(200);
+    expect(proxySecret.headers["cache-control"]).toBe("no-store");
+    expect(proxySecret.body).toEqual(secret.body);
+    expect((await request(target).get(proxyPath)).status).toBe(401);
+    const outOfScope = await request(target).get(proxyPath).set("Authorization", `Bearer ${orimoToken}`);
+    expect(outOfScope.status).toBe(404);
+    expect(outOfScope.body).toEqual({ error: "account_not_found" });
+
+    const missing = await request(target)
+      .get("/testmails/api/v1/accounts/oriso/pre-dev/unknown/secret")
+      .set("Authorization", `Bearer ${orisoToken}`);
+    expect(missing.status).toBe(404);
+    expect(missing.body).toEqual({ error: "account_not_found" });
   });
 
   it("generates TOTP from the scoped record without calling the mailbox reader", async () => {
@@ -284,6 +300,12 @@ describe("test access API v1", () => {
     expect(verified.status).toBe(200);
     expect(verified.headers["cache-control"]).toBe("no-store");
     expect(verified.body).toEqual({ ...response.body, accountId: record.id, source: "totp" });
+    const proxyPath = `/testmails/api/v1/accounts/${record.id}/otp?source=totp`;
+    const proxyOtp = await request(target).get(proxyPath).set("Authorization", `Bearer ${orisoToken}`);
+    expect(proxyOtp.status).toBe(200);
+    expect(proxyOtp.headers["cache-control"]).toBe("no-store");
+    expect(proxyOtp.body).toEqual(verified.body);
+    expect((await request(target).get(proxyPath)).status).toBe(401);
     expect(mailCalled).toBe(false);
     expect(JSON.stringify(verified.body)).not.toContain(record.totpSecret);
   });

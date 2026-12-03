@@ -35,6 +35,17 @@ function projectFor(account: AccountRecord, metadataProject: string): TestProjec
   return "dreambau";
 }
 
+const splitAccountPath = "/accounts/:project/:environment/:account";
+
+// Some HTTP proxies decode encoded slashes before forwarding the URL.
+function brokerAccountId({ id, project, environment, account }: express.Request["params"]) {
+  if (typeof id === "string") return id;
+  const segments = [project, environment, account];
+  return segments.every((segment) => typeof segment === "string" && segment && !segment.includes("/"))
+    ? segments.join("/")
+    : null;
+}
+
 function idFor(account: AccountRecord) {
   return `mailbox:${account.email}`;
 }
@@ -71,7 +82,8 @@ export function createTestAccessRouter(options: {
     now: options.now
   }));
 
-  const scopedRecord = async (id: string, identity: MachineIdentity) => {
+  const scopedRecord = async (id: string | null, identity: MachineIdentity) => {
+    if (id === null) return null;
     const match = await options.registryProvider.get(id);
     if (!match || !identity.projects.includes(match.project) || !identity.environments.includes(match.environment)) return null;
     return match;
@@ -265,13 +277,11 @@ export function createTestAccessRouter(options: {
     }
   });
 
-  router.get("/accounts/:id/secret", async (req, res, next) => {
+  router.get(["/accounts/:id/secret", `${splitAccountPath}/secret`], async (req, res, next) => {
     const identity = res.locals.machineIdentity as MachineIdentity;
     try {
-      const match = await options.registryProvider.get(String(req.params.id));
-      if (!match || !identity.projects.includes(match.project) || !identity.environments.includes(match.environment)) {
-        return res.status(404).json({ error: "account_not_found" });
-      }
+      const match = await scopedRecord(brokerAccountId(req.params), identity);
+      if (!match) return res.status(404).json({ error: "account_not_found" });
       res.set("Cache-Control", "no-store");
       recordAccess(match, identity, "secret_requested");
       res.json({ id: match.id, secret: match.secret });
@@ -318,10 +328,10 @@ export function createTestAccessRouter(options: {
     }
   });
 
-  router.get("/accounts/:id/otp", async (req, res, next) => {
+  router.get(["/accounts/:id/otp", `${splitAccountPath}/otp`], async (req, res, next) => {
     const identity = res.locals.machineIdentity as MachineIdentity;
     try {
-      const match = await scopedRecord(String(req.params.id), identity);
+      const match = await scopedRecord(brokerAccountId(req.params), identity);
       if (!match) return res.status(404).json({ error: "account_not_found" });
       const parsed = otpQuery.safeParse(req.query);
       if (!parsed.success) return res.status(400).json({ error: "invalid_query" });
