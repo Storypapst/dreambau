@@ -5,7 +5,7 @@ import { contentTypeForEntry } from "../processing.js";
 import { objectKey, reportEntryKey, ObjectNotFoundError, type ObjectStore } from "../storage.js";
 import type { EvidenceStore } from "../store.js";
 import { escapeAttribute, escapeHtml, renderNotFound, renderPage } from "./html.js";
-import { accountLabel, berlinTime, testedByLabel, ticketUrl, groupByTicket } from "../run-context.js";
+import { accountLabel, berlinTime, environmentLabels, groupByTicket, testedByLabel, ticketUrl } from "../run-context.js";
 
 /** Window used when relaying a stored object, so no download is buffered whole. */
 const streamWindowBytes = 4 * 1024 * 1024;
@@ -14,13 +14,6 @@ const streamWindowBytes = 4 * 1024 * 1024;
  * The public surface. It reads nothing but published runs, sets no cookies and
  * hands out no bucket address: every byte is relayed from storage by key.
  */
-
-const environmentLabels: Record<EvidenceRun["environment"], string> = {
-  local: "Local",
-  "pre-dev": "Pre-Dev",
-  dev: "Dev",
-  "production-test": "Production test"
-};
 
 const sourceLabels: Record<EvidenceRun["source"], string> = {
   codex: "Codex",

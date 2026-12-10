@@ -26,6 +26,7 @@ import {
   type TestAccount
 } from "../model.js";
 import { multipartChunkSize } from "../security.js";
+import { berlinDate, environmentLabels } from "../run-context.js";
 import { renderComment } from "./comment.js";
 import { createGatewayClient, GatewayError, type GatewayClient } from "./client.js";
 import { detectGitHubRepository, detectGitHubLogin, GitContextError, resolveTarget, type CommandRunner } from "./git.js";
@@ -57,11 +58,15 @@ export interface CliDependencies extends MachineAuthOptions {
   clientFactory?: (options: { baseUrl: string; token: string; authMode?: string; fetch: typeof fetch }) => GatewayClient;
   /** Process environment, read only to name who tested; tests pass their own. */
   env?: Record<string, string | undefined>;
+  /** Clock for the dated QA title; tests pass their own. */
+  now?: () => Date;
 }
 
 const usage = `usage: dreambau-evidence <command> [options]
 
   upload <files...>   upload evidence and optionally publish it to the pull request
+  qa <files...>       QA-internal upload: ORISO on Dev by default, dated title,
+                      requires --ticket and --account, names the tester
   publish <run-id>    publish an uploaded run and write the pull request comment
   status <run-id>     show a run, its files and any quarantine findings
   archive <run-id>    remove public reachability for a run
@@ -290,7 +295,73 @@ async function uploadOneFile(
   return completed.file;
 }
 
-async function runUpload(args: string[], dependencies: CliDependencies, client: GatewayClient): Promise<number> {
+/** "01-fe2883-call-start.png" → "01 fe2883 call start": a readable caption when none is given. */
+export function captionFromFilename(path: string): string {
+  // "@" and ":" never reach a public caption: no e-mail address, no GitHub mention.
+  return basename(path).replace(/\.[^.]+$/, "").replace(/[-_@:]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 400);
+}
+
+/**
+ * The QA-internal path. It fills what a QA session tends to forget or type by
+ * hand (project, environment, source, the date in the title, a caption per
+ * file) and refuses an upload that would not say who tested, with which
+ * accounts and for which tickets.
+ */
+async function runQa(args: string[], dependencies: CliDependencies, client: GatewayClient): Promise<number> {
+  const env = dependencies.env ?? {};
+  if (parseTickets(args).length === 0) throw new Error("qa needs at least one --ticket (e.g. --ticket FE#2883), up to 10");
+  if (parseAccounts(args).length === 0) {
+    throw new Error("qa needs at least one --account <display name>=<role> for every test account used (never an e-mail or password)");
+  }
+  // QA runs name the session or person explicitly; the cloud-session fallback is not enough here.
+  if (!option(args, "--tested-by")?.trim() && !env.EVIDENCE_TESTED_BY?.trim()) {
+    throw new Error("qa needs --tested-by <session or person> (or EVIDENCE_TESTED_BY)");
+  }
+  const title = option(args, "--title")?.trim();
+  if (!title) throw new Error("qa needs --title <what was tested>");
+  const environmentValue = option(args, "--environment") ?? "dev";
+  const environment = z.enum(evidenceEnvironments).safeParse(environmentValue);
+  if (!environment.success) throw new Error(`--environment must be one of ${evidenceEnvironments.join(", ")}, got "${environmentValue}"`);
+  const prefix = `QA ${environmentLabels[environment.data]} ${berlinDate((dependencies.now ?? (() => new Date()))())}: `;
+  if (prefix.length + title.length > 200) {
+    throw new Error(`--title is too long: "${prefix}" is added, which leaves ${200 - prefix.length} characters`);
+  }
+  // Rebuilt option by option, so a value that happens to read "qa" or
+  // "--title" is never mistaken for the command or the option.
+  const rest: string[] = ["upload"];
+  let commandSeen = false;
+  for (let index = 0; index < args.length; index += 1) {
+    const value = args[index];
+    if (valueOptions.has(value)) {
+      rest.push(value, value === "--title" ? prefix + title : args[index + 1]);
+      index += 1;
+    } else if (!commandSeen && !value.startsWith("--")) {
+      commandSeen = true;
+    } else {
+      rest.push(value);
+    }
+  }
+  const withDefault = (name: string, value: string) => { if (option(args, name) === undefined) rest.push(name, value); };
+  withDefault("--project", "oriso");
+  withDefault("--environment", environment.data);
+  withDefault("--source", env.CLAUDECODE || env.CLAUDE_CODE_REMOTE_SESSION_ID ? "claude" : "manual");
+  if (!flag(rest, "--draft")) rest.push("--draft");
+  const code = await runUpload(rest, dependencies, client, {
+    captionFor: option(args, "--caption") === undefined ? captionFromFilename : undefined,
+    explicitPullRequestOnly: true
+  });
+  if (code === 0 && option(args, "--pr") === undefined) {
+    dependencies.writeError("the run is private; the team sees it in Testmails → Test runs & Evidence\n");
+  }
+  return code;
+}
+
+async function runUpload(
+  args: string[],
+  dependencies: CliDependencies,
+  client: GatewayClient,
+  extra: { captionFor?: (path: string) => string; explicitPullRequestOnly?: boolean } = {}
+): Promise<number> {
   const paths = positionals(args).slice(1);
   if (paths.length === 0) throw new Error("upload requires at least one file");
   const draft = flag(args, "--draft");
@@ -301,7 +372,8 @@ async function runUpload(args: string[], dependencies: CliDependencies, client: 
   const target = resolveTarget(dependencies.runCommand, {
     explicitPullRequest: explicit === undefined ? undefined : Number(explicit),
     allowOlderCommit: flag(args, "--allow-older-commit"),
-    draft
+    draft,
+    explicitOnly: extra.explicitPullRequestOnly
   });
 
   const parsed = uploadOptionsSchema.parse({
@@ -327,7 +399,7 @@ async function runUpload(args: string[], dependencies: CliDependencies, client: 
   const files: EvidenceFile[] = [];
   for (const path of paths) {
     // A file named after one of the run's tickets ("01-fe2883-…") is filed under it.
-    files.push(await uploadOneFile(client, dependencies, run.id, path, caption,
+    files.push(await uploadOneFile(client, dependencies, run.id, path, extra.captionFor?.(path) ?? caption,
       kind ?? detectKind(basename(path)), ticketInFilename(basename(path), tickets)));
   }
 
@@ -560,6 +632,7 @@ export async function runEvidenceCommand(args: string[], dependencies: CliDepend
     const client = factory({ baseUrl: dependencies.baseUrl, token: http.token, authMode: http.authMode, fetch: http.fetch });
 
     if (command === "upload") return await runUpload(args, dependencies, client);
+    if (command === "qa") return await runQa(args, dependencies, client);
     if (command === "watch") return await runWatchCommand(args, dependencies, client);
     const runId = positionals(args)[1];
     if (!runId) throw new Error(`${command} requires a run id`);

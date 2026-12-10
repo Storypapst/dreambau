@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadEvidenceConfig } from "../../src/evidence/config.js";
 import { commentMarker } from "../../src/evidence/cli/comment.js";
 import {
+  captionFromFilename,
   contentTypeFor,
   detectKind,
   positionals,
@@ -52,7 +53,7 @@ function startGateway(): Promise<string> {
       id: "evidence-m4-oriso",
       tokenHash: createHash("sha256").update(token).digest("hex"),
       projects: ["oriso"],
-      environments: ["pre-dev"],
+      environments: ["pre-dev", "dev"],
       actions: ["evidence:upload", "evidence:publish", "evidence:read", "evidence:archive"],
       expiresAt: "2027-01-01T00:00:00.000Z",
       revokedAt: null
@@ -543,6 +544,82 @@ describe("tickets", () => {
     expect(await runEvidenceCommand(uploadArgs(writeScreenshot(), args), dependencies(baseUrl, { env: {} }))).toBe(1);
     expect(stderr.join("")).toContain("at most 10 tickets");
     expect(store.listRuns({ state: "processing" })).toHaveLength(0);
+  });
+});
+
+describe("qa: one call for a QA-internal session", () => {
+  const qaArgs = (files: string[], extra: string[] = []) => [
+    "qa", ...files,
+    "--title", "Live-Chat & Anklopfen",
+    "--result", "FAIL",
+    "--ticket", "FE#2883", "--ticket", "US#1903",
+    "--account", "marge.simpson-trail.ist=Beratende",
+    "--account", "robbe_aven_9676=Ratsuchende",
+    ...extra
+  ];
+  const noPullRequest = (overrides: Partial<CliDependencies> = {}) => dependencies(baseUrl, {
+    env: { CLAUDE_CODE_REMOTE_SESSION_ID: "session_012oHuLzNsrEvoLLBX2mydy4" },
+    now: () => new Date("2026-12-10T20:34:00.000Z"),
+    runCommand: (command, args) => {
+      if (command === "gh" && args[1]?.includes("/pulls")) return { code: 0, stdout: "[]", stderr: "" };
+      return dependencies(baseUrl).runCommand(command, args);
+    },
+    ...overrides
+  });
+
+  it("dates the title, defaults to ORISO on Dev, and records tester, accounts and tickets", async () => {
+    const code = await runEvidenceCommand(qaArgs([writeScreenshot("01-fe2883-call-start.png")], ["--tested-by", "[Arbeit] QA Dev: Live-Chat"]), noPullRequest());
+    expect(code).toBe(0);
+    const [run] = store.listRuns({ state: "processing" });
+    expect(run).toMatchObject({
+      project: "oriso", environment: "dev", source: "claude", result: "FAIL", pullRequestNumber: null,
+      title: "QA Dev 10 Dec 2026: Live-Chat & Anklopfen",
+      testedBy: "[Arbeit] QA Dev: Live-Chat",
+      tickets: ["FE#2883", "US#1903"],
+      testAccounts: [{ displayName: "marge.simpson-trail.ist", role: "Beratende" }, { displayName: "robbe_aven_9676", role: "Ratsuchende" }]
+    });
+    expect(store.listFiles(run.id)[0].caption).toBe("01 fe2883 call start");
+    expect(stderr.join("")).toContain("Testmails");
+  });
+
+  it("refuses a QA upload that does not say which accounts or tickets it covers", async () => {
+    const withoutAccounts = qaArgs([writeScreenshot()]).filter((value, index, all) => value !== "--account" && all[index - 1] !== "--account");
+    expect(await runEvidenceCommand(withoutAccounts, noPullRequest())).toBe(1);
+    expect(stderr.join("")).toContain("--account");
+    stderr = [];
+    const withoutTickets = qaArgs([writeScreenshot()]).filter((value, index, all) => value !== "--ticket" && all[index - 1] !== "--ticket");
+    expect(await runEvidenceCommand(withoutTickets, noPullRequest())).toBe(1);
+    expect(stderr.join("")).toContain("--ticket");
+  });
+
+  it("refuses when nobody is named as the tester, even inside a cloud session", async () => {
+    expect(await runEvidenceCommand(qaArgs([writeScreenshot()]), noPullRequest())).toBe(1);
+    expect(stderr.join("")).toContain("--tested-by");
+  });
+
+  it("does not attach the run to the branch's open pull request", async () => {
+    const code = await runEvidenceCommand(qaArgs([writeScreenshot()], ["--tested-by", "Frank"]), dependencies(baseUrl, { env: {} }));
+    expect(code).toBe(0);
+    expect(store.listRuns({ state: "processing" })[0].pullRequestNumber).toBeNull();
+    expect(stderr.join("")).toContain("the run is private");
+  });
+
+  it("keeps @ and : out of a caption taken from a file name", () => {
+    expect(captionFromFilename("/tmp/login-marge@trail.ist:ok.png")).toBe("login marge trail.ist ok");
+    expect(captionFromFilename("01-fe2883_call-start.png")).toBe("01 fe2883 call start");
+  });
+
+  it("explains a title that is too long once the date is added, and a wrong environment", async () => {
+    const longTitle = qaArgs([writeScreenshot()], ["--tested-by", "Frank"]).map((value, index, all) => all[index - 1] === "--title" ? "x".repeat(190) : value);
+    expect(await runEvidenceCommand(longTitle, noPullRequest())).toBe(1);
+    expect(stderr.join("")).toMatch(/--title is too long: "QA Dev 10 Dec 2026: " is added, which leaves \d+ characters/);
+    expect(await runEvidenceCommand(qaArgs([writeScreenshot()], ["--tested-by", "Frank", "--environment", "staging"]), noPullRequest())).toBe(1);
+    expect(stderr.join("")).toContain("--environment must be one of local, pre-dev, dev, production-test");
+  });
+
+  it("writes September as Sep in the title", async () => {
+    await runEvidenceCommand(qaArgs([writeScreenshot()], ["--tested-by", "Frank"]), noPullRequest({ now: () => new Date("2026-09-10T10:00:00.000Z") }));
+    expect(store.listRuns({ state: "processing" })[0].title).toBe("QA Dev 10 Sep 2026: Live-Chat & Anklopfen");
   });
 });
 
