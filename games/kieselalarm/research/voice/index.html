@@ -1,0 +1,153 @@
+<title>Kieselalarm Stimmtest</title>
+<meta name="claude:search" content="Listening comparison for a German children's spelling game: ten hard words, each playable in several text-to-speech voices and in several slow variants. Tap a button to hear a clip; each clip shows whether automatic speech recognition understood the word. Dark green game palette with large tap targets, like a hearing test sheet.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a listening test sheet for a children's game, read by one decider on an iPhone
+   IDEA a hearing-test card: each word is a row of big play pads, each pad tells you what a machine heard
+   PICTURE the word cards themselves, words set large with their play pads
+   COLOUR game palette: deep green ground, cream ink, lime for the recommendation, rose for misheard
+   TYPE Barlow Condensed (the game's face) + Barlow
+   LAYOUT title + 3-line verdict, then word cards one per row; on a phone pads wrap two per line */
+:root{color-scheme:dark;--bg:#101912;--panel:#19251b;--panel2:#213023;--ink:#f4f4dc;--muted:#b6c3b1;--line:#3d5340;--lime:#e7f289;--mint:#85e4bc;--rose:#ff9a79}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(22px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+h1,h2,.word{font-family:'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:-.01em;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,6vw,52px)}
+h2{font-size:30px;margin-bottom:12px}
+.lead{max-width:62ch;color:var(--muted);margin:10px 0 0}
+.verdict{margin-top:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px}
+.verdict div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.verdict b{display:block;color:var(--lime);font-family:'Barlow Condensed',sans-serif;font-size:22px;line-height:1.1;margin-bottom:4px}
+.key{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;color:var(--muted);font-size:14px}
+.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+.key .ok::before{background:var(--mint)}.key .bad::before{background:var(--rose)}.key .rec::before{background:var(--lime)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;display:grid;grid-template-columns:200px 1fr;gap:6px 20px}
+.word{font-size:40px}
+.hint{color:var(--muted);font-size:14px;margin-top:6px}
+.all{margin-top:10px;background:none;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font:600 14px Barlow,sans-serif;cursor:pointer}
+.grp{display:grid;grid-template-columns:76px 1fr;gap:8px;align-items:start;padding-block:6px}
+.grp+.grp{border-top:1px solid var(--line)}
+.glabel{font-family:'Barlow Condensed',sans-serif;font-size:19px;color:var(--muted);padding-top:12px}
+.pads{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pad{display:flex;gap:10px;align-items:center;text-align:left;background:var(--panel2);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:9px 10px;min-height:54px;cursor:pointer;font:inherit}
+.pad:hover{border-color:var(--muted)}
+.pad:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.pad.rec{border-color:var(--lime)}
+.pad.on{background:var(--lime);color:#101912;border-color:var(--lime)}
+.pad.on .heard{color:#26361f}
+.ico{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center}
+.pad.on .ico{background:#101912;color:var(--lime)}
+.ico svg{width:12px;height:12px}
+.pt{display:block;font-weight:600;font-size:15px;line-height:1.2}
+.heard{display:block;font-size:13px;color:var(--mint)}
+.heard.bad{color:var(--rose)}
+.heard.na{color:var(--muted)}
+.tbl{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+ul{padding-left:1.2em;margin:6px 0}li{margin-bottom:6px}
+.foot{color:var(--muted);font-size:14px}
+@media(max-width:760px){.card{grid-template-columns:1fr}.two{grid-template-columns:1fr}}
+@media(max-width:600px){.grp{grid-template-columns:1fr}.glabel{padding-top:2px}.pads{grid-template-columns:1fr 1fr}.pad{padding:8px}.ico{width:26px;height:26px}table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+
+<header class="band"><div class="wrap">
+  <h1>Kieselalarm Stimmtest</h1>
+  <p class="lead">Zehn schwere Wörter, jede Stimme und jede Langsam-Variante zum Antippen. Unter jedem Knopf steht, was eine automatische Spracherkennung (Whisper) gehört hat. Grün heißt richtig erkannt, rosa heißt verhört.</p>
+  <div class="verdict">
+    <div><b>Normal: ElevenLabs „Sarah“</b>Deutlich hellere s-, sch- und ß-Laute als Thorsten heute. 9 von 10 sofort erkannt.</div>
+    <div><b>Langsam: Stimme spricht selbst langsam</b>Sarah mit Tempo 0,7 wurde als einzige Variante 10 von 10 erkannt. Kein Dehnen der fertigen Aufnahme.</div>
+    <div><b>Silben: nur als Extra-Hilfe</b>Silben mit Pausen klingen abgehackt und werden als Wort nicht erkannt. Gut für den Tipp, nicht als normales Vorlesen.</div>
+  </div>
+  <div class="key"><span class="rec">Empfehlung (gelber Rand)</span><span class="ok">Erkennung richtig</span><span class="bad">Erkennung falsch</span></div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap" id="cards"></div></main>
+
+<section class="band" style="background:var(--panel)"><div class="wrap">
+  <h2>Was gemessen wurde</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Variante</th><th>Erkannt</th><th>Höhen (s/sch)</th><th>Eindruck aus den Messwerten</th></tr></thead>
+    <tbody id="score"></tbody>
+  </table></div>
+  <p class="foot">„Höhen“: wie laut der Anteil über 5 kHz ist, gemittelt über Spur, Wiese, Mäuse und Straße. Dort liegen s, sch und ß. Je näher an 0, desto heller und schärfer. Ein Kind ist keine Spracherkennung: die Zahlen zeigen Richtungen, hören müsst ihr selbst.</p>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>Kosten</h2>
+    <ul id="cost"></ul>
+  </div>
+  <div>
+    <h2>Offene Fragen</h2>
+    <ul>
+      <li>Hört ein Kind (7–10) Sarah wirklich besser? Bitte 2–3 Kinder die Zeile „Normal“ blind vergleichen lassen.</li>
+      <li>Weibliche oder männliche Stimme? Getestet ist nur eine ElevenLabs-Stimme pro Modell.</li>
+      <li>Lizenz: vor dem Bauen schriftlich klären, ob Ausgaben über fal in einer App weitergegeben werden dürfen (siehe README).</li>
+    </ul>
+  </div>
+</div></section>
+
+<script>
+{
+const WORDS={bibliothek:["Bibliothek","Sprich langsam Bi-bli-o-thek."],spur:["Spur","Den schp-Laut am Anfang schreibst du sp."],verraten:["verraten","Ver endet mit r und raten beginnt mit r."],hand:["Hand","Sprich die Mehrzahl „Hände“. Jetzt hörst du das d."],wiese:["Wiese","Zieh das i in die Länge."],katze:["Katze","Nach dem kurzen a hörst du einen z-Laut."],strasse:["Straße","Das a klingt lang. Darauf folgt ein ß."],maeuse:["Mäuse","Aus au wird in der Mehrzahl äu."],fahren:["fahren","Nach dem langen a ein h."],fahrrad:["Fahrrad","„Fahr“ endet mit r. „Rad“ beginnt auch mit r."]};
+const HEARD={"bibliothek": {"el-v2-sarah_normal": "Bibliothek", "el-v2-sarah_slow-speed070": "Bibliothek", "el-v2-sarah_stretch068": "Bibliothek", "el-v2-sarah_syllables-pauses": "", "el-v2-sarah_syllables": "Bei Blit und Deck.", "el-v3-laura_normal": "Bibliothek.", "minimax-26hd_normal": "Bibliothek", "minimax-26hd_syllables": "Bli. E. O. Tech.", "thorsten_normal": "Bibliothek", "thorsten_stretch068": "Bibliothek"}, "fahren": {"el-v2-sarah_normal": "Fahren", "el-v2-sarah_slow-speed070": "fahren", "el-v2-sarah_stretch068": "fahren", "el-v3-laura_normal": "Farn.", "minimax-26hd_normal": "fahren", "thorsten_normal": "Fahren.", "thorsten_stretch068": "fahren"}, "fahrrad": {"el-v2-sarah_normal": "Fahrrad", "el-v2-sarah_slow-speed070": "Fahrrad", "el-v2-sarah_stretch068": "Fahrrad", "el-v2-sarah_syllables-pauses": "", "el-v2-sarah_syllables": "Fahrrad", "el-v3-laura_normal": "Fahrrad.", "minimax-26hd_normal": "Fahrrad", "minimax-26hd_syllables": "war, rad.", "thorsten_normal": "Fahrrad", "thorsten_stretch068": "Fahrrad"}, "hand": {"el-v2-sarah_carrier-context": "Hunt", "el-v2-sarah_carrier-spoken": "Die Hand. Hand.", "el-v2-sarah_normal": "Hand", "el-v2-sarah_slow-speed070": "Hand", "el-v2-sarah_stretch068": "Hand", "el-v3-laura_normal": "Hand", "minimax-26hd_normal": "Hand.", "thorsten_normal": "Hand.", "thorsten_stretch068": "Hand"}, "katze": {"el-v2-sarah_normal": "Katze", "el-v2-sarah_slow-speed070": "Katze.", "el-v2-sarah_stretch068": "Katze", "el-v2-sarah_syllables-pauses": "", "el-v2-sarah_syllables": "Cat. Sir.", "el-v3-laura_normal": "Katze", "minimax-26hd_normal": "Katze", "thorsten_normal": "Katze", "thorsten_stretch068": "Katze."}, "maeuse": {"el-v2-sarah_normal": "Mäuse", "el-v2-sarah_slow-speed070": "Mäuse", "el-v2-sarah_stretch068": "Mäuse", "el-v2-sarah_syllables-pauses": "", "el-v2-sarah_syllables": "MAU-C", "el-v3-laura_normal": "Moise", "minimax-26hd_normal": "Mäuse", "thorsten_normal": "Mäuse", "thorsten_stretch068": "Mäuse"}, "spur": {"el-v2-sarah_carrier-context": "Spur", "el-v2-sarah_carrier-spoken": "Die Spur im Schnee – Spur", "el-v2-sarah_normal": "Spur", "el-v2-sarah_slow-speed070": "Spur.", "el-v2-sarah_stretch068": "Spur", "el-v3-laura_normal": "Spur", "minimax-26hd_normal": "I-Doll-S", "thorsten_normal": "Spur", "thorsten_stretch068": "Spur"}, "strasse": {"el-v2-sarah_normal": "Straße", "el-v2-sarah_slow-speed070": "Straße", "el-v2-sarah_stretch068": "Straße", "el-v3-laura_normal": "Straße", "minimax-26hd_normal": "Straße", "thorsten_normal": "Straß.", "thorsten_stretch068": "Straße"}, "verraten": {"el-v2-sarah_normal": "Verraten?", "el-v2-sarah_slow-speed070": "Verraten", "el-v2-sarah_stretch068": "Verraten", "el-v2-sarah_syllables-pauses": "", "el-v2-sarah_syllables": "Wer, Ra, Ten.", "el-v3-laura_normal": "Verrate.", "minimax-26hd_normal": "Verraten", "thorsten_normal": "Verraten", "thorsten_stretch068": "Verraten"}, "wiese": {"el-v2-sarah_normal": "Visa", "el-v2-sarah_slow-speed070": "Wiese", "el-v2-sarah_stretch068": "Wiese", "el-v3-laura_normal": "Wies.", "minimax-26hd_normal": "Wiese", "thorsten_normal": "Wiese", "thorsten_stretch068": "Wiese"}};
+const V={
+ "thorsten_normal":["Thorsten (heute)","n"],
+ "el-v2-sarah_normal":["Sarah · ElevenLabs v2","n",1],
+ "el-v3-laura_normal":["Laura · ElevenLabs v3","n"],
+ "minimax-26hd_normal":["MiniMax 2.6 HD","n"],
+ "thorsten_stretch068":["Thorsten gedehnt (heute)","s"],
+ "el-v2-sarah_stretch068":["Sarah gedehnt","s"],
+ "el-v2-sarah_slow-speed070":["Sarah spricht langsam","s",1],
+ "el-v2-sarah_syllables":["Silben, kurze Pausen","x"],
+ "el-v2-sarah_syllables-pauses":["Silben, lange Pausen","x"],
+ "minimax-26hd_syllables":["Silben · MiniMax","x"],
+ "el-v2-sarah_carrier-spoken":["Mit Satz davor","x"],
+ "el-v2-sarah_carrier-context":["Satz nur als Kontext","x"]};
+const GROUPS=[["n","Normal"],["s","Langsam"],["x","Extra"]];
+const norm=t=>t.toLowerCase().replace(/[^a-zäöüß ]/g,"").trim();
+const play='<svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>';
+const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+function heard(slug,v){
+  const h=HEARD[slug][v]||"", w=WORDS[slug][0];
+  if(v.includes("syllables")||v.includes("carrier-spoken")) return h?`<span class="heard na">hörte: ${esc(h)}</span>`:`<span class="heard na">nicht geprüft</span>`;
+  const ok=norm(h)===norm(w);
+  return `<span class="heard ${ok?"":"bad"}">${ok?"✓ erkannt":"hörte: "+esc(h)}</span>`;
+}
+document.getElementById("cards").innerHTML=Object.keys(WORDS).map(slug=>{
+  const have=HEARD[slug];
+  const groups=GROUPS.map(([g,label])=>{
+    const pads=Object.keys(V).filter(v=>V[v][1]===g&&v in have).map(v=>`<button class="pad${V[v][2]?" rec":""}" data-src="samples/${slug}_${v}.mp3" id="p-${slug}-${v}">
+      <span class="ico">${play}</span><span><span class="pt">${V[v][0]}</span>${heard(slug,v)}</span></button>`).join("");
+    return pads?`<div class="grp"><div class="glabel">${label}</div><div class="pads">${pads}</div></div>`:"";
+  }).join("");
+  return `<article class="card"><div><div class="word">${WORDS[slug][0]}</div><div class="hint">Tipp im Spiel: ${WORDS[slug][1]}</div>
+    <button class="all" data-slug="${slug}">Normal nacheinander ▸</button></div><div>${groups}</div></article>`;
+}).join("");
+
+const audio=new Audio(); let queue=[];
+function mark(btn){document.querySelectorAll(".pad.on").forEach(b=>b.classList.remove("on")); if(btn) btn.classList.add("on");}
+function start(btn){audio.src=btn.dataset.src; mark(btn); audio.play().catch(()=>mark(null));}
+audio.addEventListener("ended",()=>{ if(queue.length){const b=queue.shift(); setTimeout(()=>start(b),450);} else mark(null); });
+document.addEventListener("click",e=>{
+  const p=e.target.closest(".pad"); if(p){queue=[]; start(p); return;}
+  const a=e.target.closest(".all"); if(a){queue=[...a.closest(".card").querySelectorAll(".grp:first-child .pad")]; start(queue.shift());}
+});
+
+const rows=[["Thorsten (heute)","thorsten_normal","−23,7 dB","dumpf: s und sch fast weg"],["Sarah · ElevenLabs v2","el-v2-sarah_normal","−10,2 dB","hell und deutlich",1],["Laura · ElevenLabs v3","el-v3-laura_normal","−13,1 dB","schwankt: mal 0,7 s, mal 2,6 s lang"],["MiniMax 2.6 HD","minimax-26hd_normal","−14,0 dB","„Spur“ wurde buchstabiert"],["Thorsten gedehnt (heute)","thorsten_stretch068","wie Thorsten","heutiger Stand: das Dumpfe bleibt, nur länger"],["Sarah gedehnt","el-v2-sarah_stretch068","wie Sarah","Dehnen kann kurze Laute (t, k) verwischen: bitte anhören"],["Sarah spricht langsam","el-v2-sarah_slow-speed070","wie Sarah","natürlich, jedes Wort erkannt",1]];
+document.getElementById("score").innerHTML=rows.map(([n,v,hi,t,rec])=>{
+  const ks=Object.keys(WORDS).filter(s=>v in HEARD[s]);
+  const ok=ks.filter(s=>norm(HEARD[s][v])===norm(WORDS[s][0])).length;
+  return `<tr><td${rec?' style="color:var(--lime);font-weight:600"':""}>${n}</td><td class="n">${ok} / ${ks.length}</td><td class="n">${hi}</td><td>${t}</td></tr>`;
+}).join("");
+document.getElementById("cost").innerHTML=__COST__.map(t=>`<li>${t}</li>`).join("");
+}
+</script>
