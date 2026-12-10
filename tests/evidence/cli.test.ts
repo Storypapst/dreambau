@@ -492,13 +492,16 @@ describe("who tested and with which accounts", () => {
   it("shortens a long workflow name instead of failing the upload", async () => {
     const env = { GITHUB_ACTIONS: "true", GITHUB_WORKFLOW: "w".repeat(200), GITHUB_RUN_ID: "1" };
     expect(await runEvidenceCommand(uploadArgs(writeScreenshot()), dependencies(baseUrl, { env }))).toBe(0);
-    expect(store.listRuns({ state: "processing" })[0].testedBy).toHaveLength(160);
+    const label = store.listRuns({ state: "processing" })[0].testedBy!;
+    expect(label).toHaveLength(160);
+    expect(label.endsWith(" run 1")).toBe(true);
   });
 
   it("refuses an e-mail address in an account before contacting the gateway", async () => {
     const fetchSpy = vi.fn(fetch);
     expect(await runEvidenceCommand(uploadArgs(writeScreenshot(), ["--account", "marge@example.org=Beratende"]), dependencies(baseUrl, { env: {}, fetch: fetchSpy }))).toBe(1);
     expect(stderr.join("")).toContain("never an e-mail address");
+    expect(stderr.join("")).not.toContain("marge@example.org");
     expect(store.listRuns({ state: "processing" })).toHaveLength(0);
   });
 
@@ -512,6 +515,14 @@ describe("who tested and with which accounts", () => {
     expect(bodies).toHaveLength(1);
     expect(bodies[0]).not.toContain("testedBy");
     expect(bodies[0]).not.toContain("testAccounts");
+  });
+
+  it("refuses --account without a value and never echoes a rejected value", async () => {
+    expect(await runEvidenceCommand([...uploadArgs(writeScreenshot()), "--account"], dependencies(baseUrl, { env: {} }))).toBe(1);
+    expect(stderr.join("")).toContain("--account needs a value");
+    stderr = [];
+    expect(await runEvidenceCommand(uploadArgs(writeScreenshot(), ["--account", "user:secretpw"]), dependencies(baseUrl, { env: {} }))).toBe(1);
+    expect(stderr.join("")).not.toContain("secretpw");
   });
 
   it("refuses an account without a role instead of guessing one", async () => {

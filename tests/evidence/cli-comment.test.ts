@@ -198,14 +198,14 @@ describe("run context in the comment", () => {
     });
     expect(body).toContain("Tested by: QA Dev: Live\\-Chat");
     expect(body).toContain("Test accounts: marge\\.simpson (Beratende), robbe\\_aven (Ratsuchende)");
-    expect(body).toContain("Tested at: 22 Jul 2026, 11:00 (Berlin)");
+    expect(body).toContain("Recorded at: 22 Jul 2026, 11:00 (Berlin)");
   });
 
   it("says plainly when nobody recorded who tested", () => {
     const body = render([file()]);
     expect(body).toContain("Tested by: not recorded");
     expect(body).not.toContain("Test accounts:");
-    expect(body).toContain("Tested at: 22 Jul 2026, 11:00 (Berlin)");
+    expect(body).toContain("Recorded at: 22 Jul 2026, 11:00 (Berlin)");
   });
 });
 

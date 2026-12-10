@@ -103,7 +103,10 @@ function option(args: string[], name: string): string | undefined {
 function options(args: string[], name: string): string[] {
   const values: string[] = [];
   for (let index = 0; index < args.length; index += 1) {
-    if (args[index] === name && index + 1 < args.length) values.push(args[index + 1]);
+    if (args[index] !== name) continue;
+    const value = args[index + 1];
+    if (value === undefined || value.startsWith("--")) throw new Error(`${name} needs a value`);
+    values.push(value);
   }
   return values;
 }
@@ -120,7 +123,10 @@ export function resolveTestedBy(args: string[], env: Record<string, string | und
   const session = env.CLAUDE_CODE_REMOTE_SESSION_ID?.trim();
   if (session) return `Claude cloud session …${session.slice(-8)}`;
   if (env.GITHUB_ACTIONS === "true" && env.GITHUB_WORKFLOW && env.GITHUB_RUN_ID) {
-    return `GitHub Actions ${env.GITHUB_WORKFLOW} run ${env.GITHUB_RUN_ID}`.replaceAll("@", "").slice(0, 160);
+    // The run id is kept whole; only the workflow name is shortened.
+    const suffix = ` run ${env.GITHUB_RUN_ID}`.replaceAll("@", "");
+    const prefix = `GitHub Actions ${env.GITHUB_WORKFLOW}`.replaceAll("@", "");
+    return prefix.slice(0, Math.max(0, 160 - suffix.length)) + suffix;
   }
   return null;
 }
@@ -134,11 +140,12 @@ export function parseAccounts(args: string[]): TestAccount[] {
     const displayName = value.slice(0, separator).trim();
     const role = value.slice(separator + 1).trim();
     if (separator <= 0 || !displayName || !role) {
-      throw new Error(`--account expects <display name>=<role>, got "${value}"`);
+      // The rejected value is not echoed: it may be a password typed by mistake.
+      throw new Error("--account expects <display name>=<role>");
     }
     const parsed = testAccountSchema.safeParse({ displayName, role });
     if (!parsed.success) {
-      throw new Error(`--account "${value}": use a display name and a role, never an e-mail address or a password`);
+      throw new Error("--account: use a display name and a role, never an e-mail address or a password (\"@\" and \":\" are refused)");
     }
     return parsed.data;
   });
@@ -422,7 +429,10 @@ async function runWatchCommand(args: string[], dependencies: CliDependencies, cl
           const message = messageFor(error);
           // A quarantine is final for this file; anything else may be transient.
           // A 4xx other than a rate limit will fail the same way on every retry.
-          const refused = error instanceof GatewayError && error.status >= 400 && error.status < 500 && error.status !== 429;
+          // A recording that grew after settling ends in 409 upload_incomplete and
+          // succeeds on the next sweep, so conflicts and rate limits stay retryable.
+          const refused = error instanceof GatewayError && error.status >= 400 && error.status < 500
+            && error.status !== 409 && error.status !== 429;
           return { ok: false, message, retryable: !refused && !/quarantined/i.test(message) };
         }
       },
