@@ -17,6 +17,7 @@ import {
   createRunInputSchema,
   maxTestAccounts,
   maxRunTickets,
+  ticketInFilename,
   ticketKey,
   ticketSchema,
   testAccountSchema,
@@ -108,7 +109,10 @@ function option(args: string[], name: string): string | undefined {
 function options(args: string[], name: string): string[] {
   const values: string[] = [];
   for (let index = 0; index < args.length; index += 1) {
-    if (args[index] === name && index + 1 < args.length) values.push(args[index + 1]);
+    if (args[index] !== name) continue;
+    const value = args[index + 1];
+    if (value === undefined || value.startsWith("--")) throw new Error(`${name} needs a value`);
+    values.push(value);
   }
   return values;
 }
@@ -125,7 +129,10 @@ export function resolveTestedBy(args: string[], env: Record<string, string | und
   const session = env.CLAUDE_CODE_REMOTE_SESSION_ID?.trim();
   if (session) return `Claude cloud session …${session.slice(-8)}`;
   if (env.GITHUB_ACTIONS === "true" && env.GITHUB_WORKFLOW && env.GITHUB_RUN_ID) {
-    return `GitHub Actions ${env.GITHUB_WORKFLOW} run ${env.GITHUB_RUN_ID}`.replaceAll("@", "").slice(0, 160);
+    // The run id is kept whole; only the workflow name is shortened.
+    const suffix = ` run ${env.GITHUB_RUN_ID}`.replaceAll("@", "");
+    const prefix = `GitHub Actions ${env.GITHUB_WORKFLOW}`.replaceAll("@", "");
+    return prefix.slice(0, Math.max(0, 160 - suffix.length)) + suffix;
   }
   return null;
 }
@@ -139,11 +146,12 @@ export function parseAccounts(args: string[]): TestAccount[] {
     const displayName = value.slice(0, separator).trim();
     const role = value.slice(separator + 1).trim();
     if (separator <= 0 || !displayName || !role) {
-      throw new Error(`--account expects <display name>=<role>, got "${value}"`);
+      // The rejected value is not echoed: it may be a password typed by mistake.
+      throw new Error("--account expects <display name>=<role>");
     }
     const parsed = testAccountSchema.safeParse({ displayName, role });
     if (!parsed.success) {
-      throw new Error(`--account "${value}": use a display name and a role, never an e-mail address or a password`);
+      throw new Error("--account: use a display name and a role, never an e-mail address or a password (\"@\" and \":\" are refused)");
     }
     return parsed.data;
   });
@@ -233,7 +241,8 @@ async function uploadOneFile(
   runId: string,
   path: string,
   caption: string,
-  kind: EvidenceKind
+  kind: EvidenceKind,
+  ticket: string | null = null
 ): Promise<EvidenceFile> {
   const filename = basename(path);
   const byteSize = dependencies.fileSize(path);
@@ -241,7 +250,7 @@ async function uploadOneFile(
   for (let offset = 0; offset < byteSize; offset += multipartChunkSize) {
     digest.update(dependencies.readChunk(path, offset, multipartChunkSize));
   }
-  const initialised = await client.initFile(runId, {
+  const body = {
     kind,
     filename,
     caption,
@@ -249,9 +258,21 @@ async function uploadOneFile(
     byteSize,
     sha256: digest.digest("hex"),
     head: dependencies.readChunk(path, 0, 4096).toString("base64")
-  });
+  };
+  let initialised: Awaited<ReturnType<GatewayClient["initFile"]>>;
+  try {
+    initialised = await client.initFile(runId, { ...body, ...(ticket ? { ticket } : {}) });
+  } catch (error) {
+    // A gateway without per-file tickets refuses the key as invalid_file;
+    // the file then goes up untagged instead of failing the whole upload.
+    if (!ticket || !(error instanceof GatewayError) || error.status !== 400 || error.code !== "invalid_file") throw error;
+    dependencies.writeError(`${filename}: the gateway does not store file tickets yet; uploading it without ${ticket}\n`);
+    initialised = await client.initFile(runId, body);
+  }
   if (initialised.deduplicated) {
-    dependencies.writeError(`${filename}: identical file already in this run, reusing it\n`);
+    const other = initialised.file.ticket && ticket && initialised.file.ticket !== ticket
+      ? ` (it stays under ${initialised.file.ticket}, not ${ticket})` : "";
+    dependencies.writeError(`${filename}: identical file already in this run, reusing it${other}\n`);
     return initialised.file;
   }
 
@@ -377,7 +398,9 @@ async function runUpload(
   const kind = kindOverride ? z.enum(evidenceKinds).parse(kindOverride) : null;
   const files: EvidenceFile[] = [];
   for (const path of paths) {
-    files.push(await uploadOneFile(client, dependencies, run.id, path, extra.captionFor?.(path) ?? caption, kind ?? detectKind(basename(path))));
+    // A file named after one of the run's tickets ("01-fe2883-…") is filed under it.
+    files.push(await uploadOneFile(client, dependencies, run.id, path, extra.captionFor?.(path) ?? caption,
+      kind ?? detectKind(basename(path)), ticketInFilename(basename(path), tickets)));
   }
 
   if (!flag(args, "--publish")) {
@@ -483,7 +506,8 @@ async function runWatchCommand(args: string[], dependencies: CliDependencies, cl
           const file = await uploadOneFile(
             client, dependencies, run.id, path,
             option(args, "--caption") ?? "",
-            detectKind(basename(path))
+            detectKind(basename(path)),
+            ticketInFilename(basename(path), tickets)
           );
           if (!target.pullRequest) {
             return { ok: true, publicUrl: null, runId: run.id };
@@ -494,7 +518,10 @@ async function runWatchCommand(args: string[], dependencies: CliDependencies, cl
           const message = messageFor(error);
           // A quarantine is final for this file; anything else may be transient.
           // A 4xx other than a rate limit will fail the same way on every retry.
-          const refused = error instanceof GatewayError && error.status >= 400 && error.status < 500 && error.status !== 429;
+          // A recording that grew after settling ends in 409 upload_incomplete and
+          // succeeds on the next sweep, so conflicts and rate limits stay retryable.
+          const refused = error instanceof GatewayError && error.status >= 400 && error.status < 500
+            && error.status !== 409 && error.status !== 429;
           return { ok: false, message, retryable: !refused && !/quarantined/i.test(message) };
         }
       },

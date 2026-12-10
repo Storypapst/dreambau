@@ -232,3 +232,16 @@ describe("run tickets", () => {
     }
   });
 });
+
+describe("ticketInFilename", () => {
+  it("finds a run ticket in a file name, and nothing for a near miss", async () => {
+    const { ticketInFilename } = await import("../../src/evidence/model.js");
+    expect(ticketInFilename("01-fe2883-call.png", ["FE#2883"])).toBe("FE#2883");
+    expect(ticketInFilename("US_1892.png", ["FE#2883", "US#1892"])).toBe("US#1892");
+    expect(ticketInFilename("ORISO-Admin-1762.png", ["OpenResilienceInitiative/ORISO-Admin#1762"])).toBe("OpenResilienceInitiative/ORISO-Admin#1762");
+    expect(ticketInFilename("fe28830.png", ["FE#2883"])).toBeNull();
+    expect(ticketInFilename("overview.png", ["FE#2883"])).toBeNull();
+    expect(ticketInFilename("signed-in-as-3rd-user.png", ["AS#3"])).toBeNull();
+    expect(ticketInFilename("FE#2883-call.png", ["FE#2883"])).toBe("FE#2883");
+  });
+});

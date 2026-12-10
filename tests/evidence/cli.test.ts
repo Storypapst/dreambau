@@ -493,13 +493,16 @@ describe("who tested and with which accounts", () => {
   it("shortens a long workflow name instead of failing the upload", async () => {
     const env = { GITHUB_ACTIONS: "true", GITHUB_WORKFLOW: "w".repeat(200), GITHUB_RUN_ID: "1" };
     expect(await runEvidenceCommand(uploadArgs(writeScreenshot()), dependencies(baseUrl, { env }))).toBe(0);
-    expect(store.listRuns({ state: "processing" })[0].testedBy).toHaveLength(160);
+    const label = store.listRuns({ state: "processing" })[0].testedBy!;
+    expect(label).toHaveLength(160);
+    expect(label.endsWith(" run 1")).toBe(true);
   });
 
   it("refuses an e-mail address in an account before contacting the gateway", async () => {
     const fetchSpy = vi.fn(fetch);
     expect(await runEvidenceCommand(uploadArgs(writeScreenshot(), ["--account", "marge@example.org=Beratende"]), dependencies(baseUrl, { env: {}, fetch: fetchSpy }))).toBe(1);
     expect(stderr.join("")).toContain("never an e-mail address");
+    expect(stderr.join("")).not.toContain("marge@example.org");
     expect(store.listRuns({ state: "processing" })).toHaveLength(0);
   });
 
@@ -513,6 +516,14 @@ describe("who tested and with which accounts", () => {
     expect(bodies).toHaveLength(1);
     expect(bodies[0]).not.toContain("testedBy");
     expect(bodies[0]).not.toContain("testAccounts");
+  });
+
+  it("refuses --account without a value and never echoes a rejected value", async () => {
+    expect(await runEvidenceCommand([...uploadArgs(writeScreenshot()), "--account"], dependencies(baseUrl, { env: {} }))).toBe(1);
+    expect(stderr.join("")).toContain("--account needs a value");
+    stderr = [];
+    expect(await runEvidenceCommand(uploadArgs(writeScreenshot(), ["--account", "user:secretpw"]), dependencies(baseUrl, { env: {} }))).toBe(1);
+    expect(stderr.join("")).not.toContain("secretpw");
   });
 
   it("refuses an account without a role instead of guessing one", async () => {
@@ -609,5 +620,32 @@ describe("qa: one call for a QA-internal session", () => {
   it("writes September as Sep in the title", async () => {
     await runEvidenceCommand(qaArgs([writeScreenshot()], ["--tested-by", "Frank"]), noPullRequest({ now: () => new Date("2026-09-10T10:00:00.000Z") }));
     expect(store.listRuns({ state: "processing" })[0].title).toBe("QA Dev 10 Sep 2026: Live-Chat & Anklopfen");
+  });
+});
+
+describe("ticket per screenshot from its file name", () => {
+  it("tags a file whose name carries one of the run's tickets", async () => {
+    const code = await runEvidenceCommand(uploadArgs(writeScreenshot("01-fe2883-call-start.png"), ["--ticket", "FE#2883", "--ticket", "US#1892"]), dependencies(baseUrl, { env: {} }));
+    expect(code).toBe(0);
+    await runEvidenceCommand(uploadArgs(writeScreenshot("us-1892_queue.png", makePng({ text: "q" })), ["--ticket", "FE#2883", "--ticket", "US#1892"]), dependencies(baseUrl, { env: {} }));
+    await runEvidenceCommand(uploadArgs(writeScreenshot("overview.png", makePng({ text: "o" })), ["--ticket", "FE#2883"]), dependencies(baseUrl, { env: {} }));
+    const tags = store.listRuns({ state: "processing" }).flatMap((item) => store.listFiles(item.id).map((one) => [one.filename, one.ticket ?? null]));
+    expect(Object.fromEntries(tags)).toEqual({ "01-fe2883-call-start.png": "FE#2883", "us-1892_queue.png": "US#1892", "overview.png": null });
+  });
+});
+
+describe("file tickets against an older gateway", () => {
+  it("uploads the file untagged when the gateway refuses the ticket key", async () => {
+    const olderFetch: typeof fetch = async (input, init) => {
+      if (String(input).endsWith("/files/init") && String(init?.body).includes('"ticket"')) {
+        return new Response(JSON.stringify({ error: "invalid_file", fieldErrors: {} }), { status: 400, headers: { "content-type": "application/json" } });
+      }
+      return fetch(input, init);
+    };
+    const code = await runEvidenceCommand(uploadArgs(writeScreenshot("fe2883-call.png"), ["--ticket", "FE#2883"]), dependencies(baseUrl, { env: {}, fetch: olderFetch }));
+    expect(code).toBe(0);
+    expect(stderr.join("")).toContain("does not store file tickets yet");
+    const [run] = store.listRuns({ state: "processing" });
+    expect(store.listFiles(run.id)[0].ticket).toBeUndefined();
   });
 });

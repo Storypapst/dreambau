@@ -20,6 +20,7 @@ The command fills in the rest:
 
 - **Title:** `QA Dev 10 Dec 2026: Live-Chat & Anklopfen`. The date is today's date in Berlin, so nobody types it.
 - **Project and environment:** ORISO on Dev, unless you pass `--project` or `--environment`. "Local" only appears if you pass `--environment local`.
+- **Ticket per screenshot:** a file whose name carries one of the run's tickets is filed under it: `01-fe2883-call-start.png` goes under FE#2883. The run page and the PR comment group the screenshots by ticket; untagged files appear under "Other evidence".
 - **Caption:** each screenshot gets its file name as the caption (`01-fe2883-call-start.png` → "01 fe2883 call start"). Name the files so they explain themselves, or pass `--caption`.
 - **Visibility:** without a pull request the run stays private, and the team sees it in Testmails → Test runs & Evidence. Add `--pr <number> --publish` to also post it on a pull request.
 

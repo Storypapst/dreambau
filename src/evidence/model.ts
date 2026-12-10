@@ -96,6 +96,27 @@ export const ticketSchema = z.string().trim().refine(
 );
 export const maxRunTickets = 10;
 
+/**
+ * The run ticket a file name refers to, e.g. "01-fe2883-call.png" → "FE#2883".
+ * A ticket matches by its short form or its repository name, followed by the
+ * number with an optional "-", "_" or space, and no further digit.
+ */
+export function ticketInFilename(filename: string, tickets: readonly string[]): string | null {
+  const name = filename.toLowerCase();
+  for (const ticket of tickets) {
+    const canonical = canonicalTicket(ticket);
+    if (!canonical) continue;
+    const names = new Set([canonical.repository.split("/")[1].toLowerCase()]);
+    for (const [short, repository] of ticketShortForms) if (repository === canonical.repository) names.add(short);
+    for (const prefix of names) {
+      const escaped = prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      // A letter or digit right after the number ("as-3rd") is not a ticket.
+      if (new RegExp(`(^|[^a-z0-9])${escaped}[-_ #]?${canonical.number}(?![0-9a-z])`).test(name)) return ticket;
+    }
+  }
+  return null;
+}
+
 /** Same ticket however it is spelled: "FE#1" and "OpenResilienceInitiative/ORISO-Frontend#1" collide. */
 export function ticketKey(ticket: string): string {
   const canonical = canonicalTicket(ticket);
@@ -162,6 +183,7 @@ export interface EvidenceFile {
   byteSize: number;
   sha256: string;
   primaryActor?: PrimaryActor;
+  ticket?: string;
   publicUrl: string | null;
   viewerUrl: string | null;
   processingState: FileProcessingState;
@@ -174,7 +196,9 @@ export const initFileInputSchema = z.object({
   contentType: z.string().trim().min(1).max(120),
   byteSize: z.number().int().nonnegative().max(2 * 1024 * 1024 * 1024),
   sha256: z.string().regex(/^[a-f0-9]{64}$/i),
-  primaryActor: primaryActorSchema.optional()
+  primaryActor: primaryActorSchema.optional(),
+  /** One of the run's tickets; the run page groups screenshots by it. */
+  ticket: ticketSchema.optional()
 }).strict();
 export type InitFileInput = z.infer<typeof initFileInputSchema>;
 

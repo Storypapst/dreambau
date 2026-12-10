@@ -1,5 +1,5 @@
 import type { EvidenceFile, EvidenceRun } from "../model.js";
-import { berlinTime, environmentLabels, testedByLabel, ticketUrl } from "../run-context.js";
+import { berlinTime, environmentLabels, groupByTicket, testedByLabel, ticketUrl } from "../run-context.js";
 
 export const commentMarkerPrefix = "dreambau-pr-evidence:v1";
 
@@ -38,9 +38,9 @@ function actorLine(file: EvidenceFile): string | null {
   return `Test user: ${escapeMarkdown(actor.username)} (${escapeMarkdown(actor.syntheticEmail)}) — ${escapeMarkdown(actor.role)}`;
 }
 
-function fileSection(file: EvidenceFile, run: EvidenceRun, reportBaseUrl: string): string[] {
+function fileSection(file: EvidenceFile, run: EvidenceRun, reportBaseUrl: string, level = "###"): string[] {
   const heading = escapeMarkdown(file.caption || file.filename);
-  const lines = [`### ${heading}`, ""];
+  const lines = [`${level} ${heading}`, ""];
   const actor = actorLine(file);
   if (actor) lines.push(actor, "");
 
@@ -92,11 +92,24 @@ export function renderComment({ run, files, publicBaseUrl }: RenderCommentOption
     ...(run.testAccounts?.length ? [`Test accounts: ${run.testAccounts.map((account) => `${escapeMarkdown(account.displayName)} (${escapeMarkdown(account.role)})`).join(", ")}  `] : []),
     ...(run.tickets?.length ? [`Tickets: ${run.tickets.map(ticketLink).join(", ")}  `] : []),
     // Built from a stored ISO time only, so nothing author-supplied reaches it.
-    `Tested at: ${berlinTime(run.createdAt)}`,
+    `Recorded at: ${berlinTime(run.createdAt)}`,
     ""
   ];
   if (files.length === 0) lines.push("_No evidence files._", "");
-  for (const file of files) lines.push(...fileSection(file, run, base));
+  const grouped = groupByTicket(run.tickets, files);
+  if (!grouped) {
+    for (const file of files) lines.push(...fileSection(file, run, base));
+  } else {
+    for (const group of grouped.groups) {
+      // Below "## Verification evidence": tickets are ###, screenshots ####.
+      lines.push(`### ${ticketLink(group.ticket)}`, "");
+      for (const file of group.files) lines.push(...fileSection(file, run, base, "####"));
+    }
+    if (grouped.other.length) {
+      lines.push("### Other evidence", "");
+      for (const file of grouped.other) lines.push(...fileSection(file, run, base, "####"));
+    }
+  }
   if (run.publicId) lines.push(`[All evidence for this run](${base}/r/${run.publicId})`, "");
   return `${lines.join("\n").trimEnd()}\n`;
 }
