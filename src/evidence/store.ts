@@ -346,9 +346,11 @@ export function createEvidenceStore(path: string, options: StoreOptions): Eviden
       clauses.push(`r.id IN (${filter.ids.map(() => "?").join(",")})`); values.push(...filter.ids);
     }
     if (filter.q) {
-      const fields = documents ? ["r.title", "f.filename", "f.caption"] : ["r.title", "r.repository", "r.commit_sha", "CAST(r.pull_request_number AS TEXT)", "r.tickets"];
-      clauses.push(`(${fields.map(field => `instr(lower(${field}),lower(?)) > 0`).join(" OR ")})`);
-      values.push(...fields.map(() => filter.q));
+      const fields = documents ? ["r.title", "f.filename", "f.caption"] : ["r.title", "r.repository", "r.commit_sha", "CAST(r.pull_request_number AS TEXT)"];
+      // Tickets are searched item by item, never as raw JSON text.
+      const tickets = documents ? [] : ["EXISTS (SELECT 1 FROM json_each(r.tickets) t WHERE instr(lower(t.value),lower(?)) > 0)"];
+      clauses.push(`(${[...fields.map(field => `instr(lower(${field}),lower(?)) > 0`), ...tickets].join(" OR ")})`);
+      values.push(...fields.map(() => filter.q), ...tickets.map(() => filter.q));
     }
     if (documents) clauses.push("f.kind='document'", "f.processing_state='ready'", "r.state NOT IN ('quarantined','archived')");
     return sqlite.prepare(`SELECT r.*, r.id AS run_id${documents ? ", f.id AS file_id" : ""} FROM evidence_runs r ${documents ? "JOIN evidence_files f ON f.run_id=r.id" : ""}

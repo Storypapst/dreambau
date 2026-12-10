@@ -65,12 +65,42 @@ export const testAccountSchema = z.object({
 export type TestAccount = z.infer<typeof testAccountSchema>;
 export const maxTestAccounts = 20;
 
+/** Short forms the ORISO team writes in tickets and comments. */
+export const ticketShortForms: ReadonlyMap<string, string> = new Map([
+  ["fe", "OpenResilienceInitiative/ORISO-Frontend"],
+  ["us", "OpenResilienceInitiative/ORISO-UserService"],
+  ["admin", "OpenResilienceInitiative/ORISO-Admin"],
+  ["ts", "OpenResilienceInitiative/ORISO-TenantService"],
+  ["as", "OpenResilienceInitiative/ORISO-AgencyService"],
+  ["e2e", "OpenResilienceInitiative/ORISO-E2E"],
+  ["helm", "OpenResilienceInitiative/ORISO-Helm"],
+  ["docs", "OpenResilienceInitiative/ORISO-Docs"],
+  ["keycloak", "OpenResilienceInitiative/ORISO-Keycloak"]
+]);
+
+const segment = "[A-Za-z0-9][A-Za-z0-9._-]*";
+const ticketPattern = new RegExp(`^(?:([A-Za-z][A-Za-z0-9]*)|(${segment}/${segment}))#([1-9][0-9]{0,6})$`);
+
+/** "owner/repo#123" for any ticket the schema accepts; null otherwise. */
+export function canonicalTicket(ticket: string): { repository: string; number: string } | null {
+  const match = ticketPattern.exec(ticket);
+  if (!match) return null;
+  const repository = match[2] ?? ticketShortForms.get(match[1].toLowerCase());
+  return repository ? { repository, number: match[3] } : null;
+}
+
 /** "FE#2883" (a known short form) or "owner/repo#123"; nothing else. */
-export const ticketSchema = z.string().trim().regex(
-  /^(?:[A-Za-z][A-Za-z0-9]{0,11}|[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+)#[1-9][0-9]{0,6}$/,
-  'ticket must look like "FE#2883" or "owner/repo#123"'
+export const ticketSchema = z.string().trim().refine(
+  (value) => canonicalTicket(value) !== null,
+  `ticket must look like "FE#2883" (FE, US, Admin, TS, AS, E2E, Helm, Docs, Keycloak) or "owner/repo#123"`
 );
 export const maxRunTickets = 10;
+
+/** Same ticket however it is spelled: "FE#1" and "OpenResilienceInitiative/ORISO-Frontend#1" collide. */
+export function ticketKey(ticket: string): string {
+  const canonical = canonicalTicket(ticket);
+  return canonical ? `${canonical.repository}#${canonical.number}`.toLowerCase() : ticket.toLowerCase();
+}
 
 export const createRunInputSchema = z.object({
   project: z.enum(evidenceProjects),
@@ -89,7 +119,7 @@ export const createRunInputSchema = z.object({
   testAccounts: z.array(testAccountSchema).max(maxTestAccounts).default([]),
   /** The tickets one QA session covered, so about ten land in one run. */
   tickets: z.array(ticketSchema).max(maxRunTickets).refine(
-    (values) => new Set(values.map((value) => value.toLowerCase())).size === values.length,
+    (values) => new Set(values.map(ticketKey)).size === values.length,
     "tickets must not repeat"
   ).default([])
 }).strict();

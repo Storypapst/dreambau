@@ -71,10 +71,10 @@ function fileSection(file: EvidenceFile, run: EvidenceRun, reportBaseUrl: string
   return lines;
 }
 
-/** Tickets are validated to [A-Za-z0-9._/-]+#digits, so the link text needs no escaping beyond "#". */
+/** The text is escaped like every other value; the URL is built from a validated ticket. */
 function ticketLink(ticket: string): string {
   const url = ticketUrl(ticket);
-  return url ? `[${ticket}](${url})` : escapeMarkdown(ticket);
+  return url ? `[${escapeMarkdown(ticket)}](${url})` : escapeMarkdown(ticket);
 }
 
 export interface RenderCommentOptions {

@@ -1,4 +1,4 @@
-import type { EvidenceRun, TestAccount } from "./model.js";
+import { canonicalTicket, type EvidenceRun, type TestAccount } from "./model.js";
 
 const berlin = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Europe/Berlin",
@@ -20,25 +20,11 @@ export function accountLabel(account: TestAccount): string {
   return `${account.displayName} (${account.role})`;
 }
 
-/** Short forms the ORISO team writes in tickets and comments. */
-const ticketRepositories: Record<string, string> = {
-  fe: "OpenResilienceInitiative/ORISO-Frontend",
-  us: "OpenResilienceInitiative/ORISO-UserService",
-  admin: "OpenResilienceInitiative/ORISO-Admin",
-  ts: "OpenResilienceInitiative/ORISO-TenantService",
-  as: "OpenResilienceInitiative/ORISO-AgencyService",
-  e2e: "OpenResilienceInitiative/ORISO-E2E",
-  helm: "OpenResilienceInitiative/ORISO-Helm",
-  docs: "OpenResilienceInitiative/ORISO-Docs",
-  keycloak: "OpenResilienceInitiative/ORISO-Keycloak"
-};
-
-/** GitHub address of a ticket, or null for a short form nobody mapped. */
+/** GitHub address of a ticket, or null for anything the schema would refuse. */
 export function ticketUrl(ticket: string): string | null {
-  const [reference, number] = ticket.split("#");
-  const repository = reference.includes("/") ? reference : ticketRepositories[reference.toLowerCase()];
+  const canonical = canonicalTicket(ticket);
   // GitHub redirects /issues/N to /pull/N, so one address fits both.
-  return repository && number ? `https://github.com/${repository}/issues/${number}` : null;
+  return canonical ? `https://github.com/${canonical.repository}/issues/${canonical.number}` : null;
 }
 
 export function testedByLabel(run: Pick<EvidenceRun, "testedBy">): string {

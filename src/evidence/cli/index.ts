@@ -17,6 +17,7 @@ import {
   createRunInputSchema,
   maxTestAccounts,
   maxRunTickets,
+  ticketKey,
   ticketSchema,
   testAccountSchema,
   type EvidenceFile,
@@ -152,7 +153,7 @@ export function parseTickets(args: string[]): string[] {
     return parsed.data;
   });
   if (tickets.length > maxRunTickets) throw new Error(`at most ${maxRunTickets} tickets per run; split the session into two runs`);
-  if (new Set(tickets.map((ticket) => ticket.toLowerCase())).size !== tickets.length) throw new Error("a --ticket is repeated");
+  if (new Set(tickets.map(ticketKey)).size !== tickets.length) throw new Error("a --ticket is repeated");
   return tickets;
 }
 

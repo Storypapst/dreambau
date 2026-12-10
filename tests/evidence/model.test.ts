@@ -226,7 +226,8 @@ describe("run tickets", () => {
     const eleven = Array.from({ length: 11 }, (_, index) => `FE#${index + 1}`);
     expect(() => createRunInputSchema.parse({ ...validRun, tickets: eleven })).toThrow();
     expect(() => createRunInputSchema.parse({ ...validRun, tickets: ["FE#1", "FE#1"] })).toThrow();
-    for (const ticket of ["2883", "FE 2883", "https://github.com/a/b/issues/1", "FE#"]) {
+    expect(() => createRunInputSchema.parse({ ...validRun, tickets: ["FE#1", "OpenResilienceInitiative/ORISO-Frontend#1"] })).toThrow();
+    for (const ticket of ["2883", "FE 2883", "https://github.com/a/b/issues/1", "FE#", "FEE#2883", "constructor#1", "../..#3"]) {
       expect(() => createRunInputSchema.parse({ ...validRun, tickets: [ticket] }), ticket).toThrow();
     }
   });
