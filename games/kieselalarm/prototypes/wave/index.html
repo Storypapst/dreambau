@@ -356,10 +356,10 @@ const M={by:{},runT:0,damage:0,kills:0,crumbs:0,waveStats:[],bossStart:0,bossTTK
 const HINTS={};
 const WAVES=[
   {len:60,cap:45,swarm:[0,2.0,1.0],grp:[3,6],spit:[6,6,3.2],saw:[18,11,6],can:[12,8,5],acid:null},
-  {len:75,cap:65,swarm:[0,1.7,.95],grp:[3,6],spit:[0,4.6,2.6],saw:[6,8,4.6],can:[5,7,4.2],acid:[12,9,6]},
+  {len:75,cap:50,swarm:[0,2.0,1.2],grp:[3,5],spit:[0,5,3.2],saw:[6,8,4.6],can:[5,7,4.2],acid:[12,9,6]},
   {len:0,boss:true,cap:34,swarm:[6,5,3],grp:[3,4],spit:[18,12,8],saw:[999,99,99],can:[10,10,7],acid:null}
 ];
-const BOSS_HP=2000;
+const BOSS_HP=1100;
 
 const UPS=[
  {id:'rate',ic:'»',name:'Schnellfeuer',desc:'+25 % Feuerrate',fun:'Der Abzug ist jetzt locker.',apply:s=>{s.rate*=1.25}},
@@ -449,7 +449,7 @@ function doJump(){P.air=true;P.vz=132;P.jbuf=0;M.jumps++;sfx('jump');for(let i=0
 const TYPES={swarm:{hp:12,r:5,spd:36,mass:1,crumbs:1},spit:{hp:24,r:6,spd:26,mass:1.4,crumbs:2},saw:{hp:42,r:7,spd:30,mass:2.4,crumbs:4}};
 function spawnEnemy(type,x,y){
   const e=take(EN);if(!e)return null;const T=TYPES[type];
-  e.type=type;e.x=x;e.y=y;e.kx=e.ky=0;e.hp=e.max=T.hp*(waveIdx===1?1.1:1);e.r=T.r;e.mass=T.mass;e.face=x<P.x?1:-1;e.t=Math.random()*3;e.st='walk';e.sT=0;e.flash=0;e.cool=rnd(.8,2.2);e.id=nextId++;e.z=0;e.flag=0;e.spd=T.spd*rnd(.9,1.12);
+  e.type=type;e.x=x;e.y=y;e.kx=e.ky=0;e.hp=e.max=T.hp;e.r=T.r;e.mass=T.mass;e.face=x<P.x?1:-1;e.t=Math.random()*3;e.st='walk';e.sT=0;e.flash=0;e.cool=rnd(.8,2.2);e.id=nextId++;e.z=0;e.flag=0;e.spd=T.spd*rnd(.9,1.12);
   return e;
 }
 function spawnPos(minD,maxD){
@@ -617,7 +617,7 @@ function updateEnemies(dt){
     else if(e.type==='spit'){
       e.cool-=dt;
       if(e.st==='walk'){const want=78;const s=d>want+10?1:d<want-10?-1:0;const str=Math.sin(e.t*.7+e.id)>0?1:-1;vx=(dx/d*s+(-dy/d)*str*.6)*e.spd;vy=(dy/d*s+(dx/d)*str*.6)*e.spd;if(e.cool<=0&&d<135){e.st='tell';e.sT=.7;e.tx=P.x;e.ty=P.y}}
-      else if(e.st==='tell'){e.sT-=dt;e.tx+=(P.x-e.tx)*Math.min(1,dt*6);e.ty+=(P.y-e.ty)*Math.min(1,dt*6);if(e.sT<=0){const a=Math.atan2(e.ty-e.y+2,e.tx-e.x),nb=waveIdx>=1?5:3;for(let k=0;k<nb;k++)enemyBullet(e.x+e.face*6,e.y-3,a+(k-(nb-1)/2)*.2,waveIdx>=1?82:72,12,3);sfx('spit');e.st='walk';e.cool=rnd(2.2,3.4);e.kx-=Math.cos(a)*40;e.ky-=Math.sin(a)*40}}
+      else if(e.st==='tell'){e.sT-=dt;e.tx+=(P.x-e.tx)*Math.min(1,dt*6);e.ty+=(P.y-e.ty)*Math.min(1,dt*6);if(e.sT<=0){const a=Math.atan2(e.ty-e.y+2,e.tx-e.x),nb=waveIdx>=1?4:3;for(let k=0;k<nb;k++)enemyBullet(e.x+e.face*6,e.y-3,a+(k-(nb-1)/2)*.2,waveIdx>=1?82:72,12,3);sfx('spit');e.st='walk';e.cool=rnd(2.2,3.4);e.kx-=Math.cos(a)*40;e.ky-=Math.sin(a)*40}}
     }
     else if(e.type==='saw'){
       e.cool-=dt;
@@ -729,7 +729,7 @@ function update(dt){
     for(const e of EN){if(!e.on||e.id===b.last||e.st==='enter')continue;
       if(e.type==='boss'){if(Math.abs(b.x-e.x)>46||Math.abs(b.y-(e.y-e.z-8))>30)continue;
         const sp=bossSpots(e);let hit=false;
-        for(let i=0;i<sp.n;i++){const s=sp.list[i];if((b.x-s.x)**2+(b.y-s.y)**2<(s.r+1.5)**2){const dmg=b.dmg*4;bossDamage(e,dmg,true,b.x,b.y);floater(s.x,s.y-6,''+Math.round(dmg),'#ffd23a',1,.6);sfx('crit');stampSplat(s.x+rnd(-3,3),s.y+rnd(-2,4),1.2,b.vx,b.vy);e.flash=.05;if(gameClock-lastCritStop>.22){hitstop=Math.max(hitstop,.035);lastCritStop=gameClock}addShake(.05);hit=true;break}}
+        for(let i=0;i<sp.n;i++){const s=sp.list[i];if((b.x-s.x)**2+(b.y-s.y)**2<(s.r+1.5)**2){const dmg=b.dmg*5;bossDamage(e,dmg,true,b.x,b.y);floater(s.x,s.y-6,''+Math.round(dmg),'#ffd23a',1,.6);sfx('crit');stampSplat(s.x+rnd(-3,3),s.y+rnd(-2,4),1.2,b.vx,b.vy);e.flash=.05;if(gameClock-lastCritStop>.22){hitstop=Math.max(hitstop,.035);lastCritStop=gameClock}addShake(.05);hit=true;break}}
         if(!hit){const ex=e.x,ey=e.y-e.z-8,K=BK;const inShell=((b.x-(ex-4*K*e.face))**2+((b.y-ey)*1.3)**2<(19*K)**2)||((b.x-(ex+14*K*e.face))**2+(b.y-(ey-K))**2<(10*K)**2)||((b.x-(ex+22*K*e.face))**2+(b.y-ey)**2<(7*K)**2);
           if(inShell){const dmg=b.dmg*b.armor;bossDamage(e,dmg,false,b.x,b.y);if(Math.random()<.35)floater(b.x,b.y-4,dmg<1?dmg.toFixed(1):''+Math.round(dmg),'#9aa39a',1,.45);spark(b.x,b.y,'#fff3c0',2,80);sfx(b.big?'hit':'tink');if(b.big){e.flash=.04}hit=true;if(!HINTS.shell&&M.shellDmg>40)hint('shell','PANZER! ZIEL AUF DIE LEUCHTPUNKTE')}}
         if(hit){b.on=false;break}continue}
@@ -971,8 +971,8 @@ let offer=[];
 function showUpgrade(){
   const ws=M.waveStats[waveIdx];
   $('upBrand').textContent='Welle '+(waveIdx+1)+' geschafft';
-  $('upStats').innerHTML='<div><b>'+ws.kills+'</b>Käfer</div><div><b>'+Math.round(ws.damage)+'</b>Schaden genommen</div><div><b>'+P.crumbs+'</b>Krümel</div><div><b>'+Math.ceil(P.hp)+'/'+P.max+'</b>Leben (+30 % Pause)</div>';
-  P.hp=Math.min(P.max,P.hp+P.max*.3);
+  $('upStats').innerHTML='<div><b>'+ws.kills+'</b>Käfer</div><div><b>'+Math.round(ws.damage)+'</b>Schaden genommen</div><div><b>'+P.crumbs+'</b>Krümel</div><div><b>'+Math.ceil(P.hp)+'/'+P.max+'</b>Leben (+50 % Pause)</div>';
+  P.hp=Math.min(P.max,P.hp+P.max*.5);
   rollOffer();showScreen('upgrade');sfx('up');
 }
 function rollOffer(){const pool=UPS.slice();offer=[];while(offer.length<3&&pool.length){offer.push(pool.splice(Math.random()*pool.length|0,1)[0])}

@@ -1,0 +1,152 @@
+[
+ {
+  "name": "bossPeb",
+  "state": "play",
+  "wave": 3,
+  "runT": 195.6,
+  "damage": 626,
+  "kills": 213,
+  "crumbs": 105,
+  "maxEnt": 56,
+  "jumpsGame": 45,
+  "botJumps": 45,
+  "jumpWhy": {
+   "shock": 19,
+   "crack": 17,
+   "bosscharge": 6,
+   "can": 3
+  },
+  "by": {
+   "schockwelle": 374,
+   "riss": 3,
+   "kugel": 206,
+   "swarm": 28,
+   "dose": 15
+  },
+  "waves": [
+   null,
+   null,
+   {
+    "wave": 3,
+    "t": 195.55000000004776,
+    "damage": 623,
+    "kills": 213,
+    "startHp": 100
+   }
+  ],
+  "killedBy": "",
+  "bossTTK": null,
+  "bossHpLeft": 13,
+  "bossPhase": 2,
+  "weakShare": 82,
+  "shellDmg": 176,
+  "weakDmg": 780,
+  "frames": {
+   "n": 8192,
+   "frameP50": 16.700000762939453,
+   "frameP95": 16.799999237060547,
+   "workP50": 0.8999999761581421,
+   "workP95": 1.600000023841858,
+   "workMax": 21.100000381469727
+  },
+  "errors": []
+ },
+ {
+  "name": "bossCrate",
+  "state": "wonScreen",
+  "wave": 3,
+  "runT": 36.3,
+  "damage": 116,
+  "kills": 40,
+  "crumbs": 7,
+  "maxEnt": 45,
+  "jumpsGame": 7,
+  "botJumps": 7,
+  "jumpWhy": {
+   "shock": 4,
+   "crack": 3
+  },
+  "by": {
+   "schockwelle": 88,
+   "kugel": 28
+  },
+  "waves": [
+   null,
+   null,
+   {
+    "wave": 3,
+    "t": 36.34999999999922,
+    "damage": 116,
+    "kills": 39,
+    "startHp": 100
+   }
+  ],
+  "killedBy": "",
+  "bossTTK": 34.7,
+  "bossHpLeft": null,
+  "bossPhase": null,
+  "weakShare": 0,
+  "shellDmg": 1106,
+  "weakDmg": 0,
+  "frames": {
+   "n": 2222,
+   "frameP50": 16.700000762939453,
+   "frameP95": 16.700000762939453,
+   "workP50": 0.8999999761581421,
+   "workP95": 2.700000047683716,
+   "workMax": 16.600000381469727
+  },
+  "errors": []
+ },
+ {
+  "name": "bossB",
+  "state": "play",
+  "wave": 3,
+  "runT": 117.6,
+  "damage": 321,
+  "kills": 106,
+  "crumbs": 56,
+  "maxEnt": 61,
+  "jumpsGame": 25,
+  "botJumps": 25,
+  "jumpWhy": {
+   "crack": 12,
+   "shock": 9,
+   "can": 2,
+   "bosscharge": 2
+  },
+  "by": {
+   "schockwelle": 220,
+   "riss": 12,
+   "swarm": 21,
+   "kugel": 68
+  },
+  "waves": [
+   null,
+   null,
+   {
+    "wave": 3,
+    "t": 117.58333333332794,
+    "damage": 309,
+    "kills": 106,
+    "startHp": 100
+   }
+  ],
+  "killedBy": "",
+  "bossTTK": null,
+  "bossHpLeft": 37,
+  "bossPhase": 2,
+  "weakShare": 82,
+  "shellDmg": 121,
+  "weakDmg": 570,
+  "frames": {
+   "n": 7203,
+   "frameP50": 16.700000762939453,
+   "frameP95": 16.700000762939453,
+   "workP50": 0.8999999761581421,
+   "workP95": 2,
+   "workMax": 11.5
+  },
+  "errors": []
+ }
+]

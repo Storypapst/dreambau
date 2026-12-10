@@ -208,3 +208,28 @@ Waves: 1 = 60 s cap 45; 2 = 75 s cap 65; 3 = boss. +30 % HP heal between waves, 
 Feel: hit-stop 35 ms crit / 60 ms chainsaw kill / 70 ms player hit / 180 ms boss phase / 300 ms boss death
   shake = trauma^2 x 6 logical px, decay 1.7/s; death slow motion x0.22 easing back over 1.8 s
 ```
+
+---
+
+## Round 5 (after Frank's first feedback)
+
+Frank: "Boss mit Schleuder ist zu zäh, Welle 2 zu hart." He also asked where the letters and the
+can kart are: they are out of scope for this ticket on purpose (weapon crate and word bombs are
+separate tickets; the kart belonged to the lane-switching prototype that felt wooden).
+
+Changes:
+
+- Boss 1100 HP (was 2000), weak spots ×5 (was ×4).
+- Wave 2: enemy cap 50 (was 65), swarm groups 3 to 5, slower spawn ramp (2.0 s down to 1.2 s),
+  spitter volleys every 5 s down to 3.2 s with 4 bullets (was 5), no extra swarm HP.
+- Heal between waves +50 % (was +30 %).
+
+| Run | Result |
+|---|---|
+| survivalB | first bot run that reaches the boss: waves 1 and 2 survived (47 and 106 damage), died 55 s into the boss wave with the boss at 36 % (boss still at 1400 HP in this run) |
+| aimA | died at 59 of 75 s in wave 2 |
+| bossB (god, aim B) | boss at 37 % after 118 s, extrapolated about 3.1 min |
+| bossPeb (god, aim A) | boss at 13 % after 196 s, extrapolated about 3.75 min |
+| bossCrate (god) | killed in 35 s |
+
+No console errors.

@@ -1,0 +1,222 @@
+[
+ {
+  "name": "survivalB",
+  "state": "dead",
+  "wave": 3,
+  "runT": 190.2,
+  "damage": 318,
+  "kills": 317,
+  "crumbs": 273,
+  "maxEnt": 75,
+  "jumpsGame": 42,
+  "botJumps": 42,
+  "jumpWhy": {
+   "crack": 27,
+   "saw": 9,
+   "acid": 1,
+   "shock": 4,
+   "bosscharge": 1
+  },
+  "by": {
+   "riss": 9,
+   "swarm": 119,
+   "kugel": 102,
+   "schockwelle": 88
+  },
+  "waves": [
+   {
+    "wave": 1,
+    "t": 60.01666666666454,
+    "damage": 47,
+    "kills": 95,
+    "startHp": 100
+   },
+   {
+    "wave": 2,
+    "t": 75.0166666666637,
+    "damage": 106,
+    "kills": 186,
+    "startHp": 97
+   },
+   {
+    "wave": 3,
+    "t": 55.18333333333148,
+    "damage": 156,
+    "kills": 36,
+    "startHp": 125
+   }
+  ],
+  "killedBy": "schockwelle",
+  "bossTTK": null,
+  "bossHpLeft": 36,
+  "bossPhase": 2,
+  "weakShare": 94,
+  "shellDmg": 52,
+  "weakDmg": 840,
+  "frames": {
+   "n": 8192,
+   "frameP50": 16.700000762939453,
+   "frameP95": 16.700000762939453,
+   "workP50": 0.8999999761581421,
+   "workP95": 2.799999952316284,
+   "workMax": 13.800000190734863
+  },
+  "errors": []
+ },
+ {
+  "name": "bossCrate",
+  "state": "wonScreen",
+  "wave": 3,
+  "runT": 42,
+  "damage": 145,
+  "kills": 48,
+  "crumbs": 15,
+  "maxEnt": 51,
+  "jumpsGame": 7,
+  "botJumps": 7,
+  "jumpWhy": {
+   "shock": 5,
+   "crack": 2,
+   "bosscharge": 1
+  },
+  "by": {
+   "schockwelle": 110,
+   "swarm": 7,
+   "kugel": 28
+  },
+  "waves": [
+   null,
+   null,
+   {
+    "wave": 3,
+    "t": 42.016666666665564,
+    "damage": 145,
+    "kills": 47,
+    "startHp": 100
+   }
+  ],
+  "killedBy": "",
+  "bossTTK": 40.4,
+  "bossHpLeft": null,
+  "bossPhase": null,
+  "weakShare": 7,
+  "shellDmg": 1309,
+  "weakDmg": 96,
+  "frames": {
+   "n": 2574,
+   "frameP50": 16.700000762939453,
+   "frameP95": 16.700000762939453,
+   "workP50": 0.800000011920929,
+   "workP95": 2.4000000953674316,
+   "workMax": 16.600000381469727
+  },
+  "errors": []
+ },
+ {
+  "name": "bossB",
+  "state": "play",
+  "wave": 3,
+  "runT": 118,
+  "damage": 224,
+  "kills": 86,
+  "crumbs": 42,
+  "maxEnt": 57,
+  "jumpsGame": 24,
+  "botJumps": 24,
+  "jumpWhy": {
+   "shock": 8,
+   "crack": 15,
+   "can": 1,
+   "bosscharge": 1
+  },
+  "by": {
+   "schockwelle": 176,
+   "kugel": 28,
+   "swarm": 14,
+   "riss": 6
+  },
+  "waves": [
+   null,
+   null,
+   {
+    "wave": 3,
+    "t": 117.98333333332792,
+    "damage": 218,
+    "kills": 86,
+    "startHp": 100
+   }
+  ],
+  "killedBy": "",
+  "bossTTK": null,
+  "bossHpLeft": 47,
+  "bossPhase": 2,
+  "weakShare": 80,
+  "shellDmg": 148,
+  "weakDmg": 600,
+  "frames": {
+   "n": 7205,
+   "frameP50": 16.700000762939453,
+   "frameP95": 16.700000762939453,
+   "workP50": 0.8999999761581421,
+   "workP95": 2.0999999046325684,
+   "workMax": 19.600000381469727
+  },
+  "errors": []
+ },
+ {
+  "name": "aimA",
+  "state": "dead",
+  "wave": 2,
+  "runT": 118.8,
+  "damage": 155,
+  "kills": 294,
+  "crumbs": 188,
+  "maxEnt": 77,
+  "jumpsGame": 28,
+  "botJumps": 28,
+  "jumpWhy": {
+   "crack": 23,
+   "saw": 3,
+   "can": 1,
+   "acid": 1
+  },
+  "by": {
+   "riss": 33,
+   "kugel": 72,
+   "swarm": 35,
+   "dose": 15
+  },
+  "waves": [
+   {
+    "wave": 1,
+    "t": 60.01666666666454,
+    "damage": 60,
+    "kills": 180,
+    "startHp": 100
+   },
+   {
+    "wave": 2,
+    "t": 58.76666666666461,
+    "damage": 62,
+    "kills": 114,
+    "startHp": 75
+   }
+  ],
+  "killedBy": "kugel",
+  "bossTTK": null,
+  "bossHpLeft": null,
+  "bossPhase": null,
+  "weakShare": null,
+  "shellDmg": 0,
+  "weakDmg": 0,
+  "frames": {
+   "n": 7201,
+   "frameP50": 16.700000762939453,
+   "frameP95": 16.799999237060547,
+   "workP50": 1.100000023841858,
+   "workP95": 3.299999952316284,
+   "workMax": 12.199999809265137
+  },
+  "errors": []
+ }
+]
