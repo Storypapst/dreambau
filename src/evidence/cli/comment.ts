@@ -92,7 +92,7 @@ export function renderComment({ run, files, publicBaseUrl }: RenderCommentOption
     `Tested by: ${escapeMarkdown(testedByLabel(run))}  `,
     ...(run.testAccounts?.length ? [`Test accounts: ${run.testAccounts.map((account) => `${escapeMarkdown(account.displayName)} (${escapeMarkdown(account.role)})`).join(", ")}  `] : []),
     // Built from a stored ISO time only, so nothing author-supplied reaches it.
-    `Tested at: ${berlinTime(run.createdAt)}`,
+    `Recorded at: ${berlinTime(run.createdAt)}`,
     ""
   ];
   if (files.length === 0) lines.push("_No evidence files._", "");
