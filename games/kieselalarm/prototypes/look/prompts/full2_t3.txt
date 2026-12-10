@@ -1,0 +1,17 @@
+Use the characters from the reference image exactly as designed there (same ant with goggles, brass backpack and red chainsaw, same purple beetles with yellow bullseye hit zones, same armoured boss stag beetle with orange weak spots, same police bee, same flipped X-eyed beetle in a red splat). Place them in a new vertical mobile game screenshot, portrait 9:16.
+
+Camera looks almost straight down at one long city road that runs vertically through the whole frame (top-down arcade survival shooter for children and teens). Funny, cartoonish, over-the-top comic action, never realistic.
+
+World: a city that mixes steampunk (brass pipes, rivets, steam vents, gears), a gritty big-city street (asphalt, crosswalk, manhole covers, parked cars) and art nouveau ironwork (curly wrought-iron lamps with glass globes, ornamental whiplash-curve signs, mosaic tiles).
+
+Layout from top to bottom:
+- Top: thin HUD bar with a word slot "HUN_" on the left and a timer "0:54" on the right. No other text in the HUD.
+- Upper third: the BOSS BEETLE, large (about 40% of the screen width), with a red health bar above it; tiny player bullets bounce off its armour with small WHITE "tink" sparks.
+- Middle: a horde of six to eight BEETLE GRUNTS marching down, firing round HOT PINK enemy orbs.
+- Left side: the SPRAY-SHOP workshop, a garage with an art-nouveau arched sign reading "SPRAY", open roller door, paint cans, a steam compressor.
+- Right edge: the POLICE BEE in pursuit, siren glowing.
+- Lower middle: road obstacles (striped barrier, oil barrel, wooden crate), a curving trail of small golden BREAD CRUMBS to collect, and two floating LETTER PICKUPS ("D" and "T") in bright hexagon frames.
+- Two defeated beetles flipped on their backs in big cartoon splats of ketchup-red comic ink with droplets and a comic "SPLAT!" burst — slapstick, not gory.
+- Bottom centre: the HERO ANT, clearly the most eye-catching sprite, about 13% of screen width, with its cyan outline, firing short bright CYAN dash bullets upward. Keep a little empty asphalt around the ant so it never drowns in clutter.
+
+STYLE: crisp pixel art with strong art-nouveau ornament on the world, not on the play area: mosaic-tile pavements, stained-glass shop windows, lily and dragonfly ironwork on lamps and the SPRAY sign, the HUD set in a small ornate brass cartouche, and a THIN decorative pixel border (no wider than 3% of the screen width, ornate only in the corners). Poster palette of warm ochre, teal, cream, deep oxblood and brass gold; the gameplay sprites keep their own colours, outlines and readability.

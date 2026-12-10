@@ -1,0 +1,164 @@
+<title>Kieselalarm Look</title>
+<meta name="claude:search" content="Drei Stilbilder für ein Pixel-Arcade-Spiel im Hochformat: eine Ameise mit Kettensäge gegen eine Käferhorde in einer Steampunk- und Jugendstil-Stadt. Jedes Bild in Handygröße und zum Vergrößern, mit Detailausschnitten, Entwicklungsreihe und einem Sprite-Test mit animierten Laufzyklen. Wirkt wie ein dunkler Arcade-Automat.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a game look review for one decision-maker, played on an iPhone
+   IDEA an arcade cabinet's attract screen: each take is a lit cabinet marquee with its screen
+   PICTURE the three frames themselves at true phone width, tap to zoom
+   COLOUR night asphalt ground, cream ink, player cyan, splatter red, brass gold
+   TYPE Silkscreen pixel display + Work Sans text
+   LAYOUT laptop: three cabinets side by side; phone: one per screen, stacked */
+:root{color-scheme:dark;--bg:#14121b;--panel:#1d1a27;--line:#332e44;--ink:#f4f1ea;--dim:#b9b3c8;--cyan:#39e8ff;--red:#ff4a3a;--gold:#f2d060;--pink:#ff3d9a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:Silkscreen,monospace;line-height:1.05;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(32px,6vw,52px)}
+h1 b{color:var(--cyan);font-weight:700}
+h2{font-size:clamp(24px,3.4vw,32px);margin-bottom:14px}
+h3{font-size:20px}
+p{margin:.5em 0;max-width:68ch}
+.lede{font-size:17px;color:var(--dim);margin-top:12px}
+.ask{margin-top:16px;padding:14px 16px;border:2px solid var(--gold);background:#2a2412;color:var(--ink);max-width:68ch}
+.ask strong{color:var(--gold)}
+.takes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:26px}
+.take{background:var(--panel);border:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:12px}
+.take header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.tag{font-family:Silkscreen,monospace;font-size:14px;padding:2px 8px;background:var(--ink);color:var(--bg)}
+.phone{position:relative;margin:0 auto;width:100%;max-width:390px;border:6px solid #000;border-radius:28px;overflow:hidden;background:#000;cursor:zoom-in;box-shadow:0 0 0 2px var(--line)}
+.phone img{display:block;width:100%;height:auto}
+.phone span{position:absolute;right:8px;bottom:8px;font:600 13px "Work Sans",sans-serif;background:rgba(0,0,0,.75);padding:4px 8px;border-radius:6px}
+.say{font-size:15px;color:var(--dim)}
+.say b{color:var(--ink)}
+.details{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.details button{padding:0;border:1px solid var(--line);background:#000;cursor:zoom-in}
+.details img{display:block;width:100%;image-rendering:pixelated}
+.cap{font-size:13px;color:var(--dim)}
+.evo img{display:block;width:100%;cursor:zoom-in}
+.pro,.con{margin:0;padding-left:18px;font-size:15px}
+.pro li::marker{color:var(--cyan)}.con li::marker{color:var(--red)}
+.score{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.score th,.score td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+.score td:not(:first-child){white-space:nowrap}
+.scroll{overflow-x:auto}
+.yes{color:var(--cyan)}.mid{color:var(--gold)}.no{color:var(--red)}
+.sprites{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start}
+.gifs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.gifs figure{margin:0;background:var(--panel);border:1px solid var(--line);padding:8px;text-align:center}
+.gifs img{width:100%;image-rendering:pixelated}
+.gifs figcaption{font-size:13px;color:var(--dim)}
+.sheets{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sheets button{padding:0;border:1px solid var(--line);background:#000;cursor:zoom-in}
+.sheets img{display:block;width:100%}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;font-size:14px}
+.legend i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:9;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top,0px) + 52px) 0 24px}
+#zoom img{display:block;width:200%;max-width:none;margin:0 auto;image-rendering:pixelated}
+#zoom.fit img{width:100%;max-width:1080px}
+#zbar{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;gap:8px;justify-content:flex-end;padding:calc(env(safe-area-inset-top,0px) + 8px) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));background:rgba(20,18,27,.9)}
+#zbar button{font:700 15px "Work Sans",sans-serif;min-height:40px;padding:0 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px}
+footer{color:var(--dim);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:1000px){.takes{grid-template-columns:minmax(0,1fr)}.take{max-width:560px;margin:0 auto;width:100%}.sprites{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.phone{border-width:0;border-radius:0;box-shadow:none;margin-inline:-14px;width:calc(100% + 28px);max-width:none}.score{font-size:13px}}
+</style>
+
+<section class="band"><div class="wrap">
+  <h1>Kieselalarm: <b>drei Looks</b></h1>
+  <p class="lede">Asphalt-Pixelstadt mit Steampunk, Jugendstil und Comic-Splatter. Gleiche Besetzung in allen drei Bildern: Ameise mit Kettensäge, Käferhorde mit Trefferzonen, Boss-Käfer, Polizeibiene, Spray-Werkstatt, Straße mit Hindernissen, Krümeln und Buchstaben.</p>
+  <p class="ask"><strong>Deine Wahl:</strong> Welches Bild, oder welche Mischung? Und was soll sich ändern? Das Bild hier im Telefonrahmen ist genau so groß wie im Spiel auf dem iPhone. Tippen vergrößert es.</p>
+
+  <div class="takes" id="takes"></div>
+</div></section>
+
+<section class="band" style="background:#100e16"><div class="wrap">
+  <h2>Was ich in Handygröße geprüft habe</h2>
+  <div class="scroll"><table class="score">
+    <thead><tr><th>Frage bei 390 px Breite</th><th>1 · 16-Bit</th><th>2 · HD-Nacht</th><th>3 · Jugendstil</th></tr></thead>
+    <tbody>
+      <tr><td>Ameise in unter 1 Sekunde gefunden?</td><td class="yes">ja</td><td class="yes">ja</td><td class="yes">ja (nach Runde 4)</td></tr>
+      <tr><td>Gegner, Schüsse, Krümel, Buchstaben unterscheidbar?</td><td class="yes">ja</td><td class="mid">ja, Regen ist unruhig</td><td class="yes">ja (nach Runde 4)</td></tr>
+      <tr><td>Boss wirkt gepanzert, Standardwaffe macht nur „tink“?</td><td class="yes">ja</td><td class="yes">ja</td><td class="yes">ja</td></tr>
+      <tr><td>Splatter lustig statt eklig?</td><td class="yes">am stärksten</td><td class="yes">ja</td><td class="mid">schwächer</td></tr>
+    </tbody>
+  </table></div>
+  <div class="legend">
+    <span><i style="background:var(--cyan)"></i>Cyan: nur die Ameise und ihre Schüsse</span>
+    <span><i style="background:var(--pink)"></i>Pink: nur Gegnerschüsse</span>
+    <span><i style="background:var(--red)"></i>Rot: nur Splatter</span>
+    <span><i style="background:var(--gold)"></i>Gold: Krümel und Buchstaben</span>
+  </div>
+  <p class="say" style="margin-top:12px">Diese Farbregel ist das Wichtigste, was die Runden ergeben haben: Sobald Pink oder Cyan auch in der Umgebung auftaucht (Spiegelungen, Funken), liest man das Spiel auf dem Handy schlechter.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Sprite-Test: hält die Figur?</h2>
+  <div class="sprites">
+    <div>
+      <div class="gifs" id="gifs"></div>
+      <p class="cap" style="margin-top:8px">Aus dem Nano-Banana-3-Blatt ausgeschnitten, Hintergrund entfernt, auf 64 Pixel gesetzt, 8 Bilder pro Sekunde.</p>
+    </div>
+    <div>
+      <p><b>Ehrliches Ergebnis:</b> Die Figur bleibt in allen 24 Zellen dieselbe (Brille, Rucksack, Säge, Streifen). Die Richtungen stimmen. <b>Aber sie läuft nicht richtig:</b> Die Beine bewegen sich kaum. Was wackelt, sind vor allem Dampf und Säge.</p>
+      <p>Flux 3.1 war schlechter: Es dreht die Ameise in falsche Richtungen und liefert keinen sauberen Hintergrund.</p>
+      <p><b>Für die Produktion heißt das:</b> Die KI liefert eine saubere Grundpose pro Richtung. Den Laufzyklus macht ein Mensch in Aseprite auf einem festen Raster (32 oder 48 Pixel) mit fester Palette, etwa einen halben bis einen Tag pro Figur. Alternative für Insekten: Körper, sechs Beine und Säge als Einzelteile, in SpriteKit animiert. Das ist günstiger und hält die Figur automatisch gleich.</p>
+      <div class="sheets" id="sheets"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" style="background:#100e16"><div class="wrap">
+  <h2>Die Besetzung</h2>
+  <p class="say">Dieses Blatt ist die Referenz für alle Bilder. Ohne Referenz sah die Ameise in jedem Bild anders aus.</p>
+  <button style="padding:0;border:1px solid var(--line);background:#000;cursor:zoom-in;max-width:900px;display:block" data-z="page-img/cast.webp"><img src="page-img/cast.webp" alt="Figurenblatt: Ameise in vier Richtungen, Käfer, Boss-Käfer, Polizeibiene, besiegter Käfer" style="display:block;width:100%"></button>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p>Wegwerf-Prototyp für das Ticket „Show the look“. 46 Bildaufrufe über fal (Nano Banana 3, Flux 3.1, Seedream 5.5), zusammen etwa 1,82 USD. Alle Prompts, Kosten und Zwischenstände liegen im Branch <code>prototype/kieselalarm-look</code> unter <code style="overflow-wrap:anywhere">games/kieselalarm/prototypes/look/</code>.</p>
+</div></footer>
+
+<div id="zbar" hidden><button id="zfit">Einpassen</button><button id="zclose">Schließen</button></div>
+<div id="zoom" hidden><img id="zimg" alt=""></div>
+
+<script>
+{
+const takes=[
+ {k:"t1",n:"1",name:"16-Bit, scharf",line:"Echte 16-Bit-Pixel: 216 × 384 Pixel, feste Palette mit 32 Farben, flaches Tageslicht.",
+  pro:["Am klarsten lesbar: jede Figur hat ihre eigene Farbe","Der lustigste Splatter: Käfer zersägt, Zunge raus, Fontäne","Am billigsten in der Produktion: kleine Sprites, eine Palette"],
+  con:["Der Asphalt ist körnig, das müsste ein Mensch glätten","Wenig Stimmung, wirkt eher retro als nach Großstadt"]},
+ {k:"t2",n:"2",name:"HD-Pixel, Regennacht",line:"Feine Pixel (432 Pixel breit), Licht als Hauptdarsteller: Laternen, Pfützen, Blaulicht.",
+  pro:["Die meiste Atmosphäre, wirkt am ehesten wie eine Großstadt","Die Gegnerschüsse leuchten und sind sofort sichtbar"],
+  con:["Der Regen macht das Bild unruhig","Licht muss im Spiel echt berechnet werden (SpriteKit-Lichter), das ist mehr Technik","Teuerste Produktion: viele Details pro Sprite"]},
+ {k:"t3",n:"3",name:"Jugendstil-Pixel",line:"Warme Plakatfarben, Mosaikpflaster, Metro-Bogen über der Spray-Werkstatt, verzierter Rahmen.",
+  pro:["Am eigenständigsten, sieht nach keinem anderen Spiel aus","Die Buchstaben sind die auffälligsten Objekte, gut fürs Lernen"],
+  con:["Kein echtes Pixelraster: meine Palettenautomatik hat die lila Käfer braun gemacht","Weniger Blut seit der letzten Runde","Der Rahmen kostet Spielfläche"]}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+document.getElementById("takes").innerHTML=takes.map(t=>`
+ <article class="take" id="take-${t.n}">
+  <header><h3>${esc(t.name)}</h3><span class="tag">Bild ${t.n}</span></header>
+  <p class="say">${esc(t.line)}</p>
+  <button class="phone" data-z="page-img/${t.k}-full.webp" aria-label="Bild ${t.n} vergrößern"><img src="page-img/${t.k}-full.webp" alt="Stilbild ${t.n}: ${esc(t.name)}"><span>iPhone-Größe · tippen</span></button>
+  <div class="details">
+   <button data-z="page-img/${t.k}-boss.webp"><img src="page-img/${t.k}-boss.webp" alt="Ausschnitt Boss"></button>
+   <button data-z="page-img/${t.k}-detail.webp"><img src="page-img/${t.k}-detail.webp" alt="Ausschnitt Ameise und Splatter"></button>
+  </div>
+  <p class="cap">Ausschnitte: Boss mit Trefferzonen, Ameise mit Splatter</p>
+  <ul class="pro">${t.pro.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+  <ul class="con">${t.con.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+  <div class="evo"><button style="padding:0;border:0;background:none;width:100%" data-z="page-img/${t.k}-evo.webp"><img src="page-img/${t.k}-evo.webp" alt="Entwicklung über die Runden"></button><p class="cap">Entwicklung: Runde 1 → 2 (eine Besetzung) → 3 (mehr Splatter) → final</p></div>
+ </article>`).join("");
+const gifs=[["ant-down","Ameise runter"],["ant-up","Ameise hoch"],["ant-left","Ameise links"],["ant-right","Ameise rechts"],["beetle-down","Käfer runter"],["beetle-right","Käfer rechts"]];
+document.getElementById("gifs").innerHTML=gifs.map(([f,c])=>`<figure><img src="page-img/${f}.gif" alt="${esc(c)}"><figcaption>${esc(c)}</figcaption></figure>`).join("");
+document.getElementById("sheets").innerHTML=[["sheet-nb3","Nano Banana 3: Richtungen stimmen"],["sheet-flux","Flux 3.1: Richtungen durcheinander"]].map(([f,c])=>`<div><button data-z="page-img/${f}.webp"><img src="page-img/${f}.webp" alt="${esc(c)}"></button><p class="cap">${esc(c)}</p></div>`).join("");
+const z=document.getElementById("zoom"),zb=document.getElementById("zbar"),zi=document.getElementById("zimg");
+document.addEventListener("click",e=>{const b=e.target.closest("[data-z]");if(!b)return;zi.src=b.dataset.z;z.classList.remove("fit");z.hidden=false;zb.hidden=false;document.body.style.overflow="hidden";z.scrollTop=0;requestAnimationFrame(()=>{z.scrollLeft=(z.scrollWidth-z.clientWidth)/2})});
+const close=()=>{z.hidden=true;zb.hidden=true;document.body.style.overflow=""};
+document.getElementById("zclose").onclick=close;
+document.getElementById("zfit").onclick=()=>{z.classList.toggle("fit");document.getElementById("zfit").textContent=z.classList.contains("fit")?"Groß":"Einpassen"};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+}
+</script>

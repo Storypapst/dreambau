@@ -1,0 +1,2 @@
+
+STYLE: hi-bit "HD pixel art" like modern indie pixel games: small but visible crisp pixels, rich detail and dynamic lighting at dusk: warm light pools under the iron lamps on wet asphalt, puddle reflections, rim light on sprites, glow around hit zones, bullets and siren, steam puffs. Pixel clusters, no painterly brush strokes, no vector smoothness.

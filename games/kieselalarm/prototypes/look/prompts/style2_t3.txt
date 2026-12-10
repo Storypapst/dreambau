@@ -1,0 +1,2 @@
+
+STYLE: crisp pixel art with strong art-nouveau ornament on the world, not on the play area: mosaic-tile pavements, stained-glass shop windows, lily and dragonfly ironwork on lamps and the SPRAY sign, the HUD set in a small ornate brass cartouche, and a THIN decorative pixel border (no wider than 3% of the screen width, ornate only in the corners). Poster palette of warm ochre, teal, cream, deep oxblood and brass gold; the gameplay sprites keep their own colours, outlines and readability.

@@ -1,0 +1,2 @@
+
+STYLE: crisp 16-bit console pixel art. Low native resolution, every pixel a visible hard-edged square, no anti-aliasing, no gradients, no blur, shading with 2-3 flat tones and a little dithering, 1-pixel dark outlines, limited palette of about 24 colours (asphalt greys, purple, brass, cyan for the player, ketchup red, hot pink for enemy shots). Flat afternoon light.

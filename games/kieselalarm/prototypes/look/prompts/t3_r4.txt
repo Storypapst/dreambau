@@ -1,0 +1,6 @@
+Edit this game screenshot for readability on a small phone screen. Keep the art-nouveau world, the composition, the camera, the pixel-art style and every character design exactly.
+- Make the two letter pickups "D" and "T" twice as big: glowing teal hexagon tiles with gold rims and a soft halo.
+- Make the bread crumbs brighter golden-white with a tiny sparkle so they stand out from the ochre pavement.
+- Make the hero ant 20% bigger and keep its bright cyan outline; make the purple grunt beetles 20% bigger.
+- Mute the pavement and buildings slightly (less saturated, a touch darker) so all sprites pop from the background.
+- The boss beetle does not bleed: the ant's small bullets only bounce off with white "tink" sparks.

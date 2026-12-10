@@ -1,0 +1,7 @@
+Using exactly the hero ant and the purple grunt beetle from the reference sheet (same colours, goggles, brass backpack, red chainsaw, cyan outline; same purple beetle with two yellow bullseye hit-zone rings), draw a game sprite sheet on a plain flat magenta (#FF00FF) background, strict grid, every cell the same size, characters the same size in every cell, no text, no labels, no shadows outside the cell.
+
+Rows 1-4: the ANT walk cycle, 4 frames per row (left foot forward, passing, right foot forward, passing), seen top-down with a slight three-quarter tilt.
+Row 1 walking down (toward camera), row 2 walking up (away), row 3 walking left, row 4 walking right.
+Row 5: the BEETLE walk cycle walking down, 4 frames. Row 6: the BEETLE walking right, 4 frames.
+
+STYLE: crisp 16-bit pixel art, hard square pixels, no anti-aliasing, 1-pixel dark outlines, limited palette.

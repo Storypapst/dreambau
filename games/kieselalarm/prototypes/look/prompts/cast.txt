@@ -1,0 +1,15 @@
+Vertical mobile game screenshot, portrait 9:16. Camera looks almost straight down (top-down, slight three-quarter tilt) at one long city road that runs vertically through the whole frame, as seen in an arcade survival shooter for children and teens. Funny, cartoonish, over-the-top comic action, not realistic.
+
+World: a pixel-art city that mixes steampunk (brass pipes, rivets, steam vents, copper gears), a gritty modern big-city street (asphalt, crosswalk, manhole covers, parked cars) and art nouveau ironwork (curly wrought-iron street lamps with glass globes, ornamental whiplash-curve signage, mosaic tiles).
+
+Same cast, all clearly visible and separated from each other:
+1. HERO (bottom centre): a small cocky black-and-orange ant wearing goggles and a brass backpack, holding a roaring chainsaw, a bright cyan outline so it pops.
+2. BEETLE HORDE (upper middle): six to eight purple-shelled beetles marching in, each beetle shows glowing yellow hit-zone markers (small bullseye rings) on its back plates.
+3. BOSS BEETLE (top): one huge armoured stag beetle, four times the size of the others, with three big glowing orange weak-spot circles on its armour, and a health bar above it; tiny bullets bounce off its shell with "tink" sparks.
+4. POLICE BEE (right edge): a chubby bee in a police cap with a blue-red siren light on its head, flying in pursuit.
+5. SPRAY-SHOP WORKSHOP (left side): a garage with an art-nouveau arched sign reading "SPRAY", open roller door, paint cans and a steam compressor.
+6. ROAD STRETCH: obstacles (striped road barrier, oil barrel, broken crate) and a trail of glowing golden bread crumbs to collect, plus two floating letter pickups in hexagon frames.
+7. SPLATTER: two defeated beetles leave big cartoon splats of bright ketchup-red comic ink on the asphalt, with splash droplets and comic "SPLAT!" shape, goofy X-eyed shells flipped over — funny like a slapstick cartoon, not gory.
+8. Bullets: the ant's shots are short bright cyan dashes; enemy shots are hot pink round orbs, so they never get confused.
+
+Top of the screen: a thin game HUD bar with a word slot "HUN_" and a timer "0:54". No other text.

@@ -1,0 +1,9 @@
+Game character reference sheet for a top-down pixel-art arcade shooter, on a plain flat light-grey background, each character shown large and separately with space around it, no scenery, no text labels.
+
+1. HERO ANT, shown four times in a row: walking toward the camera (down), away (up), left and right, seen from above at a slight three-quarter angle. A small cocky black ant with an orange belly stripe, round brass goggles on the forehead, a brass steampunk backpack with a little steam pipe, holding a red-and-yellow chainsaw with a silver blade. Bright cyan 1-pixel outline around the whole sprite.
+2. BEETLE GRUNT, shown twice (front and side): a purple-shelled beetle with a shiny shell and two glowing yellow bullseye hit-zone rings on its back plates, angry little eyes.
+3. BOSS BEETLE: a huge armoured stag beetle with big mandibles, dark purple and brass armour plates bolted with rivets, three big glowing orange weak-spot circles on its armour.
+4. POLICE BEE: a chubby yellow-black bee in a blue police cap with a red-blue siren light on top, small police badge, flying.
+5. DEFEATED BEETLE: a beetle flipped on its back with X-eyes in a big cartoon splat of bright ketchup-red comic ink with droplets — funny slapstick, not gory.
+
+STYLE: authentic 16-bit console pixel art, hard-edged square pixels, no anti-aliasing, no blur, 2-3 flat shading tones per material, 1-pixel dark outlines, limited palette. Cartoonish and funny, for children and teens.

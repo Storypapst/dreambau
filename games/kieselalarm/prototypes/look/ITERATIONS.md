@@ -1,0 +1,102 @@
+# Kieselalarm look — iteration log (PROTOTYPE, throwaway)
+
+Question (dreambau-docs#131): what does the Asphalt direction look like as a top-down pixel city mixing steampunk, a GTA-like street and art nouveau, with over-the-top, funny red splatter, and does it read at phone size?
+
+Every image call is in `calls.jsonl` (model, prompt, settings, reference files, cost). Prompts are in `prompts/`.
+Review sheets in `review/` show every candidate side by side at 390 px wide (iPhone width in points).
+
+Review checklist used on every round, at 390 px wide:
+
+1. Can you find the ant in under a second?
+2. Can you tell enemies, the player's bullets, enemy bullets and pickups (crumbs, letters) apart?
+3. Does the boss read as "armoured, barely scratched"?
+4. Does the splatter read as slapstick, not gore?
+5. Is the take clearly different from the other two?
+
+## Round 0: model shootout (take 1 prompt, one image each)
+
+| Candidate | Verdict |
+|---|---|
+| Flux 3.1 (`r0-flux31`) | Strongest pixel texture, dense city, good splats. Ant small. |
+| Nano Banana 3 (`r0-nb3`) | Cleanest composition and readable road, but reads as a smooth mobile cartoon. |
+| Seedream 5.5 (`r0-sd55`) | Richest light and detail, painterly, not pixel. Slow (27 s) and pricier. |
+
+Finding: **none of the three models produce true pixel art.** They make "pixel-flavoured illustration": soft edges, no pixel grid, hundreds of colours.
+
+## Round 1: three takes × four candidates (Flux ×2, NB3, Seedream)
+
+Prompt change: road runs vertically through the frame; style text asks for a native resolution plus a nearest-neighbour upscale.
+
+- Take 1 best: `r1-t1-flux31b`. Strong horde, readable D/T pickups. Still not on a grid.
+- Take 2 best: `r1-t2-sd55` (dusk light) and `r1-t2-flux31b`. Seedream is painterly, Flux is pixel-ish.
+- Take 3 best: `r1-t3-flux31a`. The stained-glass frame works, but the frame eats about 8% of the width on each side.
+- Problem across takes: **the ant, beetles and bee look different in every image.** That fails "same cast".
+- Phone-size issues: the ant is too small in NB3 frames; the cyan "tink" sparks on the boss can be mistaken for player bullets.
+
+## Round 2: one cast, used as the reference for every frame
+
+- Generated a character sheet (`r2-cast-nb3`, `r2-cast-flux31`). The NB3 sheet won: friendlier for children, bullseye hit zones read clearly, and the four ant directions are already consistent.
+- Every frame was then made with an edit model using the cast sheet as image 1 (NB3 edit and Flux 3.1 edit, two each per take).
+- Result: **the cast is now the same in all frames.** Flux 3.1 edit keeps the ant biggest and the composition clearest; NB3 edit is cleaner but makes the ant smaller.
+- Fixes in the prompt: white "tink" sparks (cyan is reserved for the player); hero about 13% of the screen width with empty asphalt around it.
+- Picks: take 1 `r2-t1-f31e-b`, take 2 `r2-t2-f31e-b`, take 3 `r2-t3-nb3e-b`.
+- Pixel test: snapping `r2-t1-f31e-b` to 216 px wide with an adaptive 32-colour palette **lost the purple, cyan and pink.** Greys dominate the frame, so the median-cut palette spends its colours on asphalt. A **fixed 32-colour palette** (`tools/palette.py`) with ramps reserved for the gameplay colours fixed it. That is real 16-bit pixel art: one colour per pixel, on a grid.
+
+## Round 3: splatter over the top, differentiate the takes
+
+- Splatter prompt (all takes): a beetle chainsawed in two, a cartoon fountain of ketchup-red ink, stars, "SPLAT!", X-eyes and tongues out, red drips on the blade, smears on the barrier. Every model drew it as slapstick. None refused.
+- Take 1: `r3-t1-nb3e` is the funniest (two shell halves, tongues out, a fountain). Snapped to 216 px with the fixed palette → `frames/take1-16bit.png`.
+- Take 2: rainy night. The light pools, reflections and siren glow make it the "lighting" take. Pick `r3-t2-f31e-b`.
+  - Phone-size problem: pink and red reflection streaks on the road compete with the hot pink enemy orbs.
+- Take 3: stronger art nouveau in the world: a Paris-metro arch over the SPRAY garage, mosaic pavement, an enamel HUD cartouche. Pick `r3-t3-f31e-b`.
+  - Phone-size problems: small D/T pickups, crumbs that vanish on ochre paving, the ant too small.
+
+## Round 4: readability fixes
+
+- Take 2 (`r4-t2-f31e-b`): road reflections limited to amber and blue. Hot pink is now reserved for enemy shots, which got a white core. The enemy shots now pop.
+- Take 3 (`r4-t3-f31e-b`): D/T pickups twice as big (teal hexagons with gold rims), crumbs golden-white with a sparkle, ant +20%, grunts +20%, pavement muted, and no blood on the boss (the standard gun only goes "tink").
+  - Side effect: the two lying beetles lost most of their red puddles. Worth restoring if this take wins.
+- Snapping test: an adaptive palette plus protected accents works for take 2 (432 px, 96 colours) → `frames/take2-hdpixel.png`.
+  - The same method turned the purple beetles brown in take 3. The beetle purple is muted there, so it maps to brown before it maps to the protected purple. Take 3 is therefore shown unsnapped.
+  - Lesson for production: **every take needs a palette designed by hand that protects the gameplay colours.** Automatic palettes break on small sprites.
+
+## Final frames
+
+| Take | File | Native pixels | Palette | Source |
+|---|---|---|---|---|
+| 1 Crisp 16-bit | `frames/take1-16bit.png` | 216 × 384, ×5 | fixed 32 colours | NB3 edit, snapped |
+| 2 HD pixel, rainy night | `frames/take2-hdpixel.png` | 432 × 765, ×2 | 96 adaptive + 13 protected | Flux 3.1 edit, snapped |
+| 3 Art-nouveau pixel | `frames/take3-nouveau.png` | 768 × 1360 (model output) | model's own | Flux 3.1 edit |
+
+Self-critique at 390 px:
+
+| | Ant found < 1 s | Bullets vs pickups | Boss armoured | Splatter funny | Distinct |
+|---|---|---|---|---|---|
+| 1 | yes (cyan outline, empty lane) | yes; gold D/T are the biggest shapes | yes, "tink" | yes, strongest gag | yes, flat daylight, grid |
+| 2 | yes (cyan glow) | yes after round 4; rain noise is busy | yes | yes | yes, night and light |
+| 3 | yes after round 4 | yes after round 4 | yes | weaker after round 4 | yes, warm poster palette, ornament |
+
+## Production check: a consistent sprite (round 5)
+
+Same cast sheet as reference. Asked for a 4 × 6 sheet: the ant walking down, up, left and right (4 frames each), then the beetle walking down and right, on a magenta key background.
+
+| | Nano Banana 3 edit (2K) | Flux 3.1 edit (2K) |
+|---|---|---|
+| Identity across 24 cells | very consistent (goggles, backpack, saw, stripes, cyan outline) | consistent |
+| Correct direction per row | 4/4 rows correct | wrong: a back view in the "down" row, a front view in the "up" row, left/right mixed within rows |
+| Walk cycle | weak: legs barely move; changes are mostly steam and saw wobble | almost static (1–6% silhouette change) |
+| Scale drift | small (height ±2%) | one cell 20% bigger |
+| Background | clean #FF00FF, keyable | pink with grid lines, needs manual keying |
+| True pixel grid | no (soft edges; a dotted outline after snapping to 64 px) | no |
+
+`tools/sprite_check.py` measures silhouette change and size per frame. `tools/sprite_gif.py` keys the background, registers each frame on its bottom centre, snaps it to 64 px and writes the GIFs in `sprites/`.
+
+Verdict: **an edit model with a reference sheet gives a consistent character, not a usable animation.** Production would need one of these:
+
+1. A pipeline from reference to keyframe. Generate one clean master pose per direction with NB3 edit, then hand-animate the walk (4–6 frames) in Aseprite on a fixed 32 × 32 or 48 × 48 grid with the locked palette. About 0.5–1 day per character for four directions.
+2. Or a paper-doll rig: a body, 6 legs, a saw and a backpack as separate parts, animated in SpriteKit with procedural leg swings. Cheaper for 6-legged insects, and it keeps the art consistent by construction.
+3. In both cases, hand clean-up of outlines and palette after any AI step, and one palette file per take that the snap tool enforces.
+
+## Cost
+
+See `calls.jsonl`: 46 image calls, about **1.82 USD** in total (budget: 5 USD).
