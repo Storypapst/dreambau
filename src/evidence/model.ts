@@ -65,6 +65,64 @@ export const testAccountSchema = z.object({
 export type TestAccount = z.infer<typeof testAccountSchema>;
 export const maxTestAccounts = 20;
 
+/** Short forms the ORISO team writes in tickets and comments. */
+export const ticketShortForms: ReadonlyMap<string, string> = new Map([
+  ["fe", "OpenResilienceInitiative/ORISO-Frontend"],
+  ["us", "OpenResilienceInitiative/ORISO-UserService"],
+  ["admin", "OpenResilienceInitiative/ORISO-Admin"],
+  ["ts", "OpenResilienceInitiative/ORISO-TenantService"],
+  ["as", "OpenResilienceInitiative/ORISO-AgencyService"],
+  ["e2e", "OpenResilienceInitiative/ORISO-E2E"],
+  ["helm", "OpenResilienceInitiative/ORISO-Helm"],
+  ["docs", "OpenResilienceInitiative/ORISO-Docs"],
+  ["keycloak", "OpenResilienceInitiative/ORISO-Keycloak"]
+]);
+
+const segment = "[A-Za-z0-9][A-Za-z0-9._-]*";
+const ticketPattern = new RegExp(`^(?:([A-Za-z][A-Za-z0-9]*)|(${segment}/${segment}))#([1-9][0-9]{0,6})$`);
+
+/** "owner/repo#123" for any ticket the schema accepts; null otherwise. */
+export function canonicalTicket(ticket: string): { repository: string; number: string } | null {
+  const match = ticketPattern.exec(ticket);
+  if (!match) return null;
+  const repository = match[2] ?? ticketShortForms.get(match[1].toLowerCase());
+  return repository ? { repository, number: match[3] } : null;
+}
+
+/** "FE#2883" (a known short form) or "owner/repo#123"; nothing else. */
+export const ticketSchema = z.string().trim().refine(
+  (value) => canonicalTicket(value) !== null,
+  `ticket must look like "FE#2883" (FE, US, Admin, TS, AS, E2E, Helm, Docs, Keycloak) or "owner/repo#123"`
+);
+export const maxRunTickets = 10;
+
+/**
+ * The run ticket a file name refers to, e.g. "01-fe2883-call.png" → "FE#2883".
+ * A ticket matches by its short form or its repository name, followed by the
+ * number with an optional "-", "_" or space, and no further digit.
+ */
+export function ticketInFilename(filename: string, tickets: readonly string[]): string | null {
+  const name = filename.toLowerCase();
+  for (const ticket of tickets) {
+    const canonical = canonicalTicket(ticket);
+    if (!canonical) continue;
+    const names = new Set([canonical.repository.split("/")[1].toLowerCase()]);
+    for (const [short, repository] of ticketShortForms) if (repository === canonical.repository) names.add(short);
+    for (const prefix of names) {
+      const escaped = prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      // A letter or digit right after the number ("as-3rd") is not a ticket.
+      if (new RegExp(`(^|[^a-z0-9])${escaped}[-_ #]?${canonical.number}(?![0-9a-z])`).test(name)) return ticket;
+    }
+  }
+  return null;
+}
+
+/** Same ticket however it is spelled: "FE#1" and "OpenResilienceInitiative/ORISO-Frontend#1" collide. */
+export function ticketKey(ticket: string): string {
+  const canonical = canonicalTicket(ticket);
+  return canonical ? `${canonical.repository}#${canonical.number}`.toLowerCase() : ticket.toLowerCase();
+}
+
 export const createRunInputSchema = z.object({
   project: z.enum(evidenceProjects),
   repository: repositorySchema,
@@ -79,7 +137,12 @@ export const createRunInputSchema = z.object({
     (value) => !value.includes("@"),
     'testedBy must not contain "@"'
   ).nullable().default(null),
-  testAccounts: z.array(testAccountSchema).max(maxTestAccounts).default([])
+  testAccounts: z.array(testAccountSchema).max(maxTestAccounts).default([]),
+  /** The tickets one QA session covered, so about ten land in one run. */
+  tickets: z.array(ticketSchema).max(maxRunTickets).refine(
+    (values) => new Set(values.map(ticketKey)).size === values.length,
+    "tickets must not repeat"
+  ).default([])
 }).strict();
 export type CreateRunInput = z.infer<typeof createRunInputSchema>;
 
@@ -102,6 +165,8 @@ export interface EvidenceRun {
   testAccounts?: TestAccount[];
   /** Machine identity that uploaded the run; not a person. */
   uploadedBy?: string;
+  /** Tickets this run covers, e.g. "FE#2883"; empty when none were named. */
+  tickets?: string[];
   createdAt: string;
   publishedAt: string | null;
   githubCommentUrl: string | null;
@@ -118,6 +183,7 @@ export interface EvidenceFile {
   byteSize: number;
   sha256: string;
   primaryActor?: PrimaryActor;
+  ticket?: string;
   publicUrl: string | null;
   viewerUrl: string | null;
   processingState: FileProcessingState;
@@ -130,7 +196,9 @@ export const initFileInputSchema = z.object({
   contentType: z.string().trim().min(1).max(120),
   byteSize: z.number().int().nonnegative().max(2 * 1024 * 1024 * 1024),
   sha256: z.string().regex(/^[a-f0-9]{64}$/i),
-  primaryActor: primaryActorSchema.optional()
+  primaryActor: primaryActorSchema.optional(),
+  /** One of the run's tickets; the run page groups screenshots by it. */
+  ticket: ticketSchema.optional()
 }).strict();
 export type InitFileInput = z.infer<typeof initFileInputSchema>;
 

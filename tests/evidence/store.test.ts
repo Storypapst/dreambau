@@ -264,3 +264,23 @@ describe("run context", () => {
     store.close();
   });
 });
+
+describe("run tickets", () => {
+  it("stores and returns the tickets in order", () => {
+    const store = createEvidenceStore(path.join(mkdtempSync(path.join(tmpdir(), "evidence-tk-")), "e.sqlite"), { publicBaseUrl: "https://evidence.dreambau.com" });
+    expect(store.createRun({ ...runInput, tickets: ["US#1892", "FE#2883"] }, "run-tk", "evidence-m4-oriso", "2026-07-22T09:00:00.000Z").tickets)
+      .toEqual(["US#1892", "FE#2883"]);
+    expect(store.createRun(runInput, "run-none", "evidence-m4-oriso", "2026-07-22T09:00:00.000Z").tickets).toEqual([]);
+    store.close();
+  });
+
+  it("finds a run by one of its tickets", () => {
+    const store = createEvidenceStore(path.join(mkdtempSync(path.join(tmpdir(), "evidence-tk-")), "e.sqlite"), { publicBaseUrl: "https://evidence.dreambau.com" });
+    store.createRun({ ...runInput, title: "Bundle", tickets: ["US#1892", "FE#2883"] }, "run-tk", "evidence-m4-oriso", "2026-07-22T09:00:00.000Z");
+    const found = store.readRuns({ projects: ["oriso"], environments: ["pre-dev"], q: "FE#2883", limit: 10 });
+    expect(found.map((item) => item.id)).toEqual(["run-tk"]);
+    store.createRun({ ...runInput, title: "Other" }, "run-plain", "evidence-m4-oriso", "2026-07-22T09:01:00.000Z");
+    expect(store.readRuns({ projects: ["oriso"], environments: ["pre-dev"], q: "[", limit: 10 })).toEqual([]);
+    store.close();
+  });
+});

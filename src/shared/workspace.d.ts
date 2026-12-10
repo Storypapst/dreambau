@@ -14,6 +14,8 @@ export interface WorkspaceRunSummary {
   testedBy?: string;
   /** Evidence runs only: synthetic accounts by display name and role, never credentials. */
   testAccounts?: Array<{ displayName: string; role: string }>;
+  /** Evidence runs only: tickets the run covers, e.g. "FE#2883". */
+  tickets?: string[];
 }
 export interface WorkspaceFile {
   id: string; runId: string; kind: WorkspaceFileKind; filename: string; caption: string; contentType: string;

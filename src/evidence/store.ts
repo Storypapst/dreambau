@@ -115,6 +115,20 @@ export const migrations: Migration[] = [
       `ALTER TABLE evidence_runs ADD COLUMN tested_by TEXT`,
       `ALTER TABLE evidence_runs ADD COLUMN test_accounts TEXT NOT NULL DEFAULT '[]'`
     ]
+  },
+  {
+    // Up to ten tickets one QA session covered; searched like the title.
+    version: 4,
+    statements: [
+      `ALTER TABLE evidence_runs ADD COLUMN tickets TEXT NOT NULL DEFAULT '[]'`
+    ]
+  },
+  {
+    // The ticket a single screenshot belongs to, one of its run's tickets.
+    version: 5,
+    statements: [
+      `ALTER TABLE evidence_files ADD COLUMN ticket TEXT`
+    ]
   }
 ];
 
@@ -223,7 +237,17 @@ interface RunRow {
   pull_request_number: number | null; commit_sha: string; environment: string; title: string;
   result: string; source: string; state: string; created_at: string; published_at: string | null;
   github_comment_url: string | null; identity_id: string;
-  tested_by: string | null; test_accounts: string | null;
+  tested_by: string | null; test_accounts: string | null; tickets: string | null;
+}
+
+function parseTickets(value: string | null): string[] {
+  if (!value) return [];
+  try {
+    const parsed = JSON.parse(value) as unknown;
+    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : [];
+  } catch {
+    return [];
+  }
 }
 
 function parseAccounts(value: string | null): TestAccount[] {
@@ -239,7 +263,7 @@ function parseAccounts(value: string | null): TestAccount[] {
 
 interface FileRow {
   id: string; run_id: string; kind: string; filename: string; caption: string; content_type: string;
-  byte_size: number; sha256: string; primary_actor: string | null; processing_state: string;
+  byte_size: number; sha256: string; primary_actor: string | null; processing_state: string; ticket?: string | null;
   public_path: string | null; poster_path: string | null;
 }
 
@@ -271,6 +295,7 @@ export function createEvidenceStore(path: string, options: StoreOptions): Eviden
     testedBy: row.tested_by ?? null,
     testAccounts: parseAccounts(row.test_accounts),
     uploadedBy: row.identity_id,
+    tickets: parseTickets(row.tickets),
     createdAt: row.created_at,
     publishedAt: row.published_at,
     githubCommentUrl: row.github_comment_url,
@@ -299,6 +324,7 @@ export function createEvidenceStore(path: string, options: StoreOptions): Eviden
       byteSize: row.byte_size,
       sha256: row.sha256,
       ...(actor ? { primaryActor: actor } : {}),
+      ...(row.ticket ? { ticket: row.ticket } : {}),
       publicUrl: reachable && row.public_path ? `${base}/e/${run!.public_id}/${row.public_path}` : null,
       viewerUrl: reachable ? `${base}/r/${run!.public_id}` : null,
       processingState: row.processing_state as FileProcessingState
@@ -329,8 +355,10 @@ export function createEvidenceStore(path: string, options: StoreOptions): Eviden
     }
     if (filter.q) {
       const fields = documents ? ["r.title", "f.filename", "f.caption"] : ["r.title", "r.repository", "r.commit_sha", "CAST(r.pull_request_number AS TEXT)"];
-      clauses.push(`(${fields.map(field => `instr(lower(${field}),lower(?)) > 0`).join(" OR ")})`);
-      values.push(...fields.map(() => filter.q));
+      // Tickets are searched item by item, never as raw JSON text.
+      const tickets = documents ? [] : ["EXISTS (SELECT 1 FROM json_each(r.tickets) t WHERE instr(lower(t.value),lower(?)) > 0)"];
+      clauses.push(`(${[...fields.map(field => `instr(lower(${field}),lower(?)) > 0`), ...tickets].join(" OR ")})`);
+      values.push(...fields.map(() => filter.q), ...tickets.map(() => filter.q));
     }
     if (documents) clauses.push("f.kind='document'", "f.processing_state='ready'", "r.state NOT IN ('quarantined','archived')");
     return sqlite.prepare(`SELECT r.*, r.id AS run_id${documents ? ", f.id AS file_id" : ""} FROM evidence_runs r ${documents ? "JOIN evidence_files f ON f.run_id=r.id" : ""}
@@ -354,11 +382,11 @@ export function createEvidenceStore(path: string, options: StoreOptions): Eviden
       sqlite.prepare(`INSERT INTO evidence_runs(
         id, schema_version, public_id, project, repository, pull_request_number, commit_sha,
         environment, title, result, source, state, created_at, published_at, archived_at,
-        github_comment_url, identity_id, tested_by, test_accounts
-      ) VALUES(?,?,NULL,?,?,?,?,?,?,?,?, 'draft', ?, NULL, NULL, NULL, ?, ?, ?)`).run(
+        github_comment_url, identity_id, tested_by, test_accounts, tickets
+      ) VALUES(?,?,NULL,?,?,?,?,?,?,?,?, 'draft', ?, NULL, NULL, NULL, ?, ?, ?, ?)`).run(
         id, evidenceSchemaVersion, input.project, input.repository, input.pullRequestNumber,
         input.commitSha, input.environment, input.title, input.result, input.source, createdAt, identityId,
-        input.testedBy ?? null, JSON.stringify(input.testAccounts ?? [])
+        input.testedBy ?? null, JSON.stringify(input.testAccounts ?? []), JSON.stringify(input.tickets ?? [])
       );
       return toRun(requireRun(id));
     },
@@ -422,12 +450,12 @@ export function createEvidenceStore(path: string, options: StoreOptions): Eviden
       sqlite.prepare(`INSERT INTO evidence_files(
         id, run_id, kind, filename, caption, content_type, byte_size, sha256, primary_actor,
         processing_state, public_path, poster_path, upload_id, part_size, expected_parts,
-        completed_at, created_at
-      ) VALUES(?,?,?,?,?,?,?,?,?, 'pending', NULL, NULL, ?,?,?, NULL, ?)`).run(
+        completed_at, created_at, ticket
+      ) VALUES(?,?,?,?,?,?,?,?,?, 'pending', NULL, NULL, ?,?,?, NULL, ?, ?)`).run(
         fileId, runId, record.kind, record.filename, record.caption, record.contentType,
         record.byteSize, record.sha256.toLowerCase(),
         record.primaryActor ? JSON.stringify(record.primaryActor) : null,
-        record.uploadId, record.partSize, record.expectedParts, createdAt
+        record.uploadId, record.partSize, record.expectedParts, createdAt, record.ticket ?? null
       );
       return store.getFile(fileId)!;
     },

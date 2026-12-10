@@ -214,3 +214,34 @@ describe("run context: who tested, with which accounts", () => {
     expect(() => createRunInputSchema.parse({ ...validRun, testAccounts })).toThrow();
   });
 });
+
+describe("run tickets", () => {
+  it("keeps up to ten tickets in short or full form", () => {
+    const parsed = createRunInputSchema.parse({ ...validRun, tickets: ["FE#2883", "US#1892", "OpenResilienceInitiative/ORISO-Admin#1762"] });
+    expect(parsed.tickets).toEqual(["FE#2883", "US#1892", "OpenResilienceInitiative/ORISO-Admin#1762"]);
+    expect(createRunInputSchema.parse(validRun).tickets).toEqual([]);
+  });
+
+  it("refuses more than ten tickets, duplicates and free text", () => {
+    const eleven = Array.from({ length: 11 }, (_, index) => `FE#${index + 1}`);
+    expect(() => createRunInputSchema.parse({ ...validRun, tickets: eleven })).toThrow();
+    expect(() => createRunInputSchema.parse({ ...validRun, tickets: ["FE#1", "FE#1"] })).toThrow();
+    expect(() => createRunInputSchema.parse({ ...validRun, tickets: ["FE#1", "OpenResilienceInitiative/ORISO-Frontend#1"] })).toThrow();
+    for (const ticket of ["2883", "FE 2883", "https://github.com/a/b/issues/1", "FE#", "FEE#2883", "constructor#1", "../..#3"]) {
+      expect(() => createRunInputSchema.parse({ ...validRun, tickets: [ticket] }), ticket).toThrow();
+    }
+  });
+});
+
+describe("ticketInFilename", () => {
+  it("finds a run ticket in a file name, and nothing for a near miss", async () => {
+    const { ticketInFilename } = await import("../../src/evidence/model.js");
+    expect(ticketInFilename("01-fe2883-call.png", ["FE#2883"])).toBe("FE#2883");
+    expect(ticketInFilename("US_1892.png", ["FE#2883", "US#1892"])).toBe("US#1892");
+    expect(ticketInFilename("ORISO-Admin-1762.png", ["OpenResilienceInitiative/ORISO-Admin#1762"])).toBe("OpenResilienceInitiative/ORISO-Admin#1762");
+    expect(ticketInFilename("fe28830.png", ["FE#2883"])).toBeNull();
+    expect(ticketInFilename("overview.png", ["FE#2883"])).toBeNull();
+    expect(ticketInFilename("signed-in-as-3rd-user.png", ["AS#3"])).toBeNull();
+    expect(ticketInFilename("FE#2883-call.png", ["FE#2883"])).toBe("FE#2883");
+  });
+});

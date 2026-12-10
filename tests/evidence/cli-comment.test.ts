@@ -208,3 +208,35 @@ describe("run context in the comment", () => {
     expect(body).toContain("Recorded at: 22 Jul 2026, 11:00 (Berlin)");
   });
 });
+
+describe("tickets in the comment", () => {
+  it("links known short forms and full references, and keeps unknown prefixes as text", () => {
+    const body = renderComment({
+      run: { ...run, tickets: ["FE#2883", "US#1892", "Storypapst/dreambau#212", "constructor#5"] },
+      files: [file()],
+      publicBaseUrl: "https://evidence.dreambau.com"
+    });
+    expect(body).toContain("Tickets: [FE\\#2883](https://github.com/OpenResilienceInitiative/ORISO-Frontend/issues/2883), "
+      + "[US\\#1892](https://github.com/OpenResilienceInitiative/ORISO-UserService/issues/1892), "
+      + "[Storypapst/dreambau\\#212](https://github.com/Storypapst/dreambau/issues/212), constructor\\#5");
+  });
+
+  it("leaves the line out when the run covers no ticket", () => {
+    expect(render([file()])).not.toContain("Tickets:");
+  });
+});
+
+describe("comment grouped by ticket", () => {
+  it("puts each tagged screenshot under its ticket heading", () => {
+    const body = renderComment({
+      run: { ...run, tickets: ["FE#2883"] },
+      files: [file({ id: "f1", caption: "Untagged" }), file({ id: "f2", caption: "Call start", ticket: "FE#2883" })],
+      publicBaseUrl: "https://evidence.dreambau.com"
+    });
+    const heading = body.indexOf("### [FE\\#2883](https://github.com/OpenResilienceInitiative/ORISO-Frontend/issues/2883)");
+    expect(heading).toBeGreaterThan(0);
+    expect(body.indexOf("#### Call start")).toBeGreaterThan(heading);
+    expect(body.indexOf("### Other evidence")).toBeGreaterThan(body.indexOf("#### Call start"));
+    expect(body.indexOf("#### Untagged")).toBeGreaterThan(body.indexOf("### Other evidence"));
+  });
+});

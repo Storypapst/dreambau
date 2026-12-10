@@ -1,5 +1,5 @@
 import type { EvidenceFile, EvidenceRun } from "../model.js";
-import { berlinTime, testedByLabel } from "../run-context.js";
+import { berlinTime, testedByLabel, ticketUrl, groupByTicket } from "../run-context.js";
 
 export const commentMarkerPrefix = "dreambau-pr-evidence:v1";
 
@@ -45,9 +45,9 @@ function actorLine(file: EvidenceFile): string | null {
   return `Test user: ${escapeMarkdown(actor.username)} (${escapeMarkdown(actor.syntheticEmail)}) — ${escapeMarkdown(actor.role)}`;
 }
 
-function fileSection(file: EvidenceFile, run: EvidenceRun, reportBaseUrl: string): string[] {
+function fileSection(file: EvidenceFile, run: EvidenceRun, reportBaseUrl: string, level = "###"): string[] {
   const heading = escapeMarkdown(file.caption || file.filename);
-  const lines = [`### ${heading}`, ""];
+  const lines = [`${level} ${heading}`, ""];
   const actor = actorLine(file);
   if (actor) lines.push(actor, "");
 
@@ -71,6 +71,12 @@ function fileSection(file: EvidenceFile, run: EvidenceRun, reportBaseUrl: string
   return lines;
 }
 
+/** The text is escaped like every other value; the URL is built from a validated ticket. */
+function ticketLink(ticket: string): string {
+  const url = ticketUrl(ticket);
+  return url ? `[${escapeMarkdown(ticket)}](${url})` : escapeMarkdown(ticket);
+}
+
 export interface RenderCommentOptions {
   run: EvidenceRun;
   files: EvidenceFile[];
@@ -91,12 +97,26 @@ export function renderComment({ run, files, publicBaseUrl }: RenderCommentOption
     "",
     `Tested by: ${escapeMarkdown(testedByLabel(run))}  `,
     ...(run.testAccounts?.length ? [`Test accounts: ${run.testAccounts.map((account) => `${escapeMarkdown(account.displayName)} (${escapeMarkdown(account.role)})`).join(", ")}  `] : []),
+    ...(run.tickets?.length ? [`Tickets: ${run.tickets.map(ticketLink).join(", ")}  `] : []),
     // Built from a stored ISO time only, so nothing author-supplied reaches it.
     `Recorded at: ${berlinTime(run.createdAt)}`,
     ""
   ];
   if (files.length === 0) lines.push("_No evidence files._", "");
-  for (const file of files) lines.push(...fileSection(file, run, base));
+  const grouped = groupByTicket(run.tickets, files);
+  if (!grouped) {
+    for (const file of files) lines.push(...fileSection(file, run, base));
+  } else {
+    for (const group of grouped.groups) {
+      // Below "## Verification evidence": tickets are ###, screenshots ####.
+      lines.push(`### ${ticketLink(group.ticket)}`, "");
+      for (const file of group.files) lines.push(...fileSection(file, run, base, "####"));
+    }
+    if (grouped.other.length) {
+      lines.push("### Other evidence", "");
+      for (const file of grouped.other) lines.push(...fileSection(file, run, base, "####"));
+    }
+  }
   if (run.publicId) lines.push(`[All evidence for this run](${base}/r/${run.publicId})`, "");
   return `${lines.join("\n").trimEnd()}\n`;
 }

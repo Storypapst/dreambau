@@ -16,6 +16,10 @@ import {
   evidenceProjects,
   createRunInputSchema,
   maxTestAccounts,
+  maxRunTickets,
+  ticketInFilename,
+  ticketKey,
+  ticketSchema,
   testAccountSchema,
   type EvidenceFile,
   type EvidenceKind,
@@ -80,6 +84,7 @@ options:
   --account <display name>=<role>       a synthetic test account used; repeat it.
                                         Display name and role only, never an
                                         e-mail address or password
+  --ticket <FE#2883|owner/repo#123>     a ticket this run covers; repeat it, up to 10
   --caption <text>                      caption for the next file
   --kind <screenshot|video|...>          override the detected evidence kind
   --pr <number>                         required when a branch has several open PRs
@@ -149,9 +154,24 @@ export function parseAccounts(args: string[]): TestAccount[] {
   return accounts;
 }
 
+export function parseTickets(args: string[]): string[] {
+  const tickets = options(args, "--ticket").map((value) => {
+    const parsed = ticketSchema.safeParse(value);
+    if (!parsed.success) throw new Error(`--ticket expects "FE#2883" or "owner/repo#123", got "${value}"`);
+    return parsed.data;
+  });
+  if (tickets.length > maxRunTickets) throw new Error(`at most ${maxRunTickets} tickets per run; split the session into two runs`);
+  if (new Set(tickets.map(ticketKey)).size !== tickets.length) throw new Error("a --ticket is repeated");
+  return tickets;
+}
+
 /** Older gateways refuse unknown keys, so the context is only sent when there is some. */
-function runContext(testedBy: string | null, testAccounts: TestAccount[]) {
-  return { ...(testedBy ? { testedBy } : {}), ...(testAccounts.length ? { testAccounts } : {}) };
+function runContext(testedBy: string | null, testAccounts: TestAccount[], tickets: string[] = []) {
+  return {
+    ...(testedBy ? { testedBy } : {}),
+    ...(testAccounts.length ? { testAccounts } : {}),
+    ...(tickets.length ? { tickets } : {})
+  };
 }
 
 function flag(args: string[], name: string): boolean {
@@ -160,7 +180,7 @@ function flag(args: string[], name: string): boolean {
 
 const valueOptions = new Set([
   "--project", "--environment", "--result", "--source", "--title", "--caption",
-  "--kind", "--pr", "--identity", "--stable-seconds", "--tested-by", "--account"
+  "--kind", "--pr", "--identity", "--stable-seconds", "--tested-by", "--account", "--ticket"
 ]);
 const booleanOptions = new Set(["--publish", "--draft", "--allow-older-commit", "--once"]);
 
@@ -216,7 +236,8 @@ async function uploadOneFile(
   runId: string,
   path: string,
   caption: string,
-  kind: EvidenceKind
+  kind: EvidenceKind,
+  ticket: string | null = null
 ): Promise<EvidenceFile> {
   const filename = basename(path);
   const byteSize = dependencies.fileSize(path);
@@ -224,7 +245,7 @@ async function uploadOneFile(
   for (let offset = 0; offset < byteSize; offset += multipartChunkSize) {
     digest.update(dependencies.readChunk(path, offset, multipartChunkSize));
   }
-  const initialised = await client.initFile(runId, {
+  const body = {
     kind,
     filename,
     caption,
@@ -232,9 +253,21 @@ async function uploadOneFile(
     byteSize,
     sha256: digest.digest("hex"),
     head: dependencies.readChunk(path, 0, 4096).toString("base64")
-  });
+  };
+  let initialised: Awaited<ReturnType<GatewayClient["initFile"]>>;
+  try {
+    initialised = await client.initFile(runId, { ...body, ...(ticket ? { ticket } : {}) });
+  } catch (error) {
+    // A gateway without per-file tickets refuses the key as invalid_file;
+    // the file then goes up untagged instead of failing the whole upload.
+    if (!ticket || !(error instanceof GatewayError) || error.status !== 400 || error.code !== "invalid_file") throw error;
+    dependencies.writeError(`${filename}: the gateway does not store file tickets yet; uploading it without ${ticket}\n`);
+    initialised = await client.initFile(runId, body);
+  }
   if (initialised.deduplicated) {
-    dependencies.writeError(`${filename}: identical file already in this run, reusing it\n`);
+    const other = initialised.file.ticket && ticket && initialised.file.ticket !== ticket
+      ? ` (it stays under ${initialised.file.ticket}, not ${ticket})` : "";
+    dependencies.writeError(`${filename}: identical file already in this run, reusing it${other}\n`);
     return initialised.file;
   }
 
@@ -279,8 +312,9 @@ async function runUpload(args: string[], dependencies: CliDependencies, client: 
     title: option(args, "--title") ?? basename(paths[0])
   });
   const testAccounts = parseAccounts(args);
+  const tickets = parseTickets(args);
   const run = await client.createRun({
-    ...runContext(resolveTestedBy(args, dependencies.env ?? {}), testAccounts),
+    ...runContext(resolveTestedBy(args, dependencies.env ?? {}), testAccounts, tickets),
     ...parsed,
     repository: target.repository,
     commitSha: target.commitSha,
@@ -292,7 +326,9 @@ async function runUpload(args: string[], dependencies: CliDependencies, client: 
   const kind = kindOverride ? z.enum(evidenceKinds).parse(kindOverride) : null;
   const files: EvidenceFile[] = [];
   for (const path of paths) {
-    files.push(await uploadOneFile(client, dependencies, run.id, path, caption, kind ?? detectKind(basename(path))));
+    // A file named after one of the run's tickets ("01-fe2883-…") is filed under it.
+    files.push(await uploadOneFile(client, dependencies, run.id, path, caption,
+      kind ?? detectKind(basename(path)), ticketInFilename(basename(path), tickets)));
   }
 
   if (!flag(args, "--publish")) {
@@ -367,6 +403,7 @@ async function runWatchCommand(args: string[], dependencies: CliDependencies, cl
   });
   const testedBy = resolveTestedBy(args, dependencies.env ?? {});
   const testAccounts = parseAccounts(args);
+  const tickets = parseTickets(args);
 
   dependencies.writeError(
     `repository ${target.repository}, commit ${target.commitSha.slice(0, 7)}, environment ${shared.environment}, `
@@ -388,7 +425,7 @@ async function runWatchCommand(args: string[], dependencies: CliDependencies, cl
         try {
           const run = await client.createRun({
             ...shared,
-            ...runContext(testedBy, testAccounts),
+            ...runContext(testedBy, testAccounts, tickets),
             title: `${shared.title}: ${basename(path)}`,
             repository: target.repository,
             commitSha: target.commitSha,
@@ -397,7 +434,8 @@ async function runWatchCommand(args: string[], dependencies: CliDependencies, cl
           const file = await uploadOneFile(
             client, dependencies, run.id, path,
             option(args, "--caption") ?? "",
-            detectKind(basename(path))
+            detectKind(basename(path)),
+            ticketInFilename(basename(path), tickets)
           );
           if (!target.pullRequest) {
             return { ok: true, publicUrl: null, runId: run.id };
