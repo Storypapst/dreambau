@@ -276,7 +276,8 @@ async function uploadOneFile(
 
 /** "01-fe2883-call-start.png" → "01 fe2883 call start": a readable caption when none is given. */
 export function captionFromFilename(path: string): string {
-  return basename(path).replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim().slice(0, 400);
+  // "@" and ":" never reach a public caption: no e-mail address, no GitHub mention.
+  return basename(path).replace(/\.[^.]+$/, "").replace(/[-_@:]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 400);
 }
 
 /**
@@ -291,16 +292,19 @@ async function runQa(args: string[], dependencies: CliDependencies, client: Gate
   if (parseAccounts(args).length === 0) {
     throw new Error("qa needs at least one --account <display name>=<role> for every test account used (never an e-mail or password)");
   }
-  if (!resolveTestedBy(args, env)) throw new Error("qa needs --tested-by <session or person> (or EVIDENCE_TESTED_BY)");
-  const title = option(args, "--title");
-  if (!title?.trim()) throw new Error("qa needs --title <what was tested>");
-  const environment = z.enum(evidenceEnvironments).parse(option(args, "--environment") ?? "dev");
-  const date = berlinDate((dependencies.now ?? (() => new Date()))());
-  const defaults: string[] = [];
-  const withDefault = (name: string, value: string) => { if (option(args, name) === undefined) defaults.push(name, value); };
-  withDefault("--project", "oriso");
-  withDefault("--environment", environment);
-  withDefault("--source", env.CLAUDECODE || env.CLAUDE_CODE_REMOTE_SESSION_ID ? "claude" : "manual");
+  // QA runs name the session or person explicitly; the cloud-session fallback is not enough here.
+  if (!option(args, "--tested-by")?.trim() && !env.EVIDENCE_TESTED_BY?.trim()) {
+    throw new Error("qa needs --tested-by <session or person> (or EVIDENCE_TESTED_BY)");
+  }
+  const title = option(args, "--title")?.trim();
+  if (!title) throw new Error("qa needs --title <what was tested>");
+  const environmentValue = option(args, "--environment") ?? "dev";
+  const environment = z.enum(evidenceEnvironments).safeParse(environmentValue);
+  if (!environment.success) throw new Error(`--environment must be one of ${evidenceEnvironments.join(", ")}, got "${environmentValue}"`);
+  const prefix = `QA ${environmentLabels[environment.data]} ${berlinDate((dependencies.now ?? (() => new Date()))())}: `;
+  if (prefix.length + title.length > 200) {
+    throw new Error(`--title is too long: "${prefix}" is added, which leaves ${200 - prefix.length} characters`);
+  }
   // Rebuilt option by option, so a value that happens to read "qa" or
   // "--title" is never mistaken for the command or the option.
   const rest: string[] = ["upload"];
@@ -308,7 +312,7 @@ async function runQa(args: string[], dependencies: CliDependencies, client: Gate
   for (let index = 0; index < args.length; index += 1) {
     const value = args[index];
     if (valueOptions.has(value)) {
-      rest.push(value, value === "--title" ? `QA ${environmentLabels[environment]} ${date}: ${title.trim()}` : args[index + 1]);
+      rest.push(value, value === "--title" ? prefix + title : args[index + 1]);
       index += 1;
     } else if (!commandSeen && !value.startsWith("--")) {
       commandSeen = true;
@@ -316,11 +320,18 @@ async function runQa(args: string[], dependencies: CliDependencies, client: Gate
       rest.push(value);
     }
   }
+  const withDefault = (name: string, value: string) => { if (option(args, name) === undefined) rest.push(name, value); };
+  withDefault("--project", "oriso");
+  withDefault("--environment", environment.data);
+  withDefault("--source", env.CLAUDECODE || env.CLAUDE_CODE_REMOTE_SESSION_ID ? "claude" : "manual");
   if (!flag(rest, "--draft")) rest.push("--draft");
-  const code = await runUpload([...rest, ...defaults], dependencies, client, {
-    captionFor: option(args, "--caption") === undefined ? captionFromFilename : undefined
+  const code = await runUpload(rest, dependencies, client, {
+    captionFor: option(args, "--caption") === undefined ? captionFromFilename : undefined,
+    explicitPullRequestOnly: true
   });
-  dependencies.writeError("visible to the team in Testmails → Test runs & Evidence; with --pr and --publish also on the pull request\n");
+  if (code === 0 && option(args, "--pr") === undefined) {
+    dependencies.writeError("the run is private; the team sees it in Testmails → Test runs & Evidence\n");
+  }
   return code;
 }
 
@@ -328,7 +339,7 @@ async function runUpload(
   args: string[],
   dependencies: CliDependencies,
   client: GatewayClient,
-  extra: { captionFor?: (path: string) => string } = {}
+  extra: { captionFor?: (path: string) => string; explicitPullRequestOnly?: boolean } = {}
 ): Promise<number> {
   const paths = positionals(args).slice(1);
   if (paths.length === 0) throw new Error("upload requires at least one file");
@@ -340,7 +351,8 @@ async function runUpload(
   const target = resolveTarget(dependencies.runCommand, {
     explicitPullRequest: explicit === undefined ? undefined : Number(explicit),
     allowOlderCommit: flag(args, "--allow-older-commit"),
-    draft
+    draft,
+    explicitOnly: extra.explicitPullRequestOnly
   });
 
   const parsed = uploadOptionsSchema.parse({

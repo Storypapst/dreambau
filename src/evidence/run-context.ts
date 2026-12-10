@@ -3,22 +3,30 @@ import { canonicalTicket, type EvidenceRun, type TestAccount } from "./model.js"
 const berlin = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Europe/Berlin",
   day: "numeric",
-  month: "short",
+  month: "numeric",
   year: "numeric",
   hour: "2-digit",
   minute: "2-digit",
   hourCycle: "h23"
 });
 
+// Fixed three-letter names: ICU writes "Sept" for September in en-GB.
+const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function berlinParts(at: Date): Record<string, string> {
+  const parts = Object.fromEntries(berlin.formatToParts(at).map((part) => [part.type, part.value]));
+  return { ...parts, month: months[Number(parts.month) - 1] };
+}
+
 /** "22 Jul 2026, 11:00 (Berlin)": the stored UTC time as the team reads it. */
 export function berlinTime(iso: string): string {
-  const parts = Object.fromEntries(berlin.formatToParts(new Date(iso)).map((part) => [part.type, part.value]));
+  const parts = berlinParts(new Date(iso));
   return `${parts.day} ${parts.month} ${parts.year}, ${parts.hour}:${parts.minute} (Berlin)`;
 }
 
 /** "10 Dec 2026" in Berlin time, for titles that should never be typed by hand. */
 export function berlinDate(at: Date): string {
-  const parts = Object.fromEntries(berlin.formatToParts(at).map((part) => [part.type, part.value]));
+  const parts = berlinParts(at);
   return `${parts.day} ${parts.month} ${parts.year}`;
 }
 

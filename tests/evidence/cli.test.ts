@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadEvidenceConfig } from "../../src/evidence/config.js";
 import { commentMarker } from "../../src/evidence/cli/comment.js";
 import {
+  captionFromFilename,
   contentTypeFor,
   detectKind,
   positionals,
@@ -580,8 +581,33 @@ describe("qa: one call for a QA-internal session", () => {
     expect(stderr.join("")).toContain("--ticket");
   });
 
-  it("refuses when nobody can be named as the tester", async () => {
-    expect(await runEvidenceCommand(qaArgs([writeScreenshot()]), noPullRequest({ env: {} }))).toBe(1);
+  it("refuses when nobody is named as the tester, even inside a cloud session", async () => {
+    expect(await runEvidenceCommand(qaArgs([writeScreenshot()]), noPullRequest())).toBe(1);
     expect(stderr.join("")).toContain("--tested-by");
+  });
+
+  it("does not attach the run to the branch's open pull request", async () => {
+    const code = await runEvidenceCommand(qaArgs([writeScreenshot()], ["--tested-by", "Frank"]), dependencies(baseUrl, { env: {} }));
+    expect(code).toBe(0);
+    expect(store.listRuns({ state: "processing" })[0].pullRequestNumber).toBeNull();
+    expect(stderr.join("")).toContain("the run is private");
+  });
+
+  it("keeps @ and : out of a caption taken from a file name", () => {
+    expect(captionFromFilename("/tmp/login-marge@trail.ist:ok.png")).toBe("login marge trail.ist ok");
+    expect(captionFromFilename("01-fe2883_call-start.png")).toBe("01 fe2883 call start");
+  });
+
+  it("explains a title that is too long once the date is added, and a wrong environment", async () => {
+    const longTitle = qaArgs([writeScreenshot()], ["--tested-by", "Frank"]).map((value, index, all) => all[index - 1] === "--title" ? "x".repeat(190) : value);
+    expect(await runEvidenceCommand(longTitle, noPullRequest())).toBe(1);
+    expect(stderr.join("")).toMatch(/--title is too long: "QA Dev 10 Dec 2026: " is added, which leaves \d+ characters/);
+    expect(await runEvidenceCommand(qaArgs([writeScreenshot()], ["--tested-by", "Frank", "--environment", "staging"]), noPullRequest())).toBe(1);
+    expect(stderr.join("")).toContain("--environment must be one of local, pre-dev, dev, production-test");
+  });
+
+  it("writes September as Sep in the title", async () => {
+    await runEvidenceCommand(qaArgs([writeScreenshot()], ["--tested-by", "Frank"]), noPullRequest({ now: () => new Date("2026-09-10T10:00:00.000Z") }));
+    expect(store.listRuns({ state: "processing" })[0].title).toBe("QA Dev 10 Sep 2026: Live-Chat & Anklopfen");
   });
 });

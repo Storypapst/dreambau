@@ -1,5 +1,5 @@
 import type { EvidenceFile, EvidenceRun } from "../model.js";
-import { berlinTime, testedByLabel, ticketUrl } from "../run-context.js";
+import { berlinTime, environmentLabels, testedByLabel, ticketUrl } from "../run-context.js";
 
 export const commentMarkerPrefix = "dreambau-pr-evidence:v1";
 
@@ -11,13 +11,6 @@ export function commentMarker(runId: string): string {
 export function hasMarker(body: string, runId: string): boolean {
   return body.includes(commentMarker(runId));
 }
-
-const environmentLabels: Record<EvidenceRun["environment"], string> = {
-  local: "Local",
-  "pre-dev": "Pre-Dev",
-  dev: "Dev",
-  "production-test": "Production test"
-};
 
 const sourceLabels: Record<EvidenceRun["source"], string> = {
   codex: "Codex",

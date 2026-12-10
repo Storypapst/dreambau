@@ -122,6 +122,8 @@ export interface ResolveOptions {
   explicitPullRequest?: number;
   allowOlderCommit?: boolean;
   draft?: boolean;
+  /** Only an explicit pull request counts; the branch's open PRs are not looked up. */
+  explicitOnly?: boolean;
 }
 
 /**
@@ -143,6 +145,7 @@ export function resolveTarget(run: CommandRunner, options: ResolveOptions = {}):
     assertCommitMatches(pullRequest, context.commitSha, options.allowOlderCommit ?? false);
     return { ...context, pullRequest };
   }
+  if (options.explicitOnly) return { ...context, pullRequest: null };
   const candidates = detectPullRequests(run, context.branch, context.repository);
   if (candidates.length > 1) {
     const numbers = candidates.map((candidate) => `#${candidate.number}`).join(", ");
