@@ -174,3 +174,39 @@ describe("public identifiers", () => {
     expect(isPublicId("abc")).toBe(false);
   });
 });
+
+describe("run context: who tested, with which accounts", () => {
+  it("keeps the tester and the test accounts by display name and role", () => {
+    const parsed = createRunInputSchema.parse({
+      ...validRun,
+      testedBy: "[Arbeit] QA Dev: Live-Chat & Anklopfen",
+      testAccounts: [
+        { displayName: "marge.simpson-trail.ist", role: "Beratende" },
+        { displayName: "robbe_aven_9676", role: "Ratsuchende" }
+      ]
+    });
+    expect(parsed.testedBy).toBe("[Arbeit] QA Dev: Live-Chat & Anklopfen");
+    expect(parsed.testAccounts).toEqual([
+      { displayName: "marge.simpson-trail.ist", role: "Beratende" },
+      { displayName: "robbe_aven_9676", role: "Ratsuchende" }
+    ]);
+  });
+
+  it("defaults to no tester and no accounts so older callers keep working", () => {
+    const parsed = createRunInputSchema.parse(validRun);
+    expect(parsed.testedBy).toBeNull();
+    expect(parsed.testAccounts).toEqual([]);
+  });
+
+  it("refuses anything that looks like an e-mail address or a credential in an account", () => {
+    for (const displayName of ["marge@example.org", "user:secret", "a\nb"]) {
+      expect(() => createRunInputSchema.parse({ ...validRun, testAccounts: [{ displayName, role: "Beratende" }] }), displayName).toThrow();
+    }
+    expect(() => createRunInputSchema.parse({ ...validRun, testAccounts: [{ displayName: "marge", role: "Beratende", password: "x" }] })).toThrow();
+  });
+
+  it("caps the account list", () => {
+    const testAccounts = Array.from({ length: 21 }, (_, index) => ({ displayName: `user-${index}`, role: "Beratende" }));
+    expect(() => createRunInputSchema.parse({ ...validRun, testAccounts })).toThrow();
+  });
+});

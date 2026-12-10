@@ -5,6 +5,7 @@ import { contentTypeForEntry } from "../processing.js";
 import { objectKey, reportEntryKey, ObjectNotFoundError, type ObjectStore } from "../storage.js";
 import type { EvidenceStore } from "../store.js";
 import { escapeAttribute, escapeHtml, renderNotFound, renderPage } from "./html.js";
+import { accountLabel, berlinTime, testedByLabel } from "../run-context.js";
 
 /** Window used when relaying a stored object, so no download is buffered whole. */
 const streamWindowBytes = 4 * 1024 * 1024;
@@ -134,9 +135,18 @@ function runPage(
     meta.push(`<span><a href="${escapeAttribute(run.pullRequestUrl)}">#${run.pullRequestNumber}</a></span>`);
   }
 
+  const context = [
+    `<span>Tested by ${escapeHtml(testedByLabel(run))}</span>`,
+    `<span><time datetime="${escapeAttribute(run.createdAt)}">${escapeHtml(berlinTime(run.createdAt))}</time></span>`
+  ];
+  if (run.testAccounts?.length) {
+    context.push(`<span>Test accounts: ${run.testAccounts.map((account) => escapeHtml(accountLabel(account))).join(", ")}</span>`);
+  }
+
   const body = [
     `<h1>${escapeHtml(run.title)}</h1>`,
     `<div class="meta">${meta.join("\n")}</div>`,
+    `<div class="meta">${context.join("\n")}</div>`,
     files.length === 0
       ? `<p class="empty">This run has no evidence files.</p>`
       : files.map((file) => fileCard(run, file, posterFor(file), reportIndexFor(file))).join("\n"),

@@ -451,3 +451,41 @@ describe("findings raised by review", () => {
     expect(stderr.join("")).toContain("non-JSON body");
   });
 });
+
+describe("who tested and with which accounts", () => {
+  it("records --tested-by and every --account as display name and role", async () => {
+    const code = await runEvidenceCommand(uploadArgs(writeScreenshot(), [
+      "--tested-by", "QA Dev: Live-Chat",
+      "--account", "marge.simpson=Beratende",
+      "--account", "robbe_aven=Ratsuchende"
+    ]), dependencies(baseUrl, { env: {} }));
+    expect(code).toBe(0);
+    const [run] = store.listRuns({ state: "processing" });
+    expect(run.testedBy).toBe("QA Dev: Live-Chat");
+    expect(run.testAccounts).toEqual([
+      { displayName: "marge.simpson", role: "Beratende" },
+      { displayName: "robbe_aven", role: "Ratsuchende" }
+    ]);
+  });
+
+  it("falls back to EVIDENCE_TESTED_BY, then to the cloud session, then to the GitHub workflow", async () => {
+    const cases: Array<[Record<string, string>, string]> = [
+      [{ EVIDENCE_TESTED_BY: "Frank", CLAUDE_CODE_REMOTE_SESSION_ID: "session_abc" }, "Frank"],
+      [{ CLAUDE_CODE_REMOTE_SESSION_ID: "session_abc" }, "Claude cloud session session_abc"],
+      [{ GITHUB_ACTIONS: "true", GITHUB_WORKFLOW: "nightly-visual-smoke", GITHUB_RUN_ID: "77" }, "GitHub Actions nightly-visual-smoke run 77"]
+    ];
+    for (const [env, expected] of cases) {
+      store.close();
+      await new Promise((resolve) => server.close(resolve));
+      baseUrl = await startGateway();
+      await runEvidenceCommand(uploadArgs(writeScreenshot()), dependencies(baseUrl, { env }));
+      expect(store.listRuns({ state: "processing" })[0].testedBy, JSON.stringify(env)).toBe(expected);
+    }
+  });
+
+  it("refuses an account without a role instead of guessing one", async () => {
+    await expect(runEvidenceCommand(uploadArgs(writeScreenshot(), ["--account", "marge.simpson"]), dependencies(baseUrl, { env: {} })))
+      .resolves.toBe(1);
+    expect(stderr.join("")).toContain("--account expects <display name>=<role>");
+  });
+});
