@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { afterEach, describe, expect, it } from "vitest";
@@ -53,6 +53,9 @@ describe("cloud bootstrap executable contract", () => {
     expect(global).toContain("My existing global rules.");
     expect(global.match(/dreambau-cloud:begin/g)).toHaveLength(1);
     expect(global).toContain(join(f.home, "bin/dreambau-cloud-doctor"));
+    const skill = readFileSync(join(f.home, ".claude/skills/nested-loops/SKILL.md"), "utf8");
+    expect(skill).toMatch(/^---\nname: nested-loops\n/);
+    expect(readFileSync(join(f.home, "data/dreambau-cloud/instructions/OPERATING_RULES.md"), "utf8")).toContain("Nested Loops");
     for (const name of ["test-access", "dreambau-evidence", "dreambau-cloud-doctor"]) {
       const result = spawnSync(join(f.home, "bin", name), ["--version"], { env: { ...f.env, HOME: join(f.home, "other-home") }, encoding: "utf8" });
       expect(result.status, result.stderr).toBe(0); expect(result.stdout.trim()).toBe("v20.20.2");
@@ -66,6 +69,26 @@ describe("cloud bootstrap executable contract", () => {
     expect(modes.stdout).toBe("network-proxy\nhttps://dreambau.com/testmails/api/v1");
     expect(existsSync(join(f.home, ".config/dreambau-test-access/identities"))).toBe(false);
   }, 30_000); // Two real npm/install passes plus CLI probes need headroom under parallel suite load.
+
+  it("installs only real managed skills and refuses symlinked skill paths", () => {
+    const f = fixture();
+    writeFileSync(join(f.source, "scripts/cloud/skills/README.md"), "not a skill\n");
+    mkdirSync(join(f.source, "scripts/cloud/skills/empty"));
+    execFileSync("git", ["-C", f.source, "add", "."]);
+    execFileSync("git", ["-C", f.source, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.test", "commit", "-qm", "stray"]);
+    const revision = execFileSync("git", ["-C", f.source, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+    const args = f.args.map((value) => value === f.revision ? revision : value);
+    const run = () => spawnSync("bash", [join(root, "scripts", "bootstrap-agent-environment.sh"), ...args], { env: f.env, cwd: f.project, encoding: "utf8", timeout: 30_000 });
+    const ok = run(); expect(ok.status, ok.stdout + ok.stderr).toBe(0);
+    expect(existsSync(join(f.home, ".claude/skills/nested-loops/SKILL.md"))).toBe(true);
+    expect(existsSync(join(f.home, ".claude/skills/empty"))).toBe(false);
+    const outside = join(f.home, "outside.md"); writeFileSync(outside, "keep me\n");
+    rmSync(join(f.home, ".claude/skills/nested-loops/SKILL.md"));
+    symlinkSync(outside, join(f.home, ".claude/skills/nested-loops/SKILL.md"));
+    const refused = run(); expect(refused.status).not.toBe(0);
+    expect(refused.stderr).toContain("is a symlink; merge manually");
+    expect(readFileSync(outside, "utf8")).toBe("keep me\n");
+  }, 60_000);
 
   it("rejects mutable revisions, unknown modes and mismatched committed sources", () => {
     const f = fixture();
