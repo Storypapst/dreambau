@@ -37,10 +37,11 @@ function createRun(database: ReturnType<typeof createDatabase>, id: string, pool
 describe("human workspace", () => {
   it("names who tested an evidence run and its accounts, falling back to the tool name", async () => {
     const f = await fixture();
-    Object.assign(f.proof, { testedBy: "QA Dev: Live-Chat", testAccounts: [{ displayName: "marge.simpson", role: "Beratende" }] });
+    Object.assign(f.proof, { testedBy: "QA Dev: Live-Chat", testAccounts: [{ displayName: "marge.simpson", role: "Beratende" }], tickets: ["FE#2883", "US#1892"] });
     const detail = await f.agent.get("/testmails/api/workspace/runs/evidence-run/proof").expect(200);
     expect(detail.body.testedBy).toBe("QA Dev: Live-Chat");
     expect(detail.body.owner).toBe("codex");
+    expect(detail.body.tickets).toEqual(["FE#2883", "US#1892"]);
     expect(detail.body.testAccounts).toEqual([{ displayName: "marge.simpson", role: "Beratende" }]);
     Object.assign(f.proof, { testedBy: null, testAccounts: [] });
     const list = await f.agent.get("/testmails/api/workspace/runs?source=evidence-run").expect(200);

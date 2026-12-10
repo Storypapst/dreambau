@@ -520,3 +520,17 @@ describe("who tested and with which accounts", () => {
     expect(stderr.join("")).toContain("--account expects <display name>=<role>");
   });
 });
+
+describe("tickets", () => {
+  it("records every --ticket on the run", async () => {
+    await runEvidenceCommand(uploadArgs(writeScreenshot(), ["--ticket", "FE#2883", "--ticket", "US#1892"]), dependencies(baseUrl, { env: {} }));
+    expect(store.listRuns({ state: "processing" })[0].tickets).toEqual(["FE#2883", "US#1892"]);
+  });
+
+  it("refuses an eleventh ticket before uploading", async () => {
+    const args = Array.from({ length: 11 }, (_, index) => ["--ticket", `FE#${index + 1}`]).flat();
+    expect(await runEvidenceCommand(uploadArgs(writeScreenshot(), args), dependencies(baseUrl, { env: {} }))).toBe(1);
+    expect(stderr.join("")).toContain("at most 10 tickets");
+    expect(store.listRuns({ state: "processing" })).toHaveLength(0);
+  });
+});

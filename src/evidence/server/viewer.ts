@@ -5,7 +5,7 @@ import { contentTypeForEntry } from "../processing.js";
 import { objectKey, reportEntryKey, ObjectNotFoundError, type ObjectStore } from "../storage.js";
 import type { EvidenceStore } from "../store.js";
 import { escapeAttribute, escapeHtml, renderNotFound, renderPage } from "./html.js";
-import { accountLabel, berlinTime, testedByLabel } from "../run-context.js";
+import { accountLabel, berlinTime, testedByLabel, ticketUrl } from "../run-context.js";
 
 /** Window used when relaying a stored object, so no download is buffered whole. */
 const streamWindowBytes = 4 * 1024 * 1024;
@@ -139,6 +139,13 @@ function runPage(
     `<span>Tested by ${escapeHtml(testedByLabel(run))}</span>`,
     `<span><time datetime="${escapeAttribute(run.createdAt)}">${escapeHtml(berlinTime(run.createdAt))}</time></span>`
   ];
+  if (run.tickets?.length) {
+    const links = run.tickets.map((ticket) => {
+      const url = ticketUrl(ticket);
+      return url ? `<a href="${escapeAttribute(url)}">${escapeHtml(ticket)}</a>` : escapeHtml(ticket);
+    });
+    context.push(`<span>Tickets: ${links.join(", ")}</span>`);
+  }
   if (run.testAccounts?.length) {
     context.push(`<span>Test accounts: ${run.testAccounts.map((account) => escapeHtml(accountLabel(account))).join(", ")}</span>`);
   }

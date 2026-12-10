@@ -115,6 +115,13 @@ export const migrations: Migration[] = [
       `ALTER TABLE evidence_runs ADD COLUMN tested_by TEXT`,
       `ALTER TABLE evidence_runs ADD COLUMN test_accounts TEXT NOT NULL DEFAULT '[]'`
     ]
+  },
+  {
+    // Up to ten tickets one QA session covered; searched like the title.
+    version: 4,
+    statements: [
+      `ALTER TABLE evidence_runs ADD COLUMN tickets TEXT NOT NULL DEFAULT '[]'`
+    ]
   }
 ];
 
@@ -223,7 +230,17 @@ interface RunRow {
   pull_request_number: number | null; commit_sha: string; environment: string; title: string;
   result: string; source: string; state: string; created_at: string; published_at: string | null;
   github_comment_url: string | null; identity_id: string;
-  tested_by: string | null; test_accounts: string | null;
+  tested_by: string | null; test_accounts: string | null; tickets: string | null;
+}
+
+function parseTickets(value: string | null): string[] {
+  if (!value) return [];
+  try {
+    const parsed = JSON.parse(value) as unknown;
+    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : [];
+  } catch {
+    return [];
+  }
 }
 
 function parseAccounts(value: string | null): TestAccount[] {
@@ -271,6 +288,7 @@ export function createEvidenceStore(path: string, options: StoreOptions): Eviden
     testedBy: row.tested_by ?? null,
     testAccounts: parseAccounts(row.test_accounts),
     uploadedBy: row.identity_id,
+    tickets: parseTickets(row.tickets),
     createdAt: row.created_at,
     publishedAt: row.published_at,
     githubCommentUrl: row.github_comment_url,
@@ -328,7 +346,7 @@ export function createEvidenceStore(path: string, options: StoreOptions): Eviden
       clauses.push(`r.id IN (${filter.ids.map(() => "?").join(",")})`); values.push(...filter.ids);
     }
     if (filter.q) {
-      const fields = documents ? ["r.title", "f.filename", "f.caption"] : ["r.title", "r.repository", "r.commit_sha", "CAST(r.pull_request_number AS TEXT)"];
+      const fields = documents ? ["r.title", "f.filename", "f.caption"] : ["r.title", "r.repository", "r.commit_sha", "CAST(r.pull_request_number AS TEXT)", "r.tickets"];
       clauses.push(`(${fields.map(field => `instr(lower(${field}),lower(?)) > 0`).join(" OR ")})`);
       values.push(...fields.map(() => filter.q));
     }
@@ -354,11 +372,11 @@ export function createEvidenceStore(path: string, options: StoreOptions): Eviden
       sqlite.prepare(`INSERT INTO evidence_runs(
         id, schema_version, public_id, project, repository, pull_request_number, commit_sha,
         environment, title, result, source, state, created_at, published_at, archived_at,
-        github_comment_url, identity_id, tested_by, test_accounts
-      ) VALUES(?,?,NULL,?,?,?,?,?,?,?,?, 'draft', ?, NULL, NULL, NULL, ?, ?, ?)`).run(
+        github_comment_url, identity_id, tested_by, test_accounts, tickets
+      ) VALUES(?,?,NULL,?,?,?,?,?,?,?,?, 'draft', ?, NULL, NULL, NULL, ?, ?, ?, ?)`).run(
         id, evidenceSchemaVersion, input.project, input.repository, input.pullRequestNumber,
         input.commitSha, input.environment, input.title, input.result, input.source, createdAt, identityId,
-        input.testedBy ?? null, JSON.stringify(input.testAccounts ?? [])
+        input.testedBy ?? null, JSON.stringify(input.testAccounts ?? []), JSON.stringify(input.tickets ?? [])
       );
       return toRun(requireRun(id));
     },

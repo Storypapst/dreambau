@@ -1,5 +1,5 @@
 import type { EvidenceFile, EvidenceRun } from "../model.js";
-import { berlinTime, testedByLabel } from "../run-context.js";
+import { berlinTime, testedByLabel, ticketUrl } from "../run-context.js";
 
 export const commentMarkerPrefix = "dreambau-pr-evidence:v1";
 
@@ -71,6 +71,12 @@ function fileSection(file: EvidenceFile, run: EvidenceRun, reportBaseUrl: string
   return lines;
 }
 
+/** Tickets are validated to [A-Za-z0-9._/-]+#digits, so the link text needs no escaping beyond "#". */
+function ticketLink(ticket: string): string {
+  const url = ticketUrl(ticket);
+  return url ? `[${ticket}](${url})` : escapeMarkdown(ticket);
+}
+
 export interface RenderCommentOptions {
   run: EvidenceRun;
   files: EvidenceFile[];
@@ -91,6 +97,7 @@ export function renderComment({ run, files, publicBaseUrl }: RenderCommentOption
     "",
     `Tested by: ${escapeMarkdown(testedByLabel(run))}  `,
     ...(run.testAccounts?.length ? [`Test accounts: ${run.testAccounts.map((account) => `${escapeMarkdown(account.displayName)} (${escapeMarkdown(account.role)})`).join(", ")}  `] : []),
+    ...(run.tickets?.length ? [`Tickets: ${run.tickets.map(ticketLink).join(", ")}  `] : []),
     // Built from a stored ISO time only, so nothing author-supplied reaches it.
     `Tested at: ${berlinTime(run.createdAt)}`,
     ""

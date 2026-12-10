@@ -214,3 +214,20 @@ describe("run context: who tested, with which accounts", () => {
     expect(() => createRunInputSchema.parse({ ...validRun, testAccounts })).toThrow();
   });
 });
+
+describe("run tickets", () => {
+  it("keeps up to ten tickets in short or full form", () => {
+    const parsed = createRunInputSchema.parse({ ...validRun, tickets: ["FE#2883", "US#1892", "OpenResilienceInitiative/ORISO-Admin#1762"] });
+    expect(parsed.tickets).toEqual(["FE#2883", "US#1892", "OpenResilienceInitiative/ORISO-Admin#1762"]);
+    expect(createRunInputSchema.parse(validRun).tickets).toEqual([]);
+  });
+
+  it("refuses more than ten tickets, duplicates and free text", () => {
+    const eleven = Array.from({ length: 11 }, (_, index) => `FE#${index + 1}`);
+    expect(() => createRunInputSchema.parse({ ...validRun, tickets: eleven })).toThrow();
+    expect(() => createRunInputSchema.parse({ ...validRun, tickets: ["FE#1", "FE#1"] })).toThrow();
+    for (const ticket of ["2883", "FE 2883", "https://github.com/a/b/issues/1", "FE#"]) {
+      expect(() => createRunInputSchema.parse({ ...validRun, tickets: [ticket] }), ticket).toThrow();
+    }
+  });
+});

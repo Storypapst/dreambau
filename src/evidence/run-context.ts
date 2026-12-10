@@ -20,6 +20,27 @@ export function accountLabel(account: TestAccount): string {
   return `${account.displayName} (${account.role})`;
 }
 
+/** Short forms the ORISO team writes in tickets and comments. */
+const ticketRepositories: Record<string, string> = {
+  fe: "OpenResilienceInitiative/ORISO-Frontend",
+  us: "OpenResilienceInitiative/ORISO-UserService",
+  admin: "OpenResilienceInitiative/ORISO-Admin",
+  ts: "OpenResilienceInitiative/ORISO-TenantService",
+  as: "OpenResilienceInitiative/ORISO-AgencyService",
+  e2e: "OpenResilienceInitiative/ORISO-E2E",
+  helm: "OpenResilienceInitiative/ORISO-Helm",
+  docs: "OpenResilienceInitiative/ORISO-Docs",
+  keycloak: "OpenResilienceInitiative/ORISO-Keycloak"
+};
+
+/** GitHub address of a ticket, or null for a short form nobody mapped. */
+export function ticketUrl(ticket: string): string | null {
+  const [reference, number] = ticket.split("#");
+  const repository = reference.includes("/") ? reference : ticketRepositories[reference.toLowerCase()];
+  // GitHub redirects /issues/N to /pull/N, so one address fits both.
+  return repository && number ? `https://github.com/${repository}/issues/${number}` : null;
+}
+
 export function testedByLabel(run: Pick<EvidenceRun, "testedBy">): string {
   return run.testedBy ?? "not recorded";
 }

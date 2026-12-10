@@ -416,3 +416,13 @@ describe("run context on the run page", () => {
     expect(page.text.indexOf("Tested by")).toBeLessThan(page.text.indexOf("<footer>"));
   });
 });
+
+describe("tickets on the run page", () => {
+  it("links every ticket the run covers", async () => {
+    const { app } = target();
+    await seed(app, [screenshot()], { run: { tickets: ["FE#2883", "Storypapst/dreambau#212"] } });
+    const page = await request(app).get(`/r/${publicId}`).expect(200);
+    expect(page.text).toContain('<a href="https://github.com/OpenResilienceInitiative/ORISO-Frontend/issues/2883">FE#2883</a>');
+    expect(page.text).toContain('<a href="https://github.com/Storypapst/dreambau/issues/212">Storypapst/dreambau#212</a>');
+  });
+});

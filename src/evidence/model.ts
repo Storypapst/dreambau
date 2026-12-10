@@ -65,6 +65,13 @@ export const testAccountSchema = z.object({
 export type TestAccount = z.infer<typeof testAccountSchema>;
 export const maxTestAccounts = 20;
 
+/** "FE#2883" (a known short form) or "owner/repo#123"; nothing else. */
+export const ticketSchema = z.string().trim().regex(
+  /^(?:[A-Za-z][A-Za-z0-9]{0,11}|[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+)#[1-9][0-9]{0,6}$/,
+  'ticket must look like "FE#2883" or "owner/repo#123"'
+);
+export const maxRunTickets = 10;
+
 export const createRunInputSchema = z.object({
   project: z.enum(evidenceProjects),
   repository: repositorySchema,
@@ -79,7 +86,12 @@ export const createRunInputSchema = z.object({
     (value) => !value.includes("@"),
     'testedBy must not contain "@"'
   ).nullable().default(null),
-  testAccounts: z.array(testAccountSchema).max(maxTestAccounts).default([])
+  testAccounts: z.array(testAccountSchema).max(maxTestAccounts).default([]),
+  /** The tickets one QA session covered, so about ten land in one run. */
+  tickets: z.array(ticketSchema).max(maxRunTickets).refine(
+    (values) => new Set(values.map((value) => value.toLowerCase())).size === values.length,
+    "tickets must not repeat"
+  ).default([])
 }).strict();
 export type CreateRunInput = z.infer<typeof createRunInputSchema>;
 
@@ -102,6 +114,8 @@ export interface EvidenceRun {
   testAccounts?: TestAccount[];
   /** Machine identity that uploaded the run; not a person. */
   uploadedBy?: string;
+  /** Tickets this run covers, e.g. "FE#2883"; empty when none were named. */
+  tickets?: string[];
   createdAt: string;
   publishedAt: string | null;
   githubCommentUrl: string | null;

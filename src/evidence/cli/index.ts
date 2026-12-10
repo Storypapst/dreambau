@@ -16,6 +16,8 @@ import {
   evidenceProjects,
   createRunInputSchema,
   maxTestAccounts,
+  maxRunTickets,
+  ticketSchema,
   testAccountSchema,
   type EvidenceFile,
   type EvidenceKind,
@@ -80,6 +82,7 @@ options:
   --account <display name>=<role>       a synthetic test account used; repeat it.
                                         Display name and role only, never an
                                         e-mail address or password
+  --ticket <FE#2883|owner/repo#123>     a ticket this run covers; repeat it, up to 10
   --caption <text>                      caption for the next file
   --kind <screenshot|video|...>          override the detected evidence kind
   --pr <number>                         required when a branch has several open PRs
@@ -142,9 +145,24 @@ export function parseAccounts(args: string[]): TestAccount[] {
   return accounts;
 }
 
+export function parseTickets(args: string[]): string[] {
+  const tickets = options(args, "--ticket").map((value) => {
+    const parsed = ticketSchema.safeParse(value);
+    if (!parsed.success) throw new Error(`--ticket expects "FE#2883" or "owner/repo#123", got "${value}"`);
+    return parsed.data;
+  });
+  if (tickets.length > maxRunTickets) throw new Error(`at most ${maxRunTickets} tickets per run; split the session into two runs`);
+  if (new Set(tickets.map((ticket) => ticket.toLowerCase())).size !== tickets.length) throw new Error("a --ticket is repeated");
+  return tickets;
+}
+
 /** Older gateways refuse unknown keys, so the context is only sent when there is some. */
-function runContext(testedBy: string | null, testAccounts: TestAccount[]) {
-  return { ...(testedBy ? { testedBy } : {}), ...(testAccounts.length ? { testAccounts } : {}) };
+function runContext(testedBy: string | null, testAccounts: TestAccount[], tickets: string[] = []) {
+  return {
+    ...(testedBy ? { testedBy } : {}),
+    ...(testAccounts.length ? { testAccounts } : {}),
+    ...(tickets.length ? { tickets } : {})
+  };
 }
 
 function flag(args: string[], name: string): boolean {
@@ -153,7 +171,7 @@ function flag(args: string[], name: string): boolean {
 
 const valueOptions = new Set([
   "--project", "--environment", "--result", "--source", "--title", "--caption",
-  "--kind", "--pr", "--identity", "--stable-seconds", "--tested-by", "--account"
+  "--kind", "--pr", "--identity", "--stable-seconds", "--tested-by", "--account", "--ticket"
 ]);
 const booleanOptions = new Set(["--publish", "--draft", "--allow-older-commit", "--once"]);
 
@@ -272,8 +290,9 @@ async function runUpload(args: string[], dependencies: CliDependencies, client: 
     title: option(args, "--title") ?? basename(paths[0])
   });
   const testAccounts = parseAccounts(args);
+  const tickets = parseTickets(args);
   const run = await client.createRun({
-    ...runContext(resolveTestedBy(args, dependencies.env ?? {}), testAccounts),
+    ...runContext(resolveTestedBy(args, dependencies.env ?? {}), testAccounts, tickets),
     ...parsed,
     repository: target.repository,
     commitSha: target.commitSha,
@@ -360,6 +379,7 @@ async function runWatchCommand(args: string[], dependencies: CliDependencies, cl
   });
   const testedBy = resolveTestedBy(args, dependencies.env ?? {});
   const testAccounts = parseAccounts(args);
+  const tickets = parseTickets(args);
 
   dependencies.writeError(
     `repository ${target.repository}, commit ${target.commitSha.slice(0, 7)}, environment ${shared.environment}, `
@@ -381,7 +401,7 @@ async function runWatchCommand(args: string[], dependencies: CliDependencies, cl
         try {
           const run = await client.createRun({
             ...shared,
-            ...runContext(testedBy, testAccounts),
+            ...runContext(testedBy, testAccounts, tickets),
             title: `${shared.title}: ${basename(path)}`,
             repository: target.repository,
             commitSha: target.commitSha,
