@@ -1,4 +1,5 @@
 import type { EvidenceFile, EvidenceRun } from "../model.js";
+import { berlinTime, testedByLabel } from "../run-context.js";
 
 export const commentMarkerPrefix = "dreambau-pr-evidence:v1";
 
@@ -87,6 +88,11 @@ export function renderComment({ run, files, publicBaseUrl }: RenderCommentOption
     "| Result | Environment | Commit | Source |",
     "|---|---|---|---|",
     `| ${run.result} | ${environmentLabels[run.environment]} | \`${run.commitSha.slice(0, 7)}\` | ${sourceLabels[run.source]} |`,
+    "",
+    `Tested by: ${escapeMarkdown(testedByLabel(run))}  `,
+    ...(run.testAccounts?.length ? [`Test accounts: ${run.testAccounts.map((account) => `${escapeMarkdown(account.displayName)} (${escapeMarkdown(account.role)})`).join(", ")}  `] : []),
+    // Built from a stored ISO time only, so nothing author-supplied reaches it.
+    `Recorded at: ${berlinTime(run.createdAt)}`,
     ""
   ];
   if (files.length === 0) lines.push("_No evidence files._", "");

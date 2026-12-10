@@ -14,8 +14,12 @@ import {
   evidenceResults,
   evidenceSources,
   evidenceProjects,
+  createRunInputSchema,
+  maxTestAccounts,
+  testAccountSchema,
   type EvidenceFile,
-  type EvidenceKind
+  type EvidenceKind,
+  type TestAccount
 } from "../model.js";
 import { multipartChunkSize } from "../security.js";
 import { renderComment } from "./comment.js";
@@ -47,6 +51,8 @@ export interface CliDependencies extends MachineAuthOptions {
   write: (value: string) => void;
   writeError: (value: string) => void;
   clientFactory?: (options: { baseUrl: string; token: string; authMode?: string; fetch: typeof fetch }) => GatewayClient;
+  /** Process environment, read only to name who tested; tests pass their own. */
+  env?: Record<string, string | undefined>;
 }
 
 const usage = `usage: dreambau-evidence <command> [options]
@@ -68,6 +74,12 @@ options:
   --result <PASS|FAIL|FLAKY|BLOCKED|INFORMATIONAL>
   --source <codex|claude|kio|github-actions|obs|cap|manual>
   --title <text>                        run title
+  --tested-by <name>                    who ran the test (or EVIDENCE_TESTED_BY;
+                                        falls back to the cloud session or the
+                                        GitHub Actions run)
+  --account <display name>=<role>       a synthetic test account used; repeat it.
+                                        Display name and role only, never an
+                                        e-mail address or password
   --caption <text>                      caption for the next file
   --kind <screenshot|video|...>          override the detected evidence kind
   --pr <number>                         required when a branch has several open PRs
@@ -84,13 +96,71 @@ function option(args: string[], name: string): string | undefined {
   return index >= 0 ? args[index + 1] : undefined;
 }
 
+function options(args: string[], name: string): string[] {
+  const values: string[] = [];
+  for (let index = 0; index < args.length; index += 1) {
+    if (args[index] !== name) continue;
+    const value = args[index + 1];
+    if (value === undefined || value.startsWith("--")) throw new Error(`${name} needs a value`);
+    values.push(value);
+  }
+  return values;
+}
+
+/**
+ * Who ran the test, most explicit first. A cloud session or a workflow run is
+ * named rather than left blank, so a run never reads as anonymous by default.
+ */
+export function resolveTestedBy(args: string[], env: Record<string, string | undefined>): string | null {
+  const explicit = option(args, "--tested-by")?.trim() || env.EVIDENCE_TESTED_BY?.trim();
+  if (explicit) return testedByInput.parse(explicit);
+  // Derived names are shortened rather than refused, so a long workflow name
+  // cannot make every upload fail. Only the session id's tail is published.
+  const session = env.CLAUDE_CODE_REMOTE_SESSION_ID?.trim();
+  if (session) return `Claude cloud session …${session.slice(-8)}`;
+  if (env.GITHUB_ACTIONS === "true" && env.GITHUB_WORKFLOW && env.GITHUB_RUN_ID) {
+    // The run id is kept whole; only the workflow name is shortened.
+    const suffix = ` run ${env.GITHUB_RUN_ID}`.replaceAll("@", "");
+    const prefix = `GitHub Actions ${env.GITHUB_WORKFLOW}`.replaceAll("@", "");
+    return prefix.slice(0, Math.max(0, 160 - suffix.length)) + suffix;
+  }
+  return null;
+}
+
+const testedByInput = createRunInputSchema.shape.testedBy.unwrap().unwrap();
+
+/** Checked here as well as on the server, so a bad value stops before any upload or watch starts. */
+export function parseAccounts(args: string[]): TestAccount[] {
+  const accounts = options(args, "--account").map((value) => {
+    const separator = value.lastIndexOf("=");
+    const displayName = value.slice(0, separator).trim();
+    const role = value.slice(separator + 1).trim();
+    if (separator <= 0 || !displayName || !role) {
+      // The rejected value is not echoed: it may be a password typed by mistake.
+      throw new Error("--account expects <display name>=<role>");
+    }
+    const parsed = testAccountSchema.safeParse({ displayName, role });
+    if (!parsed.success) {
+      throw new Error("--account: use a display name and a role, never an e-mail address or a password (\"@\" and \":\" are refused)");
+    }
+    return parsed.data;
+  });
+  if (accounts.length > maxTestAccounts) throw new Error(`at most ${maxTestAccounts} --account values`);
+  return accounts;
+}
+
+/** Older gateways refuse unknown keys, so the context is only sent when there is some. */
+function runContext(testedBy: string | null, testAccounts: TestAccount[]) {
+  return { ...(testedBy ? { testedBy } : {}), ...(testAccounts.length ? { testAccounts } : {}) };
+}
+
 function flag(args: string[], name: string): boolean {
   return args.includes(name);
 }
 
 const valueOptions = new Set([
   "--project", "--environment", "--result", "--source", "--title", "--caption",
-  "--kind", "--pr", "--identity", "--stable-seconds"
+  "--kind", "--pr", "--identity", "--stable-seconds", "--tested-by", "--account"
 ]);
 const booleanOptions = new Set(["--publish", "--draft", "--allow-older-commit", "--once"]);
 
@@ -208,7 +278,9 @@ async function runUpload(args: string[], dependencies: CliDependencies, client: 
     source: option(args, "--source") ?? "codex",
     title: option(args, "--title") ?? basename(paths[0])
   });
+  const testAccounts = parseAccounts(args);
   const run = await client.createRun({
+    ...runContext(resolveTestedBy(args, dependencies.env ?? {}), testAccounts),
     ...parsed,
     repository: target.repository,
     commitSha: target.commitSha,
@@ -293,6 +365,8 @@ async function runWatchCommand(args: string[], dependencies: CliDependencies, cl
     source: option(args, "--source") ?? "obs",
     title: option(args, "--title") ?? "Screen recording"
   });
+  const testedBy = resolveTestedBy(args, dependencies.env ?? {});
+  const testAccounts = parseAccounts(args);
 
   dependencies.writeError(
     `repository ${target.repository}, commit ${target.commitSha.slice(0, 7)}, environment ${shared.environment}, `
@@ -314,6 +388,7 @@ async function runWatchCommand(args: string[], dependencies: CliDependencies, cl
         try {
           const run = await client.createRun({
             ...shared,
+            ...runContext(testedBy, testAccounts),
             title: `${shared.title}: ${basename(path)}`,
             repository: target.repository,
             commitSha: target.commitSha,
@@ -332,7 +407,12 @@ async function runWatchCommand(args: string[], dependencies: CliDependencies, cl
         } catch (error) {
           const message = messageFor(error);
           // A quarantine is final for this file; anything else may be transient.
-          return { ok: false, message, retryable: !/quarantined/i.test(message) };
+          // A 4xx other than a rate limit will fail the same way on every retry.
+          // A recording that grew after settling ends in 409 upload_incomplete and
+          // succeeds on the next sweep, so conflicts and rate limits stay retryable.
+          const refused = error instanceof GatewayError && error.status >= 400 && error.status < 500
+            && error.status !== 409 && error.status !== 429;
+          return { ok: false, message, retryable: !refused && !/quarantined/i.test(message) };
         }
       },
       write: dependencies.write,
@@ -540,6 +620,7 @@ async function main() {
       subsystem: "dreambau-evidence"
     }),
     fetch,
+    env: process.env,
     runCommand: (command, args) => spawn(command, args),
     gh: (args, input) => spawn("gh", args, input),
     readChunk: readFileChunk,

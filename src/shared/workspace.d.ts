@@ -10,6 +10,10 @@ export interface WorkspaceRunSummary {
   createdAt: string; lifecycle: "reserved" | "running" | "passed" | "failed" | "released" | "draft" | "processing" | "quarantined" | "published" | "archived";
   result: WorkspaceResult | null; commitSha: string; applicationVersion: string | null; repository: string | null;
   pullRequestUrl: string | null; filesCount: number | null; owner: string | null;
+  /** Evidence runs only: who ran the test, when the uploader said so. */
+  testedBy?: string;
+  /** Evidence runs only: synthetic accounts by display name and role, never credentials. */
+  testAccounts?: Array<{ displayName: string; role: string }>;
 }
 export interface WorkspaceFile {
   id: string; runId: string; kind: WorkspaceFileKind; filename: string; caption: string; contentType: string;

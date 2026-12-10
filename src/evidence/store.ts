@@ -11,7 +11,8 @@ import {
   type FileProcessingState,
   type InitFileInput,
   type PrimaryActor,
-  type PublishInput
+  type PublishInput,
+  type TestAccount
 } from "./model.js";
 import type { UploadedPart } from "./storage.js";
 
@@ -105,6 +106,14 @@ export const migrations: Migration[] = [
     version: 2,
     statements: [
       `ALTER TABLE evidence_files ADD COLUMN report_index TEXT`
+    ]
+  },
+  {
+    // Who tested and with which synthetic accounts; older rows stay empty.
+    version: 3,
+    statements: [
+      `ALTER TABLE evidence_runs ADD COLUMN tested_by TEXT`,
+      `ALTER TABLE evidence_runs ADD COLUMN test_accounts TEXT NOT NULL DEFAULT '[]'`
     ]
   }
 ];
@@ -213,7 +222,19 @@ interface RunRow {
   id: string; schema_version: number; public_id: string | null; project: string; repository: string;
   pull_request_number: number | null; commit_sha: string; environment: string; title: string;
   result: string; source: string; state: string; created_at: string; published_at: string | null;
-  github_comment_url: string | null;
+  github_comment_url: string | null; identity_id: string;
+  tested_by: string | null; test_accounts: string | null;
+}
+
+function parseAccounts(value: string | null): TestAccount[] {
+  if (!value) return [];
+  try {
+    const parsed = JSON.parse(value) as unknown;
+    return Array.isArray(parsed) ? parsed.filter((item): item is TestAccount =>
+      typeof item === "object" && item !== null && typeof item.displayName === "string" && typeof item.role === "string") : [];
+  } catch {
+    return [];
+  }
 }
 
 interface FileRow {
@@ -247,6 +268,9 @@ export function createEvidenceStore(path: string, options: StoreOptions): Eviden
     title: row.title,
     result: row.result as EvidenceRun["result"],
     source: row.source as EvidenceRun["source"],
+    testedBy: row.tested_by ?? null,
+    testAccounts: parseAccounts(row.test_accounts),
+    uploadedBy: row.identity_id,
     createdAt: row.created_at,
     publishedAt: row.published_at,
     githubCommentUrl: row.github_comment_url,
@@ -330,10 +354,11 @@ export function createEvidenceStore(path: string, options: StoreOptions): Eviden
       sqlite.prepare(`INSERT INTO evidence_runs(
         id, schema_version, public_id, project, repository, pull_request_number, commit_sha,
         environment, title, result, source, state, created_at, published_at, archived_at,
-        github_comment_url, identity_id
-      ) VALUES(?,?,NULL,?,?,?,?,?,?,?,?, 'draft', ?, NULL, NULL, NULL, ?)`).run(
+        github_comment_url, identity_id, tested_by, test_accounts
+      ) VALUES(?,?,NULL,?,?,?,?,?,?,?,?, 'draft', ?, NULL, NULL, NULL, ?, ?, ?)`).run(
         id, evidenceSchemaVersion, input.project, input.repository, input.pullRequestNumber,
-        input.commitSha, input.environment, input.title, input.result, input.source, createdAt, identityId
+        input.commitSha, input.environment, input.title, input.result, input.source, createdAt, identityId,
+        input.testedBy ?? null, JSON.stringify(input.testAccounts ?? [])
       );
       return toRun(requireRun(id));
     },

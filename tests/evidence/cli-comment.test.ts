@@ -188,3 +188,23 @@ describe("upsertRunComment", () => {
     expect(findRunComment(gh, "a/b", 42, "run-1")).toBeNull();
   });
 });
+
+describe("run context in the comment", () => {
+  it("names who tested, the test accounts by role and the time in Berlin", () => {
+    const body = renderComment({
+      run: { ...run, testedBy: "QA Dev: Live-Chat", testAccounts: [{ displayName: "marge.simpson", role: "Beratende" }, { displayName: "robbe_aven", role: "Ratsuchende" }] },
+      files: [file()],
+      publicBaseUrl: "https://evidence.dreambau.com"
+    });
+    expect(body).toContain("Tested by: QA Dev: Live\\-Chat");
+    expect(body).toContain("Test accounts: marge\\.simpson (Beratende), robbe\\_aven (Ratsuchende)");
+    expect(body).toContain("Recorded at: 22 Jul 2026, 11:00 (Berlin)");
+  });
+
+  it("says plainly when nobody recorded who tested", () => {
+    const body = render([file()]);
+    expect(body).toContain("Tested by: not recorded");
+    expect(body).not.toContain("Test accounts:");
+    expect(body).toContain("Recorded at: 22 Jul 2026, 11:00 (Berlin)");
+  });
+});

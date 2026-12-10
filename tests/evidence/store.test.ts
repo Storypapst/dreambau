@@ -244,3 +244,23 @@ describe("findings, events and retention", () => {
     expect(store.expiredDrafts("2026-07-01T00:00:00.000Z")).toEqual([]);
   });
 });
+
+describe("run context", () => {
+  it("stores and returns the tester and the test accounts", () => {
+    const store = createEvidenceStore(path.join(mkdtempSync(path.join(tmpdir(), "evidence-ctx-")), "e.sqlite"), { publicBaseUrl: "https://evidence.dreambau.com" });
+    const run = store.createRun({ ...runInput, testedBy: "Frank", testAccounts: [{ displayName: "marge", role: "Beratende" }] }, "run-ctx", "evidence-m4-oriso", "2026-07-22T09:00:00.000Z");
+    expect(run.testedBy).toBe("Frank");
+    expect(run.testAccounts).toEqual([{ displayName: "marge", role: "Beratende" }]);
+    expect(store.getRun("run-ctx")).toMatchObject({ testedBy: "Frank", testAccounts: [{ displayName: "marge", role: "Beratende" }] });
+    store.close();
+  });
+
+  it("reads a run created without context as no tester and no accounts", () => {
+    const store = createEvidenceStore(path.join(mkdtempSync(path.join(tmpdir(), "evidence-ctx-")), "e.sqlite"), { publicBaseUrl: "https://evidence.dreambau.com" });
+    const run = store.createRun(runInput, "run-old", "evidence-m4-oriso", "2026-07-22T09:00:00.000Z");
+    expect(run.testedBy).toBeNull();
+    expect(run.testAccounts).toEqual([]);
+    expect(run.uploadedBy).toBe("evidence-m4-oriso");
+    store.close();
+  });
+});

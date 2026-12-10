@@ -44,6 +44,27 @@ export const primaryActorSchema = z.object({
 }).strict();
 export type PrimaryActor = z.infer<typeof primaryActorSchema>;
 
+/**
+ * A synthetic test account as people know it: the display name and the role,
+ * never an e-mail address, a password or anything else that could log in.
+ */
+/**
+ * Run context ends up on public pages and in GitHub comments: no "@" (an
+ * e-mail address, or a GitHub mention that would notify someone) and no ":"
+ * (user:password). Spaces are fine; line breaks are already refused.
+ */
+const contextText = (max: number, field: string) => captionText(max).pipe(z.string().min(1)).refine(
+  (value) => !/[@:]/.test(value),
+  `${field} must not contain "@" or ":"`
+);
+
+export const testAccountSchema = z.object({
+  displayName: contextText(120, "displayName"),
+  role: contextText(60, "role")
+}).strict();
+export type TestAccount = z.infer<typeof testAccountSchema>;
+export const maxTestAccounts = 20;
+
 export const createRunInputSchema = z.object({
   project: z.enum(evidenceProjects),
   repository: repositorySchema,
@@ -52,7 +73,13 @@ export const createRunInputSchema = z.object({
   environment: z.enum(evidenceEnvironments),
   title: captionText(200).pipe(z.string().min(1)),
   result: z.enum(evidenceResults),
-  source: z.enum(evidenceSources)
+  source: z.enum(evidenceSources),
+  /** Who ran the test: a session name, a workflow run or a person. */
+  testedBy: captionText(160).pipe(z.string().min(1)).refine(
+    (value) => !value.includes("@"),
+    'testedBy must not contain "@"'
+  ).nullable().default(null),
+  testAccounts: z.array(testAccountSchema).max(maxTestAccounts).default([])
 }).strict();
 export type CreateRunInput = z.infer<typeof createRunInputSchema>;
 
@@ -69,6 +96,12 @@ export interface EvidenceRun {
   title: string;
   result: EvidenceResult;
   source: EvidenceSource;
+  /** Who ran the test; null when the uploader did not say. */
+  testedBy?: string | null;
+  /** Synthetic accounts used, by display name and role only. */
+  testAccounts?: TestAccount[];
+  /** Machine identity that uploaded the run; not a person. */
+  uploadedBy?: string;
   createdAt: string;
   publishedAt: string | null;
   githubCommentUrl: string | null;

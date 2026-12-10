@@ -57,11 +57,11 @@ const runBody = {
 async function seed(
   app: ReturnType<typeof target>["app"],
   files: Array<{ bytes: Buffer; kind: string; filename: string; caption?: string; contentType: string; primaryActor?: unknown }>,
-  options: { publish?: boolean; title?: string } = {}
+  options: { publish?: boolean; title?: string; run?: Record<string, unknown> } = {}
 ) {
   const run = await request(app).post("/api/v1/runs")
     .set("authorization", `Bearer ${token}`)
-    .send({ ...runBody, ...(options.title ? { title: options.title } : {}) })
+    .send({ ...runBody, ...(options.title ? { title: options.title } : {}), ...options.run })
     .expect(201);
   const runId = run.body.id as string;
   const ids: string[] = [];
@@ -399,5 +399,20 @@ describe("findings raised by review", () => {
     const response = await request(app).get(`/e/${publicId}/${ids[0]}/big.log`).expect(200);
     expect(Number(response.headers["content-length"])).toBe(big.length);
     expect(response.body.length ?? response.text.length).toBe(big.length);
+  });
+});
+
+describe("run context on the run page", () => {
+  it("shows who tested, the accounts by role and the Berlin time at the top", async () => {
+    const { app, store } = target();
+    const { runId } = await seed(app, [screenshot()], {
+      run: { testedBy: "QA Dev <Live-Chat>", testAccounts: [{ displayName: "marge.simpson", role: "Beratende" }] }
+    });
+    expect(store.getRun(runId)).toMatchObject({ testedBy: "QA Dev <Live-Chat>", testAccounts: [{ displayName: "marge.simpson", role: "Beratende" }] });
+    const page = await request(app).get(`/r/${publicId}`).expect(200);
+    expect(page.text).toContain("Tested by QA Dev &lt;Live-Chat&gt;");
+    expect(page.text).toContain("marge.simpson (Beratende)");
+    expect(page.text).toMatch(/<time datetime="[^"]+">\d{1,2} [A-Z][a-z]{2,3} \d{4}, \d{2}:\d{2} \(Berlin\)<\/time>/);
+    expect(page.text.indexOf("Tested by")).toBeLessThan(page.text.indexOf("<footer>"));
   });
 });

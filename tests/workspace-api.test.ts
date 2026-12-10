@@ -35,6 +35,19 @@ function createRun(database: ReturnType<typeof createDatabase>, id: string, pool
   return database.testRuns.create({ project: "oriso", targetEnvironment: "dev", poolEnvironment, applicationVersion: "2.1", commitSha: "abcdef1", scenario: "actual-check", roles: [{ role: "user", count: 1 }] }, [{ accountId: id, email: `${id}@example.test`, roles: ["user"] }], { type: "machine", id: "real-runner" }, "2026-11-07T11:00:00.000Z", id);
 }
 describe("human workspace", () => {
+  it("names who tested an evidence run and its accounts, falling back to the tool name", async () => {
+    const f = await fixture();
+    Object.assign(f.proof, { testedBy: "QA Dev: Live-Chat", testAccounts: [{ displayName: "marge.simpson", role: "Beratende" }] });
+    const detail = await f.agent.get("/testmails/api/workspace/runs/evidence-run/proof").expect(200);
+    expect(detail.body.testedBy).toBe("QA Dev: Live-Chat");
+    expect(detail.body.owner).toBe("codex");
+    expect(detail.body.testAccounts).toEqual([{ displayName: "marge.simpson", role: "Beratende" }]);
+    Object.assign(f.proof, { testedBy: null, testAccounts: [] });
+    const list = await f.agent.get("/testmails/api/workspace/runs?source=evidence-run").expect(200);
+    expect(list.body.items[0].owner).toBe("codex");
+    expect(list.body.items[0].testedBy).toBeUndefined();
+  });
+
   it("links an exact mailbox to an evidence run without returning its password", async () => {
     const f = await fixture();
     const route = "/testmails/api/workspace/runs/evidence-run/proof/accounts";
