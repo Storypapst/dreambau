@@ -49,8 +49,8 @@ function ledgerSummary(run: Omit<TestRun, "accounts">, outcome?: TestRunEvent): 
 function evidenceSummary(run: WorkspaceGatewayRun): WorkspaceRunSummary {
   return { id: run.id, source: "evidence-run", title: run.title, project: run.project, environment: run.environment, createdAt: run.createdAt,
     lifecycle: run.state, result: resultMap[run.result], commitSha: run.commitSha, applicationVersion: null, repository: run.repository,
-    pullRequestUrl: run.pullRequestNumber ? `https://github.com/${run.repository}/pull/${run.pullRequestNumber}` : null, filesCount: run.filesCount ?? run.files.length, owner: run.testedBy ?? run.source,
-    ...(run.testAccounts?.length ? { testAccounts: run.testAccounts } : {}) };
+    pullRequestUrl: run.pullRequestNumber ? `https://github.com/${run.repository}/pull/${run.pullRequestNumber}` : null, filesCount: run.filesCount ?? run.files.length, owner: run.source,
+    ...(run.testedBy ? { testedBy: run.testedBy } : {}), ...(run.testAccounts?.length ? { testAccounts: run.testAccounts } : {}) };
 }
 
 interface CatalogAccount { email: string; displayName: string; project: "oriso" | "orimo" | "dreambau";

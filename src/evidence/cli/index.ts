@@ -14,8 +14,12 @@ import {
   evidenceResults,
   evidenceSources,
   evidenceProjects,
+  createRunInputSchema,
+  maxTestAccounts,
+  testAccountSchema,
   type EvidenceFile,
-  type EvidenceKind
+  type EvidenceKind,
+  type TestAccount
 } from "../model.js";
 import { multipartChunkSize } from "../security.js";
 import { renderComment } from "./comment.js";
@@ -105,25 +109,42 @@ function options(args: string[], name: string): string[] {
  * named rather than left blank, so a run never reads as anonymous by default.
  */
 export function resolveTestedBy(args: string[], env: Record<string, string | undefined>): string | null {
-  const explicit = option(args, "--tested-by") ?? env.EVIDENCE_TESTED_BY;
-  if (explicit?.trim()) return explicit.trim();
-  if (env.CLAUDE_CODE_REMOTE_SESSION_ID) return `Claude cloud session ${env.CLAUDE_CODE_REMOTE_SESSION_ID}`;
+  const explicit = option(args, "--tested-by")?.trim() || env.EVIDENCE_TESTED_BY?.trim();
+  if (explicit) return testedByInput.parse(explicit);
+  // Derived names are shortened rather than refused, so a long workflow name
+  // cannot make every upload fail. Only the session id's tail is published.
+  const session = env.CLAUDE_CODE_REMOTE_SESSION_ID?.trim();
+  if (session) return `Claude cloud session …${session.slice(-8)}`;
   if (env.GITHUB_ACTIONS === "true" && env.GITHUB_WORKFLOW && env.GITHUB_RUN_ID) {
-    return `GitHub Actions ${env.GITHUB_WORKFLOW} run ${env.GITHUB_RUN_ID}`;
+    return `GitHub Actions ${env.GITHUB_WORKFLOW} run ${env.GITHUB_RUN_ID}`.replaceAll("@", "").slice(0, 160);
   }
   return null;
 }
 
-export function parseAccounts(args: string[]): Array<{ displayName: string; role: string }> {
-  return options(args, "--account").map((value) => {
+const testedByInput = createRunInputSchema.shape.testedBy.unwrap().unwrap();
+
+/** Checked here as well as on the server, so a bad value stops before any upload or watch starts. */
+export function parseAccounts(args: string[]): TestAccount[] {
+  const accounts = options(args, "--account").map((value) => {
     const separator = value.lastIndexOf("=");
     const displayName = value.slice(0, separator).trim();
     const role = value.slice(separator + 1).trim();
     if (separator <= 0 || !displayName || !role) {
       throw new Error(`--account expects <display name>=<role>, got "${value}"`);
     }
-    return { displayName, role };
+    const parsed = testAccountSchema.safeParse({ displayName, role });
+    if (!parsed.success) {
+      throw new Error(`--account "${value}": use a display name and a role, never an e-mail address or a password`);
+    }
+    return parsed.data;
   });
+  if (accounts.length > maxTestAccounts) throw new Error(`at most ${maxTestAccounts} --account values`);
+  return accounts;
+}
+
+/** Older gateways refuse unknown keys, so the context is only sent when there is some. */
+function runContext(testedBy: string | null, testAccounts: TestAccount[]) {
+  return { ...(testedBy ? { testedBy } : {}), ...(testAccounts.length ? { testAccounts } : {}) };
 }
 
 function flag(args: string[], name: string): boolean {
@@ -252,8 +273,7 @@ async function runUpload(args: string[], dependencies: CliDependencies, client: 
   });
   const testAccounts = parseAccounts(args);
   const run = await client.createRun({
-    testedBy: resolveTestedBy(args, dependencies.env ?? {}),
-    testAccounts,
+    ...runContext(resolveTestedBy(args, dependencies.env ?? {}), testAccounts),
     ...parsed,
     repository: target.repository,
     commitSha: target.commitSha,
@@ -361,8 +381,7 @@ async function runWatchCommand(args: string[], dependencies: CliDependencies, cl
         try {
           const run = await client.createRun({
             ...shared,
-            testedBy,
-            testAccounts,
+            ...runContext(testedBy, testAccounts),
             title: `${shared.title}: ${basename(path)}`,
             repository: target.repository,
             commitSha: target.commitSha,
@@ -381,7 +400,9 @@ async function runWatchCommand(args: string[], dependencies: CliDependencies, cl
         } catch (error) {
           const message = messageFor(error);
           // A quarantine is final for this file; anything else may be transient.
-          return { ok: false, message, retryable: !/quarantined/i.test(message) };
+          // A 4xx other than a rate limit will fail the same way on every retry.
+          const refused = error instanceof GatewayError && error.status >= 400 && error.status < 500 && error.status !== 429;
+          return { ok: false, message, retryable: !refused && !/quarantined/i.test(message) };
         }
       },
       write: dependencies.write,

@@ -471,7 +471,8 @@ describe("who tested and with which accounts", () => {
   it("falls back to EVIDENCE_TESTED_BY, then to the cloud session, then to the GitHub workflow", async () => {
     const cases: Array<[Record<string, string>, string]> = [
       [{ EVIDENCE_TESTED_BY: "Frank", CLAUDE_CODE_REMOTE_SESSION_ID: "session_abc" }, "Frank"],
-      [{ CLAUDE_CODE_REMOTE_SESSION_ID: "session_abc" }, "Claude cloud session session_abc"],
+      [{ CLAUDE_CODE_REMOTE_SESSION_ID: "session_012oHuLzNsrEvoLLBX2mydy4" }, "Claude cloud session …BX2mydy4"],
+      [{ EVIDENCE_TESTED_BY: "Frank" }, "Frank"],
       [{ GITHUB_ACTIONS: "true", GITHUB_WORKFLOW: "nightly-visual-smoke", GITHUB_RUN_ID: "77" }, "GitHub Actions nightly-visual-smoke run 77"]
     ];
     for (const [env, expected] of cases) {
@@ -481,6 +482,36 @@ describe("who tested and with which accounts", () => {
       await runEvidenceCommand(uploadArgs(writeScreenshot()), dependencies(baseUrl, { env }));
       expect(store.listRuns({ state: "processing" })[0].testedBy, JSON.stringify(env)).toBe(expected);
     }
+  });
+
+  it("falls back to EVIDENCE_TESTED_BY when --tested-by is empty", async () => {
+    await runEvidenceCommand(uploadArgs(writeScreenshot(), ["--tested-by", ""]), dependencies(baseUrl, { env: { EVIDENCE_TESTED_BY: "Frank" } }));
+    expect(store.listRuns({ state: "processing" })[0].testedBy).toBe("Frank");
+  });
+
+  it("shortens a long workflow name instead of failing the upload", async () => {
+    const env = { GITHUB_ACTIONS: "true", GITHUB_WORKFLOW: "w".repeat(200), GITHUB_RUN_ID: "1" };
+    expect(await runEvidenceCommand(uploadArgs(writeScreenshot()), dependencies(baseUrl, { env }))).toBe(0);
+    expect(store.listRuns({ state: "processing" })[0].testedBy).toHaveLength(160);
+  });
+
+  it("refuses an e-mail address in an account before contacting the gateway", async () => {
+    const fetchSpy = vi.fn(fetch);
+    expect(await runEvidenceCommand(uploadArgs(writeScreenshot(), ["--account", "marge@example.org=Beratende"]), dependencies(baseUrl, { env: {}, fetch: fetchSpy }))).toBe(1);
+    expect(stderr.join("")).toContain("never an e-mail address");
+    expect(store.listRuns({ state: "processing" })).toHaveLength(0);
+  });
+
+  it("sends no context keys when there is no context, so an older gateway still accepts the run", async () => {
+    const bodies: string[] = [];
+    const recordingFetch: typeof fetch = async (input, init) => {
+      if (String(input).endsWith("/runs") && init?.method === "POST") bodies.push(String(init.body));
+      return fetch(input, init);
+    };
+    await runEvidenceCommand(uploadArgs(writeScreenshot()), dependencies(baseUrl, { env: {}, fetch: recordingFetch }));
+    expect(bodies).toHaveLength(1);
+    expect(bodies[0]).not.toContain("testedBy");
+    expect(bodies[0]).not.toContain("testAccounts");
   });
 
   it("refuses an account without a role instead of guessing one", async () => {

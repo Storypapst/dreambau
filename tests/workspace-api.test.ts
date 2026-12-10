@@ -39,11 +39,13 @@ describe("human workspace", () => {
     const f = await fixture();
     Object.assign(f.proof, { testedBy: "QA Dev: Live-Chat", testAccounts: [{ displayName: "marge.simpson", role: "Beratende" }] });
     const detail = await f.agent.get("/testmails/api/workspace/runs/evidence-run/proof").expect(200);
-    expect(detail.body.owner).toBe("QA Dev: Live-Chat");
+    expect(detail.body.testedBy).toBe("QA Dev: Live-Chat");
+    expect(detail.body.owner).toBe("codex");
     expect(detail.body.testAccounts).toEqual([{ displayName: "marge.simpson", role: "Beratende" }]);
     Object.assign(f.proof, { testedBy: null, testAccounts: [] });
     const list = await f.agent.get("/testmails/api/workspace/runs?source=evidence-run").expect(200);
     expect(list.body.items[0].owner).toBe("codex");
+    expect(list.body.items[0].testedBy).toBeUndefined();
   });
 
   it("links an exact mailbox to an evidence run without returning its password", async () => {

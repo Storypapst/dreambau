@@ -412,7 +412,7 @@ describe("run context on the run page", () => {
     const page = await request(app).get(`/r/${publicId}`).expect(200);
     expect(page.text).toContain("Tested by QA Dev &lt;Live-Chat&gt;");
     expect(page.text).toContain("marge.simpson (Beratende)");
-    expect(page.text).toMatch(/<time datetime="[^"]+">\d{1,2} [A-Z][a-z]{2} \d{4}, \d{2}:\d{2} \(Berlin\)<\/time>/);
+    expect(page.text).toMatch(/<time datetime="[^"]+">\d{1,2} [A-Z][a-z]{2,3} \d{4}, \d{2}:\d{2} \(Berlin\)<\/time>/);
     expect(page.text.indexOf("Tested by")).toBeLessThan(page.text.indexOf("<footer>"));
   });
 });

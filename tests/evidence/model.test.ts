@@ -202,6 +202,10 @@ describe("run context: who tested, with which accounts", () => {
     for (const displayName of ["marge@example.org", "user:secret", "a\nb"]) {
       expect(() => createRunInputSchema.parse({ ...validRun, testAccounts: [{ displayName, role: "Beratende" }] }), displayName).toThrow();
     }
+    expect(() => createRunInputSchema.parse({ ...validRun, testAccounts: [{ displayName: "Beratende", role: "marge@example.org" }] })).toThrow();
+    expect(() => createRunInputSchema.parse({ ...validRun, testedBy: "@Storypapst/qa" })).toThrow();
+    expect(createRunInputSchema.parse({ ...validRun, testAccounts: [{ displayName: "Marge Simpson", role: "Beratende" }] }).testAccounts[0].displayName)
+      .toBe("Marge Simpson");
     expect(() => createRunInputSchema.parse({ ...validRun, testAccounts: [{ displayName: "marge", role: "Beratende", password: "x" }] })).toThrow();
   });
 
