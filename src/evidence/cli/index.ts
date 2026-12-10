@@ -17,6 +17,7 @@ import {
   createRunInputSchema,
   maxTestAccounts,
   maxRunTickets,
+  ticketInFilename,
   ticketKey,
   ticketSchema,
   testAccountSchema,
@@ -235,7 +236,8 @@ async function uploadOneFile(
   runId: string,
   path: string,
   caption: string,
-  kind: EvidenceKind
+  kind: EvidenceKind,
+  ticket: string | null = null
 ): Promise<EvidenceFile> {
   const filename = basename(path);
   const byteSize = dependencies.fileSize(path);
@@ -250,7 +252,8 @@ async function uploadOneFile(
     contentType: contentTypeFor(filename),
     byteSize,
     sha256: digest.digest("hex"),
-    head: dependencies.readChunk(path, 0, 4096).toString("base64")
+    head: dependencies.readChunk(path, 0, 4096).toString("base64"),
+    ...(ticket ? { ticket } : {})
   });
   if (initialised.deduplicated) {
     dependencies.writeError(`${filename}: identical file already in this run, reusing it\n`);
@@ -312,7 +315,9 @@ async function runUpload(args: string[], dependencies: CliDependencies, client: 
   const kind = kindOverride ? z.enum(evidenceKinds).parse(kindOverride) : null;
   const files: EvidenceFile[] = [];
   for (const path of paths) {
-    files.push(await uploadOneFile(client, dependencies, run.id, path, caption, kind ?? detectKind(basename(path))));
+    // A file named after one of the run's tickets ("01-fe2883-…") is filed under it.
+    files.push(await uploadOneFile(client, dependencies, run.id, path, caption,
+      kind ?? detectKind(basename(path)), ticketInFilename(basename(path), tickets)));
   }
 
   if (!flag(args, "--publish")) {
@@ -418,7 +423,8 @@ async function runWatchCommand(args: string[], dependencies: CliDependencies, cl
           const file = await uploadOneFile(
             client, dependencies, run.id, path,
             option(args, "--caption") ?? "",
-            detectKind(basename(path))
+            detectKind(basename(path)),
+            ticketInFilename(basename(path), tickets)
           );
           if (!target.pullRequest) {
             return { ok: true, publicUrl: null, runId: run.id };

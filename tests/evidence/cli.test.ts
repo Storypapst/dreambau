@@ -545,3 +545,14 @@ describe("tickets", () => {
     expect(store.listRuns({ state: "processing" })).toHaveLength(0);
   });
 });
+
+describe("ticket per screenshot from its file name", () => {
+  it("tags a file whose name carries one of the run's tickets", async () => {
+    const code = await runEvidenceCommand(uploadArgs(writeScreenshot("01-fe2883-call-start.png"), ["--ticket", "FE#2883", "--ticket", "US#1892"]), dependencies(baseUrl, { env: {} }));
+    expect(code).toBe(0);
+    await runEvidenceCommand(uploadArgs(writeScreenshot("us-1892_queue.png", makePng({ text: "q" })), ["--ticket", "FE#2883", "--ticket", "US#1892"]), dependencies(baseUrl, { env: {} }));
+    await runEvidenceCommand(uploadArgs(writeScreenshot("overview.png", makePng({ text: "o" })), ["--ticket", "FE#2883"]), dependencies(baseUrl, { env: {} }));
+    const tags = store.listRuns({ state: "processing" }).flatMap((item) => store.listFiles(item.id).map((one) => [one.filename, one.ticket ?? null]));
+    expect(Object.fromEntries(tags)).toEqual({ "01-fe2883-call-start.png": "FE#2883", "us-1892_queue.png": "US#1892", "overview.png": null });
+  });
+});

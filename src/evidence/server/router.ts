@@ -13,6 +13,7 @@ import {
   initFileInputSchema,
   publishInputSchema,
   InvalidRunTransitionError,
+  ticketKey,
   type EvidenceRun
 } from "../model.js";
 import type { Processor } from "../processing.js";
@@ -135,6 +136,9 @@ export function createEvidenceRouter(options: EvidenceRouterOptions) {
     }
     try {
       const { head: headBase64, ...input } = initFileRequestSchema.parse(req.body);
+      if (input.ticket && !(run.tickets ?? []).some((ticket) => ticketKey(ticket) === ticketKey(input.ticket!))) {
+        return res.status(400).json({ error: "ticket_not_in_run" });
+      }
       const duplicate = options.store.findFileBySha(run.id, input.sha256);
       if (duplicate) return res.status(200).json({ file: duplicate, deduplicated: true });
 

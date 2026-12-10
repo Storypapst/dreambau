@@ -56,7 +56,7 @@ const runBody = {
 
 async function seed(
   app: ReturnType<typeof target>["app"],
-  files: Array<{ bytes: Buffer; kind: string; filename: string; caption?: string; contentType: string; primaryActor?: unknown }>,
+  files: Array<{ bytes: Buffer; kind: string; filename: string; caption?: string; contentType: string; primaryActor?: unknown; ticket?: string }>,
   options: { publish?: boolean; title?: string; run?: Record<string, unknown> } = {}
 ) {
   const run = await request(app).post("/api/v1/runs")
@@ -76,7 +76,8 @@ async function seed(
         byteSize: file.bytes.length,
         sha256: digest(file.bytes),
         head: file.bytes.subarray(0, 4096).toString("base64"),
-        ...(file.primaryActor ? { primaryActor: file.primaryActor } : {})
+        ...(file.primaryActor ? { primaryActor: file.primaryActor } : {}),
+        ...(file.ticket ? { ticket: file.ticket } : {})
       })
       .expect(201);
     const fileId = init.body.file.id as string;
@@ -424,5 +425,38 @@ describe("tickets on the run page", () => {
     const page = await request(app).get(`/r/${publicId}`).expect(200);
     expect(page.text).toContain('<a href="https://github.com/OpenResilienceInitiative/ORISO-Frontend/issues/2883">FE#2883</a>');
     expect(page.text).toContain('<a href="https://github.com/Storypapst/dreambau/issues/212">Storypapst/dreambau#212</a>');
+  });
+});
+
+describe("screenshots grouped by ticket", () => {
+  it("tags a file with one of the run's tickets and groups the run page by ticket", async () => {
+    const { app } = target();
+    await seed(app, [
+      { ...screenshot(), filename: "a.png", caption: "Call start", ticket: "FE#2883" },
+      { bytes: makePng({ text: "two" }), kind: "screenshot", filename: "b.png", caption: "Queue", contentType: "image/png", ticket: "US#1892" },
+      { bytes: makePng({ text: "three" }), kind: "screenshot", filename: "c.png", caption: "Overview", contentType: "image/png" }
+    ], { run: { tickets: ["FE#2883", "US#1892"] } });
+    const page = await request(app).get(`/r/${publicId}`).expect(200);
+    const fe = page.text.indexOf('<h2 id="ticket-FE-2883">');
+    const us = page.text.indexOf('<h2 id="ticket-US-1892">');
+    const other = page.text.indexOf("<h2>Other evidence</h2>");
+    expect(fe).toBeGreaterThan(0);
+    expect(us).toBeGreaterThan(fe);
+    expect(other).toBeGreaterThan(us);
+    expect(page.text.indexOf("Call start")).toBeGreaterThan(fe);
+    expect(page.text.indexOf("Call start")).toBeLessThan(us);
+    expect(page.text.indexOf("Overview")).toBeGreaterThan(other);
+  });
+
+  it("refuses a file ticket the run does not cover", async () => {
+    const { app } = target();
+    const run = await request(app).post("/api/v1/runs").set("authorization", `Bearer ${token}`)
+      .send({ ...runBody, tickets: ["FE#2883"] }).expect(201);
+    const bytes = makePng();
+    const response = await request(app).post(`/api/v1/runs/${run.body.id}/files/init`).set("authorization", `Bearer ${token}`)
+      .send({ kind: "screenshot", filename: "x.png", caption: "", contentType: "image/png", byteSize: bytes.length,
+        sha256: digest(bytes), head: bytes.toString("base64"), ticket: "US#1" });
+    expect(response.status).toBe(400);
+    expect(response.body.error).toBe("ticket_not_in_run");
   });
 });

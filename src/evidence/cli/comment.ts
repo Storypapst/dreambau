@@ -1,5 +1,5 @@
 import type { EvidenceFile, EvidenceRun } from "../model.js";
-import { berlinTime, testedByLabel, ticketUrl } from "../run-context.js";
+import { berlinTime, testedByLabel, ticketUrl, groupByTicket } from "../run-context.js";
 
 export const commentMarkerPrefix = "dreambau-pr-evidence:v1";
 
@@ -103,7 +103,19 @@ export function renderComment({ run, files, publicBaseUrl }: RenderCommentOption
     ""
   ];
   if (files.length === 0) lines.push("_No evidence files._", "");
-  for (const file of files) lines.push(...fileSection(file, run, base));
+  const grouped = groupByTicket(run.tickets, files);
+  if (!grouped) {
+    for (const file of files) lines.push(...fileSection(file, run, base));
+  } else {
+    for (const group of grouped.groups) {
+      lines.push(`## ${ticketLink(group.ticket)}`, "");
+      for (const file of group.files) lines.push(...fileSection(file, run, base));
+    }
+    if (grouped.other.length) {
+      lines.push("## Other evidence", "");
+      for (const file of grouped.other) lines.push(...fileSection(file, run, base));
+    }
+  }
   if (run.publicId) lines.push(`[All evidence for this run](${base}/r/${run.publicId})`, "");
   return `${lines.join("\n").trimEnd()}\n`;
 }

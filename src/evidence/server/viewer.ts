@@ -5,7 +5,7 @@ import { contentTypeForEntry } from "../processing.js";
 import { objectKey, reportEntryKey, ObjectNotFoundError, type ObjectStore } from "../storage.js";
 import type { EvidenceStore } from "../store.js";
 import { escapeAttribute, escapeHtml, renderNotFound, renderPage } from "./html.js";
-import { accountLabel, berlinTime, testedByLabel, ticketUrl } from "../run-context.js";
+import { accountLabel, berlinTime, testedByLabel, ticketUrl, groupByTicket } from "../run-context.js";
 
 /** Window used when relaying a stored object, so no download is buffered whole. */
 const streamWindowBytes = 4 * 1024 * 1024;
@@ -117,6 +117,18 @@ function fileCard(run: EvidenceRun, file: EvidenceFile, posterUrl: string | null
   return parts.join("\n");
 }
 
+function filesByTicket(run: EvidenceRun, files: EvidenceFile[], card: (file: EvidenceFile) => string): string {
+  const grouped = groupByTicket(run.tickets, files);
+  if (!grouped) return files.map(card).join("\n");
+  const sections = grouped.groups.map(({ ticket, files: tagged }) => {
+    const url = ticketUrl(ticket);
+    const title = url ? `<a href="${escapeAttribute(url)}">${escapeHtml(ticket)}</a>` : escapeHtml(ticket);
+    return [`<h2 id="ticket-${escapeAttribute(ticket.replace(/[^A-Za-z0-9]+/g, "-"))}">${title}</h2>`, ...tagged.map(card)].join("\n");
+  });
+  if (grouped.other.length) sections.push(["<h2>Other evidence</h2>", ...grouped.other.map(card)].join("\n"));
+  return sections.join("\n");
+}
+
 function runPage(
   run: EvidenceRun,
   files: EvidenceFile[],
@@ -156,7 +168,7 @@ function runPage(
     `<div class="meta">${context.join("\n")}</div>`,
     files.length === 0
       ? `<p class="empty">This run has no evidence files.</p>`
-      : files.map((file) => fileCard(run, file, posterFor(file), reportIndexFor(file))).join("\n"),
+      : filesByTicket(run, files, (file) => fileCard(run, file, posterFor(file), reportIndexFor(file))),
     `<footer>Published ${escapeHtml(run.publishedAt ?? run.createdAt)}. `
     + `Anyone with this link can read it, so it holds synthetic test data only.</footer>`
   ];
