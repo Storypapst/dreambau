@@ -45,9 +45,9 @@ function actorLine(file: EvidenceFile): string | null {
   return `Test user: ${escapeMarkdown(actor.username)} (${escapeMarkdown(actor.syntheticEmail)}) — ${escapeMarkdown(actor.role)}`;
 }
 
-function fileSection(file: EvidenceFile, run: EvidenceRun, reportBaseUrl: string): string[] {
+function fileSection(file: EvidenceFile, run: EvidenceRun, reportBaseUrl: string, level = "###"): string[] {
   const heading = escapeMarkdown(file.caption || file.filename);
-  const lines = [`### ${heading}`, ""];
+  const lines = [`${level} ${heading}`, ""];
   const actor = actorLine(file);
   if (actor) lines.push(actor, "");
 
@@ -108,12 +108,13 @@ export function renderComment({ run, files, publicBaseUrl }: RenderCommentOption
     for (const file of files) lines.push(...fileSection(file, run, base));
   } else {
     for (const group of grouped.groups) {
-      lines.push(`## ${ticketLink(group.ticket)}`, "");
-      for (const file of group.files) lines.push(...fileSection(file, run, base));
+      // Below "## Verification evidence": tickets are ###, screenshots ####.
+      lines.push(`### ${ticketLink(group.ticket)}`, "");
+      for (const file of group.files) lines.push(...fileSection(file, run, base, "####"));
     }
     if (grouped.other.length) {
-      lines.push("## Other evidence", "");
-      for (const file of grouped.other) lines.push(...fileSection(file, run, base));
+      lines.push("### Other evidence", "");
+      for (const file of grouped.other) lines.push(...fileSection(file, run, base, "####"));
     }
   }
   if (run.publicId) lines.push(`[All evidence for this run](${base}/r/${run.publicId})`, "");

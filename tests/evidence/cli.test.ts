@@ -556,3 +556,19 @@ describe("ticket per screenshot from its file name", () => {
     expect(Object.fromEntries(tags)).toEqual({ "01-fe2883-call-start.png": "FE#2883", "us-1892_queue.png": "US#1892", "overview.png": null });
   });
 });
+
+describe("file tickets against an older gateway", () => {
+  it("uploads the file untagged when the gateway refuses the ticket key", async () => {
+    const olderFetch: typeof fetch = async (input, init) => {
+      if (String(input).endsWith("/files/init") && String(init?.body).includes('"ticket"')) {
+        return new Response(JSON.stringify({ error: "invalid_file", fieldErrors: {} }), { status: 400, headers: { "content-type": "application/json" } });
+      }
+      return fetch(input, init);
+    };
+    const code = await runEvidenceCommand(uploadArgs(writeScreenshot("fe2883-call.png"), ["--ticket", "FE#2883"]), dependencies(baseUrl, { env: {}, fetch: olderFetch }));
+    expect(code).toBe(0);
+    expect(stderr.join("")).toContain("does not store file tickets yet");
+    const [run] = store.listRuns({ state: "processing" });
+    expect(store.listFiles(run.id)[0].ticket).toBeUndefined();
+  });
+});

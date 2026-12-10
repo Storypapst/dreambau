@@ -110,7 +110,8 @@ export function ticketInFilename(filename: string, tickets: readonly string[]): 
     for (const [short, repository] of ticketShortForms) if (repository === canonical.repository) names.add(short);
     for (const prefix of names) {
       const escaped = prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      if (new RegExp(`(^|[^a-z0-9])${escaped}[-_ ]?${canonical.number}(?![0-9])`).test(name)) return ticket;
+      // A letter or digit right after the number ("as-3rd") is not a ticket.
+      if (new RegExp(`(^|[^a-z0-9])${escaped}[-_ #]?${canonical.number}(?![0-9a-z])`).test(name)) return ticket;
     }
   }
   return null;

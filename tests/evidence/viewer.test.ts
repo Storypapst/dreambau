@@ -446,6 +446,13 @@ describe("screenshots grouped by ticket", () => {
     expect(page.text.indexOf("Call start")).toBeGreaterThan(fe);
     expect(page.text.indexOf("Call start")).toBeLessThan(us);
     expect(page.text.indexOf("Overview")).toBeGreaterThan(other);
+    expect(page.text).toContain("<h3>Call start</h3>");
+  });
+
+  it("stores the run's own spelling of a file ticket", async () => {
+    const { app, store } = target();
+    const { ids } = await seed(app, [{ ...screenshot(), ticket: "OpenResilienceInitiative/ORISO-Frontend#2883" }], { run: { tickets: ["FE#2883"] }, publish: false });
+    expect(store.getFile(ids[0])?.ticket).toBe("FE#2883");
   });
 
   it("refuses a file ticket the run does not cover", async () => {

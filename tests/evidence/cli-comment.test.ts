@@ -233,10 +233,10 @@ describe("comment grouped by ticket", () => {
       files: [file({ id: "f1", caption: "Untagged" }), file({ id: "f2", caption: "Call start", ticket: "FE#2883" })],
       publicBaseUrl: "https://evidence.dreambau.com"
     });
-    const heading = body.indexOf("## [FE\\#2883](https://github.com/OpenResilienceInitiative/ORISO-Frontend/issues/2883)");
+    const heading = body.indexOf("### [FE\\#2883](https://github.com/OpenResilienceInitiative/ORISO-Frontend/issues/2883)");
     expect(heading).toBeGreaterThan(0);
-    expect(body.indexOf("### Call start")).toBeGreaterThan(heading);
-    expect(body.indexOf("## Other evidence")).toBeGreaterThan(body.indexOf("### Call start"));
-    expect(body.indexOf("### Untagged")).toBeGreaterThan(body.indexOf("## Other evidence"));
+    expect(body.indexOf("#### Call start")).toBeGreaterThan(heading);
+    expect(body.indexOf("### Other evidence")).toBeGreaterThan(body.indexOf("#### Call start"));
+    expect(body.indexOf("#### Untagged")).toBeGreaterThan(body.indexOf("### Other evidence"));
   });
 });

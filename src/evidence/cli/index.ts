@@ -245,18 +245,29 @@ async function uploadOneFile(
   for (let offset = 0; offset < byteSize; offset += multipartChunkSize) {
     digest.update(dependencies.readChunk(path, offset, multipartChunkSize));
   }
-  const initialised = await client.initFile(runId, {
+  const body = {
     kind,
     filename,
     caption,
     contentType: contentTypeFor(filename),
     byteSize,
     sha256: digest.digest("hex"),
-    head: dependencies.readChunk(path, 0, 4096).toString("base64"),
-    ...(ticket ? { ticket } : {})
-  });
+    head: dependencies.readChunk(path, 0, 4096).toString("base64")
+  };
+  let initialised: Awaited<ReturnType<GatewayClient["initFile"]>>;
+  try {
+    initialised = await client.initFile(runId, { ...body, ...(ticket ? { ticket } : {}) });
+  } catch (error) {
+    // A gateway without per-file tickets refuses the key as invalid_file;
+    // the file then goes up untagged instead of failing the whole upload.
+    if (!ticket || !(error instanceof GatewayError) || error.status !== 400 || error.code !== "invalid_file") throw error;
+    dependencies.writeError(`${filename}: the gateway does not store file tickets yet; uploading it without ${ticket}\n`);
+    initialised = await client.initFile(runId, body);
+  }
   if (initialised.deduplicated) {
-    dependencies.writeError(`${filename}: identical file already in this run, reusing it\n`);
+    const other = initialised.file.ticket && ticket && initialised.file.ticket !== ticket
+      ? ` (it stays under ${initialised.file.ticket}, not ${ticket})` : "";
+    dependencies.writeError(`${filename}: identical file already in this run, reusing it${other}\n`);
     return initialised.file;
   }
 

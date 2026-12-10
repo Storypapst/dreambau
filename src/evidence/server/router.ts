@@ -136,8 +136,11 @@ export function createEvidenceRouter(options: EvidenceRouterOptions) {
     }
     try {
       const { head: headBase64, ...input } = initFileRequestSchema.parse(req.body);
-      if (input.ticket && !(run.tickets ?? []).some((ticket) => ticketKey(ticket) === ticketKey(input.ticket!))) {
-        return res.status(400).json({ error: "ticket_not_in_run" });
+      if (input.ticket) {
+        const own = (run.tickets ?? []).find((ticket) => ticketKey(ticket) === ticketKey(input.ticket!));
+        if (!own) return res.status(400).json({ error: "ticket_not_in_run" });
+        // Stored in the run's own spelling, so grouping matches it exactly.
+        input.ticket = own;
       }
       const duplicate = options.store.findFileBySha(run.id, input.sha256);
       if (duplicate) return res.status(200).json({ file: duplicate, deduplicated: true });

@@ -78,10 +78,10 @@ function assetPath(run: EvidenceRun, file: EvidenceFile, name: string): string {
   return `/e/${run.publicId}/${file.id}/${encodeURIComponent(name)}`;
 }
 
-function fileCard(run: EvidenceRun, file: EvidenceFile, posterUrl: string | null, reportIndex: string): string {
+function fileCard(run: EvidenceRun, file: EvidenceFile, posterUrl: string | null, reportIndex: string, level = 2): string {
   const heading = escapeHtml(file.caption || file.filename);
   const url = escapeAttribute(assetPath(run, file, file.filename));
-  const parts = [`<section class="card">`, `<h2>${heading}</h2>`];
+  const parts = [`<section class="card">`, `<h${level}>${heading}</h${level}>`];
 
   if (!file.publicUrl) {
     parts.push(`<p class="empty">This file is not publicly reachable.</p>`);
@@ -117,15 +117,20 @@ function fileCard(run: EvidenceRun, file: EvidenceFile, posterUrl: string | null
   return parts.join("\n");
 }
 
-function filesByTicket(run: EvidenceRun, files: EvidenceFile[], card: (file: EvidenceFile) => string): string {
+function filesByTicket(run: EvidenceRun, files: EvidenceFile[], card: (file: EvidenceFile, level: number) => string): string {
   const grouped = groupByTicket(run.tickets, files);
-  if (!grouped) return files.map(card).join("\n");
+  if (!grouped) return files.map((file) => card(file, 2)).join("\n");
+  const ids = new Set<string>();
   const sections = grouped.groups.map(({ ticket, files: tagged }) => {
     const url = ticketUrl(ticket);
     const title = url ? `<a href="${escapeAttribute(url)}">${escapeHtml(ticket)}</a>` : escapeHtml(ticket);
-    return [`<h2 id="ticket-${escapeAttribute(ticket.replace(/[^A-Za-z0-9]+/g, "-"))}">${title}</h2>`, ...tagged.map(card)].join("\n");
+    let id = `ticket-${ticket.replace(/[^A-Za-z0-9]+/g, "-")}`;
+    for (let suffix = 2; ids.has(id); suffix += 1) id = `ticket-${ticket.replace(/[^A-Za-z0-9]+/g, "-")}-${suffix}`;
+    ids.add(id);
+    // Ticket sections are h2; the screenshots inside them are h3.
+    return [`<h2 id="${escapeAttribute(id)}">${title}</h2>`, ...tagged.map((file) => card(file, 3))].join("\n");
   });
-  if (grouped.other.length) sections.push(["<h2>Other evidence</h2>", ...grouped.other.map(card)].join("\n"));
+  if (grouped.other.length) sections.push(["<h2>Other evidence</h2>", ...grouped.other.map((file) => card(file, 3))].join("\n"));
   return sections.join("\n");
 }
 
@@ -168,7 +173,7 @@ function runPage(
     `<div class="meta">${context.join("\n")}</div>`,
     files.length === 0
       ? `<p class="empty">This run has no evidence files.</p>`
-      : filesByTicket(run, files, (file) => fileCard(run, file, posterFor(file), reportIndexFor(file))),
+      : filesByTicket(run, files, (file, level) => fileCard(run, file, posterFor(file), reportIndexFor(file), level)),
     `<footer>Published ${escapeHtml(run.publishedAt ?? run.createdAt)}. `
     + `Anyone with this link can read it, so it holds synthetic test data only.</footer>`
   ];

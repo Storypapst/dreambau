@@ -241,5 +241,7 @@ describe("ticketInFilename", () => {
     expect(ticketInFilename("ORISO-Admin-1762.png", ["OpenResilienceInitiative/ORISO-Admin#1762"])).toBe("OpenResilienceInitiative/ORISO-Admin#1762");
     expect(ticketInFilename("fe28830.png", ["FE#2883"])).toBeNull();
     expect(ticketInFilename("overview.png", ["FE#2883"])).toBeNull();
+    expect(ticketInFilename("signed-in-as-3rd-user.png", ["AS#3"])).toBeNull();
+    expect(ticketInFilename("FE#2883-call.png", ["FE#2883"])).toBe("FE#2883");
   });
 });
