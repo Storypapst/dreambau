@@ -16,6 +16,19 @@ export function berlinTime(iso: string): string {
   return `${parts.day} ${parts.month} ${parts.year}, ${parts.hour}:${parts.minute} (Berlin)`;
 }
 
+/** "10 Dec 2026" in Berlin time, for titles that should never be typed by hand. */
+export function berlinDate(at: Date): string {
+  const parts = Object.fromEntries(berlin.formatToParts(at).map((part) => [part.type, part.value]));
+  return `${parts.day} ${parts.month} ${parts.year}`;
+}
+
+export const environmentLabels: Record<EvidenceRun["environment"], string> = {
+  local: "Local",
+  "pre-dev": "Pre-Dev",
+  dev: "Dev",
+  "production-test": "Production test"
+};
+
 export function accountLabel(account: TestAccount): string {
   return `${account.displayName} (${account.role})`;
 }
