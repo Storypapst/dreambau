@@ -331,3 +331,29 @@ A duplicated can and matchbox appeared at the mid seam; that was fixed by leavin
 Open note for the scroller: at 288-px logical height the ant is small next to the scenery (houses are about 4–5× its height). That suits "ant scale", but if the ant reads too small on a phone, draw the 2× ant at 1.25× or scale the mid layer down.
 
 Cost of drop 1: 13 calls, about 0.85 USD. Project total: 109 calls, about 5.22 USD.
+
+## Game kit, drop 2
+
+Sources: 5 NB3 edit calls (2K) with the cast sheet or the enemy sheet as the reference:
+
+- `kit-boss` (3×3 states);
+- `kit-powers-a/b/c` (3×2 word powers each);
+- `kit-obstacles` (bottle cap, thorn wire, campfire ×4).
+
+Prompts are in `prompts/kit/`. All 17 remaining word powers came out kind and comic; Vater is a checked slipper, Kind is a bubble wand.
+
+The build is `tools/kit_drop2.py`:
+
+- The boss uses one common scale for every state, so they line up.
+- Its deep-red bottle-cap plates are recoloured rusty copper, because red is reserved for splatter; the orange weak spots are untouched.
+- FX are drawn in code: splatter, goo and dust decals (6 variants) and bursts, a hit flash, and the letter-pebble and letter-tile bases.
+
+Composite check: 640×288, three zones, plus the boss in each plate state and samples of the powers. Worst problems and fixes:
+
+| # | Problem | Fix |
+|---|---|---|
+| 1 | The thorn wire (a thin dark line) was almost invisible against the houses | 1.6× thicker, dark outline plus a pale outer hazard rim |
+| 2 | The bottle cap vanished on the brown path | Pale hazard rim, slightly smaller so the rim fits the 16×14 frame |
+| 3 | The boss's red bottle-cap plates broke the "red only for splatter" rule | Recolour deep red to rusty copper |
+
+Cost of drop 2: 5 calls, about 0.46 USD. Project total: 114 calls, about 5.69 USD.

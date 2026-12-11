@@ -1,6 +1,6 @@
 {
  "kit": "kieselalarm look game kit",
- "drop": 1,
+ "drop": 2,
  "logicalHeight": 288,
  "groundY": 248,
  "antScreenX": "20% of width",
@@ -495,12 +495,690 @@
    "loop": false,
    "word": "Hund",
    "note": "drop from above, frame 2 = contact, frame 3 = dust impact; add the golden word banner in code"
+  },
+  "boss-idle": {
+   "file": "boss/boss-idle.png",
+   "frameW": 160,
+   "frameH": 120,
+   "frames": 2,
+   "fps": 4,
+   "anchor": [
+    80,
+    119
+   ],
+   "loop": true,
+   "hitbox": {
+    "rect": [
+     15,
+     40,
+     130,
+     80
+    ]
+   }
+  },
+  "boss-telegraph": {
+   "file": "boss/boss-telegraph.png",
+   "frameW": 160,
+   "frameH": 120,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    80,
+    119
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     15,
+     40,
+     130,
+     80
+    ]
+   }
+  },
+  "boss-slam": {
+   "file": "boss/boss-slam.png",
+   "frameW": 160,
+   "frameH": 120,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    80,
+    119
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     15,
+     40,
+     130,
+     80
+    ]
+   }
+  },
+  "boss-stunned": {
+   "file": "boss/boss-stunned.png",
+   "frameW": 160,
+   "frameH": 120,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    80,
+    119
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     15,
+     40,
+     130,
+     80
+    ]
+   },
+   "note": "open / stunned: weak spots exposed"
+  },
+  "boss-plates": {
+   "file": "boss/boss-plates.png",
+   "frameW": 160,
+   "frameH": 120,
+   "frames": 4,
+   "fps": 0,
+   "anchor": [
+    80,
+    119
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     15,
+     40,
+     130,
+     80
+    ]
+   },
+   "note": "state index = plates broken (0 intact, 1, 2, 3 all broken); use as idle pose for that state"
+  },
+  "boss-defeated": {
+   "file": "boss/boss-defeated.png",
+   "frameW": 160,
+   "frameH": 120,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    80,
+    119
+   ],
+   "loop": false
+  },
+  "bottlecap": {
+   "file": "obstacles/bottlecap.png",
+   "frameW": 16,
+   "frameH": 14,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    8,
+    13
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     1,
+     3,
+     14,
+     11
+    ]
+   }
+  },
+  "thornwire": {
+   "file": "obstacles/thornwire.png",
+   "frameW": 28,
+   "frameH": 40,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    14,
+    0
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     6,
+     0,
+     16,
+     40
+    ]
+   },
+   "note": "hangs from above: anchor is the top centre; slide under it"
+  },
+  "campfire": {
+   "file": "obstacles/campfire.png",
+   "frameW": 64,
+   "frameH": 48,
+   "frames": 4,
+   "fps": 8,
+   "anchor": [
+    32,
+    47
+   ],
+   "loop": true
+  },
+  "power-rad": {
+   "file": "powers/power-rad.png",
+   "frameW": 120,
+   "frameH": 120,
+   "frames": 1,
+   "fps": 8,
+   "anchor": [
+    60,
+    119
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     0,
+     0,
+     120,
+     120
+    ]
+   },
+   "word": "Rad",
+   "motion": "roll",
+   "note": "rotate in code while rolling left to right"
+  },
+  "power-baeume": {
+   "file": "powers/power-baeume.png",
+   "frameW": 180,
+   "frameH": 160,
+   "frames": 1,
+   "fps": 8,
+   "anchor": [
+    90,
+    159
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     0,
+     0,
+     180,
+     160
+    ]
+   },
+   "word": "B\u00e4ume",
+   "motion": "grow"
+  },
+  "power-vogel": {
+   "file": "powers/power-vogel.png",
+   "frameW": 180,
+   "frameH": 160,
+   "frames": 2,
+   "fps": 8,
+   "anchor": [
+    90,
+    80
+   ],
+   "loop": true,
+   "hitbox": {
+    "rect": [
+     0,
+     0,
+     180,
+     160
+    ]
+   },
+   "word": "Vogel",
+   "motion": "swoop"
+  },
+  "power-fuss": {
+   "file": "powers/power-fuss.png",
+   "frameW": 180,
+   "frameH": 160,
+   "frames": 1,
+   "fps": 8,
+   "anchor": [
+    90,
+    159
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     0,
+     0,
+     180,
+     160
+    ]
+   },
+   "word": "Fu\u00df",
+   "motion": "stomp"
+  },
+  "power-maeuse": {
+   "file": "powers/power-maeuse.png",
+   "frameW": 240,
+   "frameH": 60,
+   "frames": 1,
+   "fps": 8,
+   "anchor": [
+    120,
+    59
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     0,
+     0,
+     240,
+     60
+    ]
+   },
+   "word": "M\u00e4use",
+   "motion": "roll"
+  },
+  "power-haende": {
+   "file": "powers/power-haende.png",
+   "frameW": 180,
+   "frameH": 160,
+   "frames": 1,
+   "fps": 8,
+   "anchor": [
+    90,
+    80
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     0,
+     0,
+     180,
+     160
+    ]
+   },
+   "word": "H\u00e4nde",
+   "motion": "swoop"
+  },
+  "power-hand": {
+   "file": "powers/power-hand.png",
+   "frameW": 180,
+   "frameH": 160,
+   "frames": 1,
+   "fps": 8,
+   "anchor": [
+    90,
+    80
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     0,
+     0,
+     180,
+     160
+    ]
+   },
+   "word": "Hand",
+   "motion": "swoop"
+  },
+  "power-wald": {
+   "file": "powers/power-wald.png",
+   "frameW": 180,
+   "frameH": 160,
+   "frames": 1,
+   "fps": 8,
+   "anchor": [
+    90,
+    159
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     0,
+     0,
+     180,
+     160
+    ]
+   },
+   "word": "Wald",
+   "motion": "grow"
+  },
+  "power-kind": {
+   "file": "powers/power-kind.png",
+   "frameW": 180,
+   "frameH": 160,
+   "frames": 1,
+   "fps": 8,
+   "anchor": [
+    90,
+    80
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     0,
+     0,
+     180,
+     160
+    ]
+   },
+   "word": "Kind",
+   "motion": "flash",
+   "note": "soap bubbles: kind, never a person hurting someone"
+  },
+  "power-brot": {
+   "file": "powers/power-brot.png",
+   "frameW": 180,
+   "frameH": 160,
+   "frames": 1,
+   "fps": 8,
+   "anchor": [
+    90,
+    80
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     0,
+     0,
+     180,
+     160
+    ]
+   },
+   "word": "Brot",
+   "motion": "stomp"
+  },
+  "power-berg": {
+   "file": "powers/power-berg.png",
+   "frameW": 180,
+   "frameH": 160,
+   "frames": 1,
+   "fps": 8,
+   "anchor": [
+    90,
+    159
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     0,
+     0,
+     180,
+     160
+    ]
+   },
+   "word": "Berg",
+   "motion": "roll"
+  },
+  "power-tag": {
+   "file": "powers/power-tag.png",
+   "frameW": 180,
+   "frameH": 160,
+   "frames": 1,
+   "fps": 8,
+   "anchor": [
+    90,
+    80
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     0,
+     0,
+     180,
+     160
+    ]
+   },
+   "word": "Tag",
+   "motion": "flash"
+  },
+  "power-weg": {
+   "file": "powers/power-weg.png",
+   "frameW": 180,
+   "frameH": 160,
+   "frames": 1,
+   "fps": 8,
+   "anchor": [
+    90,
+    159
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     0,
+     0,
+     180,
+     160
+    ]
+   },
+   "word": "Weg",
+   "motion": "roll"
+  },
+  "power-korb": {
+   "file": "powers/power-korb.png",
+   "frameW": 180,
+   "frameH": 160,
+   "frames": 1,
+   "fps": 8,
+   "anchor": [
+    90,
+    80
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     0,
+     0,
+     180,
+     160
+    ]
+   },
+   "word": "Korb",
+   "motion": "stomp"
+  },
+  "power-gelb": {
+   "file": "powers/power-gelb.png",
+   "frameW": 180,
+   "frameH": 160,
+   "frames": 1,
+   "fps": 8,
+   "anchor": [
+    90,
+    80
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     0,
+     0,
+     180,
+     160
+    ]
+   },
+   "word": "gelb",
+   "motion": "flash"
+  },
+  "power-vater": {
+   "file": "powers/power-vater.png",
+   "frameW": 180,
+   "frameH": 160,
+   "frames": 1,
+   "fps": 8,
+   "anchor": [
+    90,
+    159
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     0,
+     0,
+     180,
+     160
+    ]
+   },
+   "word": "Vater",
+   "motion": "stomp",
+   "note": "comic slipper, never cruel"
+  },
+  "power-gruss": {
+   "file": "powers/power-gruss.png",
+   "frameW": 180,
+   "frameH": 160,
+   "frames": 1,
+   "fps": 8,
+   "anchor": [
+    90,
+    80
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     0,
+     0,
+     180,
+     160
+    ]
+   },
+   "word": "Gru\u00df",
+   "motion": "flash"
+  },
+  "fx-splat-decal": {
+   "file": "fx/fx-splat-decal.png",
+   "frameW": 24,
+   "frameH": 10,
+   "frames": 6,
+   "fps": 0,
+   "anchor": [
+    12,
+    9
+   ],
+   "loop": false,
+   "note": "default: 6 variants, pick one at random; stays on the road"
+  },
+  "fx-splat-burst": {
+   "file": "fx/fx-splat-burst.png",
+   "frameW": 32,
+   "frameH": 32,
+   "frames": 3,
+   "fps": 18,
+   "anchor": [
+    16,
+    16
+   ],
+   "loop": false,
+   "note": "default: hit burst, centre anchor"
+  },
+  "fx-goo-decal": {
+   "file": "fx/fx-goo-decal.png",
+   "frameW": 24,
+   "frameH": 10,
+   "frames": 6,
+   "fps": 0,
+   "anchor": [
+    12,
+    9
+   ],
+   "loop": false,
+   "note": "green mode (no blood): 6 variants, pick one at random; stays on the road"
+  },
+  "fx-goo-burst": {
+   "file": "fx/fx-goo-burst.png",
+   "frameW": 32,
+   "frameH": 32,
+   "frames": 3,
+   "fps": 18,
+   "anchor": [
+    16,
+    16
+   ],
+   "loop": false,
+   "note": "green mode (no blood): hit burst, centre anchor"
+  },
+  "fx-dust-decal": {
+   "file": "fx/fx-dust-decal.png",
+   "frameW": 24,
+   "frameH": 10,
+   "frames": 6,
+   "fps": 0,
+   "anchor": [
+    12,
+    9
+   ],
+   "loop": false,
+   "note": "blood off: 6 variants, pick one at random; stays on the road"
+  },
+  "fx-dust-burst": {
+   "file": "fx/fx-dust-burst.png",
+   "frameW": 32,
+   "frameH": 32,
+   "frames": 3,
+   "fps": 18,
+   "anchor": [
+    16,
+    16
+   ],
+   "loop": false,
+   "note": "blood off: hit burst, centre anchor"
+  },
+  "fx-hitflash": {
+   "file": "fx/fx-hitflash.png",
+   "frameW": 16,
+   "frameH": 16,
+   "frames": 2,
+   "fps": 18,
+   "anchor": [
+    8,
+    8
+   ],
+   "loop": false
+  },
+  "letter-pebble": {
+   "file": "fx/letter-pebble.png",
+   "frameW": 20,
+   "frameH": 20,
+   "frames": 1,
+   "fps": 0,
+   "anchor": [
+    10,
+    10
+   ],
+   "loop": false,
+   "hitbox": {
+    "circle": [
+     10,
+     10,
+     9
+    ]
+   },
+   "note": "grey stone with gold rim and dark outline; draw the letter in white with a dark 1px outline on top"
+  },
+  "letter-tile": {
+   "file": "fx/letter-tile.png",
+   "frameW": 28,
+   "frameH": 28,
+   "frames": 1,
+   "fps": 0,
+   "anchor": [
+    14,
+    14
+   ],
+   "loop": false,
+   "hitbox": {
+    "circle": [
+     14,
+     14,
+     13
+    ]
+   },
+   "note": "teal hex with gold rim; white letter with dark outline on top"
   }
  },
  "notes": [
   "All sprites: anchor = feet centre (bee: body centre). Hitboxes in frame pixels: rect [x,y,w,h] or circle [cx,cy,r].",
   "Ant slash and throw use 64x44 frames with the same anchor (24,43) so the sword and pebble are not clipped.",
   "Chainsaw ants are copper-brown, not red (red is reserved for splatter).",
-  "Enemies face left. Word power banner (golden word) is drawn in code."
+  "Enemies face left. Word power banner (golden word) is drawn in code.",
+  "Boss: boss-plates frame index = plates broken (0..3). Armour plates are rusty copper, not red.",
+  "Obstacles carry a pale outer rim so they read on brown ground and busy houses.",
+  "Word powers: rect hitbox = whole frame; 'motion' says how the prototype archetype moves it (stomp, roll, swoop, grow, flash).",
+  "FX: splat (default), goo (green mode), dust (blood off) as decals and bursts; letter-pebble and letter-tile are bases, the game draws the letter."
  ]
 }

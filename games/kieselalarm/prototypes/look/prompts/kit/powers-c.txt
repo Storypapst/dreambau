@@ -1,0 +1,2 @@
+Draw a sheet of WORD-POWER illustrations for a side-scrolling game, a strict grid of 3 columns x 2 rows on a plain flat magenta (#FF00FF) background:
+(1) a rising SUN with a friendly face and long golden rays; (2) a giant straw BROOM sweeping to the right with a puff of dust; (3) a big woven wicker BASKET dropping upside down from above; (4) a tipping bucket of bright YELLOW PAINT with a big yellow splash wave; (5) a comic oversized checked house SLIPPER slamming down flat (funny, not violent); (6) a giant cartoon HAND waving hello with motion lines.

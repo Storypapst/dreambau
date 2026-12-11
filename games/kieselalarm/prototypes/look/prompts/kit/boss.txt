@@ -1,0 +1,5 @@
+Using exactly the huge bottle-cap-armoured BOSS stag beetle from the reference sheet (dark body, rusty bottle-cap and can armour plates bolted on, three glowing orange weak-spot circles, faint green radioactive cracks), draw a BOSS STATE SHEET on a plain flat magenta (#FF00FF) background, a strict grid of 3 columns x 3 rows, every cell the same size, the boss the same size, side view FACING LEFT, feet on the same baseline in every cell, no text:
+(1) idle, legs planted; (2) idle, legs shifted, mandibles slightly open; (3) slam telegraph: front reared up high, mandibles wide open, weak spots glowing brighter;
+(4) slam: front smashed down to the ground, dust burst; (5) stunned: swirly cartoon eyes, little stars circling, mouth open; (6) idle with ONE armour plate broken off, showing a glowing orange core underneath;
+(7) idle with TWO armour plates broken off; (8) idle with ALL THREE plates broken off, very vulnerable, sweating; (9) defeated: flipped on its back, legs up, X-eyes, tongue out, comic.
+STYLE: hi-bit HD pixel art, crisp pixels, 1-pixel dark outlines. No real brands.

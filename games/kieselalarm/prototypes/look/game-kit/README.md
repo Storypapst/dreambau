@@ -1,4 +1,4 @@
-# Kieselalarm game kit (look), drop 1
+# Kieselalarm game kit (look), drops 1 and 2
 
 These are the game-ready art assets in the look Frank chose in dreambau-docs#131: an overgrown trash city, HD pixel art, and three lighting zones. The scroller session (#132, branch `prototype/kieselalarm-wave`) integrates them.
 
@@ -10,5 +10,11 @@ These are the game-ready art assets in the look Frank chose in dreambau-docs#131
   - the beetle walker and the spitter (idle, telegraph, shoot);
   - the chainsaw ant (walk, rev, charge, top and bottom halves);
   - the police bee, the pink glob and the Hund paw.
-- Drop 2 will add: the boss states, obstacles, the campfire, the other word powers, the FX sheets and the letter-pebble style.
-- Build scripts live in `../tools/`: `kit_bg.py`, `kit_ant.py`, `kit_enemies.py` and `kitlib.py`. Sources are in `../raw/` (all fal.ai calls are logged in `../calls.jsonl`).
+- Drop 2 adds:
+  - boss states (idle, telegraph, slam, stunned, plates 0–3 broken, defeated);
+  - the bottle cap and thorn wire, with pale hazard rims;
+  - the campfire (4 frames);
+  - all 18 word powers;
+  - FX: splatter, green goo and dust, each as decals and bursts, plus a hit flash;
+  - the letter-pebble and letter-tile bases.
+- Build scripts live in `../tools/`: `kit_bg.py`, `kit_ant.py`, `kit_enemies.py`, `kit_drop2.py` and `kitlib.py`. Sources are in `../raw/` (all fal.ai calls are logged in `../calls.jsonl`).

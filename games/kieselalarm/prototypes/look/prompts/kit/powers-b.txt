@@ -1,0 +1,2 @@
+Draw a sheet of WORD-POWER illustrations for a side-scrolling game, a strict grid of 3 columns x 2 rows on a plain flat magenta (#FF00FF) background:
+(1) two giant cartoon HANDS clapping together, with a bright impact star between them; (2) one giant cartoon HAND flicking with its index finger, with a motion arc; (3) gnarled tree ROOTS and young saplings bursting up out of a mound of soil; (4) a bubble wand blowing a cluster of big shimmering SOAP BUBBLES; (5) a giant crusty LOAF of bread falling, crumbs flying; (6) a ROCKSLIDE of round boulders tumbling to the right.
