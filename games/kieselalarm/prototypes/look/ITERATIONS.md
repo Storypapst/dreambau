@@ -271,3 +271,63 @@ What the slice shows:
 This is a look-and-feel slice, not the wave design (#132), the weapon crate (#133) or the word bombs (#136).
 
 Total cost: 96 calls, about 4.38 USD.
+
+---
+
+# Game kit, drop 1 (11 Dec 2026)
+
+The map session asked for one game, not two. The scroller session (#132, `prototype/kieselalarm-wave`) owns the game; this branch delivers the look as a game-ready kit in `game-kit/`. The scroller's spec: logical height 288, ground line at y=248, the ant at 20% of the width, given frame sizes and anchors, nearest-neighbour scaling.
+
+Every asset ships at 1× (exact logical size) and at 2× (the same layout at twice the pixels, for the HD-pixel look), with a `manifest.json`.
+
+## Backgrounds (`tools/kit_bg.py`)
+
+- Dusk layers were generated separately with NB3:
+  - sky (21:9);
+  - far skyline on magenta (4:1);
+  - mid street on magenta (4:1);
+  - ground strip (8:1).
+- The first mid attempt drew human-scale cottages. The second prompt (`prompts/kit/mid-dusk-2.txt`) named the buildings ("a standing matchbox with a little door, a cola can lying on its side…") and got the trash city: matchbox, KIESEL-KOLA can, cardboard boxes, jar, tin tower, milk carton, boot.
+- Noir and radiation are single-ref NB3 edits of each dusk layer (`prompts/kit/edit-*.txt`). The layers stay aligned and the magenta background survives.
+- Pipeline:
+  1. magenta key with despill;
+  2. far: seamless tile by cross-fading the overlap;
+  3. mid: houses centred with an open lot at the seam;
+  4. ground: a 512-px seamless tile repeated four times.
+
+Composite check: in-game size, 640×288, three zones, cameras placed so the tile seams are on screen (`tools/kit_preview.py`). Worst problems and fixes:
+
+| # | Problem | Fix |
+|---|---|---|
+| 1 | A white line between the mid layer and the ground: the ground source had a white background above the grass tips | Key out near-white pixels in the top 40% of the ground strip |
+| 2 | Lantern glass and glows came out pink (magenta spill), against the "no pink in backgrounds" rule | Hue-shift pink pixels to warm amber |
+| 3 | The noir mid layer stayed lit like dusk, and the houses were too big and busy | Grade the noir mid layer cold, keeping warm windows; scale houses to 75%; lower background contrast, brightness and saturation (`calm()`) so small sprites read |
+
+A duplicated can and matchbox appeared at the mid seam; that was fixed by leaving an open lot at the seam instead of repeating the start of the strip.
+
+## Ant (`tools/kit_ant.py`)
+
+- Rendered from the parts rig: two-bone legs (thigh and shin), a front leg as the visible arm holding the sword, hand-placed hip and shoulder pivots.
+- Strips: idle 4, run 8 (tripod gait), jump 3, slide 2, throw 3, slash 4 (with swoosh), hurt 2 (with flash), death 3.
+- Frames are 48×44 with the anchor at (24,43). Slash and throw use 64×44 frames so the sword and pebble are not clipped.
+
+| # | Problem | Fix |
+|---|---|---|
+| 1 | The full cyan outline swallowed the thin legs: the ant looked like cyan tubes | Cyan ring only around the opened silhouette (body and head); legs get a dark 1-px outline |
+| 2 | The ant stood on stilts like a horse | Shorter legs, deeper knee bend, lower hips: a crouched ant stance |
+| 3 | Death and slide frames were rotated out of the frame | `settle()` rotates the whole pose about its centre and drops it onto the ground line |
+
+## Enemies and the Hund paw (`tools/kit_enemies.py`)
+
+- Source: `v4-enemies` (4×3 sheet). The cells are flipped to face left and the chainsaw ants recoloured copper-brown.
+- Strips: beetle-walk 4, spitter idle 2 / telegraph 2 (pink glow building) / shoot 1, chainsaw walk 4 / rev 3 (smoke and jitter) / charge 2 (lean and speed lines) / top and bottom halves, bee-fly 4, glob, Hund paw 3 (drop, contact, dust impact).
+
+| # | Problem | Fix |
+|---|---|---|
+| 1 | At the spec sizes (beetle 32×24, chainsaw ant 52×32) the enemies vanished against busy houses, especially the brown chainsaw ant on cardboard | A 1-logical-px near-black outline on every enemy, plus the calmer backgrounds above |
+| 2 | The paw's leg was cut flat at the top, so it read as a stump | Tile a band of fur upward to the top of the frame (the paw comes down from off-screen) |
+| 3 | The dust puffs were flat beige discs | Varied sizes with a darker outline |
+
+Open note for the scroller: at 288-px logical height the ant is small next to the scenery (houses are about 4–5× its height). That suits "ant scale", but if the ant reads too small on a phone, draw the 2× ant at 1.25× or scale the mid layer down.
+
+Cost of drop 1: 13 calls, about 0.85 USD. Project total: 109 calls, about 5.22 USD.

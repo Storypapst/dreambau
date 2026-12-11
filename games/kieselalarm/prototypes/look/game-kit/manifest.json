@@ -1,0 +1,506 @@
+{
+ "kit": "kieselalarm look game kit",
+ "drop": 1,
+ "logicalHeight": 288,
+ "groundY": 248,
+ "antScreenX": "20% of width",
+ "resolutions": {
+  "1x": "exact logical sizes, draw 1:1 with nearest-neighbour",
+  "2x": "same layout at twice the pixels: draw into the same logical rectangle (smoothing off) for the HD-pixel look"
+ },
+ "zones": {
+  "dusk": "words 1-3",
+  "noir": "words 4-6 (rainy noir)",
+  "rad": "words 7-9 + boss (radiation zone)"
+ },
+ "colourRules": {
+  "cyan #39E8FF": "player and its shots only",
+  "pink #FF3D9A": "enemy shots only",
+  "red #E8202C": "splatter only",
+  "gold #F2D060 / teal #0E5C5C": "letters, crumbs, word powers",
+  "green #7DFF5A": "radiation light only"
+ },
+ "backgrounds": {
+  "dusk": {
+   "sky": {
+    "file": "bg/dusk-sky.png",
+    "w": 640,
+    "h": 288,
+    "parallax": 0.0
+   },
+   "far": {
+    "file": "bg/dusk-far.png",
+    "w": 1024,
+    "h": 288,
+    "parallax": 0.2,
+    "tile": true
+   },
+   "mid": {
+    "file": "bg/dusk-mid.png",
+    "w": 1024,
+    "h": 288,
+    "parallax": 0.5,
+    "tile": true,
+    "note": "transparent above the skyline; open lot at the seam"
+   },
+   "ground": {
+    "file": "bg/dusk-ground.png",
+    "w": 1024,
+    "h": 56,
+    "y": 232,
+    "parallax": 1.0,
+    "tile": true
+   }
+  },
+  "noir": {
+   "sky": {
+    "file": "bg/noir-sky.png",
+    "w": 640,
+    "h": 288,
+    "parallax": 0.0
+   },
+   "far": {
+    "file": "bg/noir-far.png",
+    "w": 1024,
+    "h": 288,
+    "parallax": 0.2,
+    "tile": true
+   },
+   "mid": {
+    "file": "bg/noir-mid.png",
+    "w": 1024,
+    "h": 288,
+    "parallax": 0.5,
+    "tile": true,
+    "note": "transparent above the skyline; open lot at the seam"
+   },
+   "ground": {
+    "file": "bg/noir-ground.png",
+    "w": 1024,
+    "h": 56,
+    "y": 232,
+    "parallax": 1.0,
+    "tile": true
+   }
+  },
+  "rad": {
+   "sky": {
+    "file": "bg/rad-sky.png",
+    "w": 640,
+    "h": 288,
+    "parallax": 0.0
+   },
+   "far": {
+    "file": "bg/rad-far.png",
+    "w": 1024,
+    "h": 288,
+    "parallax": 0.2,
+    "tile": true
+   },
+   "mid": {
+    "file": "bg/rad-mid.png",
+    "w": 1024,
+    "h": 288,
+    "parallax": 0.5,
+    "tile": true,
+    "note": "transparent above the skyline; open lot at the seam"
+   },
+   "ground": {
+    "file": "bg/rad-ground.png",
+    "w": 1024,
+    "h": 56,
+    "y": 232,
+    "parallax": 1.0,
+    "tile": true
+   }
+  }
+ },
+ "sprites": {
+  "ant-idle": {
+   "file": "ant/ant-idle.png",
+   "frameW": 48,
+   "frameH": 44,
+   "frames": 4,
+   "fps": 12,
+   "anchor": [
+    24,
+    43
+   ],
+   "loop": true,
+   "hitbox": {
+    "rect": [
+     17,
+     21,
+     14,
+     22
+    ]
+   }
+  },
+  "ant-run": {
+   "file": "ant/ant-run.png",
+   "frameW": 48,
+   "frameH": 44,
+   "frames": 8,
+   "fps": 12,
+   "anchor": [
+    24,
+    43
+   ],
+   "loop": true,
+   "hitbox": {
+    "rect": [
+     17,
+     21,
+     14,
+     22
+    ]
+   }
+  },
+  "ant-jump": {
+   "file": "ant/ant-jump.png",
+   "frameW": 48,
+   "frameH": 44,
+   "frames": 3,
+   "fps": 12,
+   "anchor": [
+    24,
+    43
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     17,
+     21,
+     14,
+     22
+    ]
+   }
+  },
+  "ant-slide": {
+   "file": "ant/ant-slide.png",
+   "frameW": 48,
+   "frameH": 44,
+   "frames": 2,
+   "fps": 12,
+   "anchor": [
+    24,
+    43
+   ],
+   "loop": true,
+   "hitbox": {
+    "rect": [
+     17,
+     33,
+     14,
+     10
+    ]
+   }
+  },
+  "ant-throw": {
+   "file": "ant/ant-throw.png",
+   "frameW": 64,
+   "frameH": 44,
+   "frames": 3,
+   "fps": 12,
+   "anchor": [
+    24,
+    43
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     17,
+     21,
+     14,
+     22
+    ]
+   }
+  },
+  "ant-slash": {
+   "file": "ant/ant-slash.png",
+   "frameW": 64,
+   "frameH": 44,
+   "frames": 4,
+   "fps": 12,
+   "anchor": [
+    24,
+    43
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     17,
+     21,
+     14,
+     22
+    ]
+   }
+  },
+  "ant-hurt": {
+   "file": "ant/ant-hurt.png",
+   "frameW": 48,
+   "frameH": 44,
+   "frames": 2,
+   "fps": 12,
+   "anchor": [
+    24,
+    43
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     17,
+     21,
+     14,
+     22
+    ]
+   }
+  },
+  "ant-death": {
+   "file": "ant/ant-death.png",
+   "frameW": 48,
+   "frameH": 44,
+   "frames": 3,
+   "fps": 12,
+   "anchor": [
+    24,
+    43
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     17,
+     21,
+     14,
+     22
+    ]
+   }
+  },
+  "beetle-walk": {
+   "file": "enemies/beetle-walk.png",
+   "frameW": 32,
+   "frameH": 24,
+   "frames": 4,
+   "fps": 8,
+   "anchor": [
+    16,
+    23
+   ],
+   "hitbox": {
+    "circle": [
+     16,
+     14,
+     9
+    ]
+   },
+   "loop": true
+  },
+  "spitter-idle": {
+   "file": "enemies/spitter-idle.png",
+   "frameW": 32,
+   "frameH": 26,
+   "frames": 2,
+   "fps": 6,
+   "anchor": [
+    16,
+    25
+   ],
+   "hitbox": {
+    "circle": [
+     16,
+     15,
+     9
+    ]
+   },
+   "loop": true
+  },
+  "spitter-telegraph": {
+   "file": "enemies/spitter-telegraph.png",
+   "frameW": 32,
+   "frameH": 26,
+   "frames": 2,
+   "fps": 6,
+   "anchor": [
+    16,
+    25
+   ],
+   "hitbox": {
+    "circle": [
+     16,
+     15,
+     9
+    ]
+   },
+   "loop": false
+  },
+  "spitter-shoot": {
+   "file": "enemies/spitter-shoot.png",
+   "frameW": 32,
+   "frameH": 26,
+   "frames": 1,
+   "fps": 6,
+   "anchor": [
+    16,
+    25
+   ],
+   "hitbox": {
+    "circle": [
+     16,
+     15,
+     9
+    ]
+   },
+   "loop": false
+  },
+  "chainsaw-walk": {
+   "file": "enemies/chainsaw-walk.png",
+   "frameW": 52,
+   "frameH": 32,
+   "frames": 4,
+   "fps": 8,
+   "anchor": [
+    22,
+    31
+   ],
+   "hitbox": {
+    "circle": [
+     22,
+     18,
+     11
+    ]
+   },
+   "loop": true
+  },
+  "chainsaw-rev": {
+   "file": "enemies/chainsaw-rev.png",
+   "frameW": 52,
+   "frameH": 32,
+   "frames": 3,
+   "fps": 12,
+   "anchor": [
+    22,
+    31
+   ],
+   "hitbox": {
+    "circle": [
+     22,
+     18,
+     11
+    ]
+   },
+   "loop": true
+  },
+  "chainsaw-charge": {
+   "file": "enemies/chainsaw-charge.png",
+   "frameW": 52,
+   "frameH": 32,
+   "frames": 2,
+   "fps": 12,
+   "anchor": [
+    22,
+    31
+   ],
+   "hitbox": {
+    "circle": [
+     22,
+     18,
+     11
+    ]
+   },
+   "loop": true
+  },
+  "chainsaw-top": {
+   "file": "enemies/chainsaw-top.png",
+   "frameW": 52,
+   "frameH": 18,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    26,
+    17
+   ],
+   "hitbox": null,
+   "loop": false
+  },
+  "chainsaw-bottom": {
+   "file": "enemies/chainsaw-bottom.png",
+   "frameW": 52,
+   "frameH": 18,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    26,
+    17
+   ],
+   "hitbox": null,
+   "loop": false
+  },
+  "bee-fly": {
+   "file": "enemies/bee-fly.png",
+   "frameW": 30,
+   "frameH": 26,
+   "frames": 4,
+   "fps": 12,
+   "anchor": [
+    15,
+    13
+   ],
+   "hitbox": {
+    "circle": [
+     15,
+     13,
+     8
+    ]
+   },
+   "loop": true,
+   "note": "anchor is the centre (flyer)"
+  },
+  "glob": {
+   "file": "enemies/glob.png",
+   "frameW": 16,
+   "frameH": 10,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    8,
+    5
+   ],
+   "hitbox": {
+    "circle": [
+     8,
+     5,
+     4
+    ]
+   },
+   "loop": false
+  },
+  "power-hund": {
+   "file": "powers/power-hund.png",
+   "frameW": 180,
+   "frameH": 160,
+   "frames": 3,
+   "fps": 12,
+   "anchor": [
+    90,
+    159
+   ],
+   "hitbox": {
+    "rect": [
+     20,
+     40,
+     140,
+     120
+    ]
+   },
+   "loop": false,
+   "word": "Hund",
+   "note": "drop from above, frame 2 = contact, frame 3 = dust impact; add the golden word banner in code"
+  }
+ },
+ "notes": [
+  "All sprites: anchor = feet centre (bee: body centre). Hitboxes in frame pixels: rect [x,y,w,h] or circle [cx,cy,r].",
+  "Ant slash and throw use 64x44 frames with the same anchor (24,43) so the sword and pebble are not clipped.",
+  "Chainsaw ants are copper-brown, not red (red is reserved for splatter).",
+  "Enemies face left. Word power banner (golden word) is drawn in code."
+ ]
+}
