@@ -123,7 +123,7 @@ Bots on the zoomed build:
 | guesser (run B) | won | 4:30 | 2:24 | 1 |
 | guesser (run B) | boss not beaten in 7:00 | – | – | 3 (only 1 of 7 attempts right) |
 
-Returns: 37 after 2 words, 1 after 1. No console errors. Contact sheets updated:
+Returns (last two bot runs): 36 after 2 words, none after 1. No console errors. Contact sheets updated:
 `shots/contact-iphone15.png`, `shots/contact-iphoneSE.png`, `shots/contact-ipad.png`.
 
 Still open: one long task of 54–60 ms per throttled run, at the start tap (the "no long task
