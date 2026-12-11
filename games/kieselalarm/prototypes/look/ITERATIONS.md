@@ -100,3 +100,72 @@ Verdict: **an edit model with a reference sheet gives a consistent character, no
 ## Cost
 
 See `calls.jsonl`: 46 image calls, about **1.82 USD** in total (budget: 5 USD).
+
+---
+
+# Round 2 of the review: Frank's mix (11 Dec 2026)
+
+Frank's feedback on the three takes:
+
+- Take 3 (art-nouveau pixel) is the base.
+- The lighting is too flat. Combine it with the rainy night from take 2 and try a noir version. A day-night cycle can come later.
+- Bring back the funnier splatter from takes 1 and 2.
+- Animate the chainsaw.
+- The ant gets fat cannons.
+
+## Round 6: the mix, with four references
+
+- References: image 1 cast sheet, image 2 take 3 (composition and world), image 3 take 2 (lighting), image 4 take 1 round 3 (splatter).
+- Prompts: `prompts/mix6_common.txt` plus `mix6_rain.txt` or `mix6_noir.txt`. Candidates: Flux 3.1 edit ×2 and NB3 edit ×1 for each.
+- Finding: with four references, both models drift toward the composition of images 3 and 4. Only `r6-rain-f31e-b` kept the art-nouveau layout (metro arch, mosaic, teal hexagon letters) and took the rain light and the splatter. It is the mix.
+- Not one noir candidate turned out noir: the world stayed colourful.
+
+## Round 7: noir and dusk as single-image edits of the mix
+
+- One reference keeps the composition. `prompts/noir7.txt`, `prompts/dusk7.txt`.
+- Noir: Flux made the scene only slightly darker. NB3 (`r7-noir-nb3e`) drew a nearly monochrome blue-grey world in which only the gameplay sprites keep their colour.
+  - At phone size this is the most readable frame of all. Selective colour enforces the colour rule by construction.
+- Dusk (`r7-dusk-f31e`): golden hour on dry asphalt. It is the "day" end of a day-night cycle.
+  - Weakness: the golden crumbs stand out less from the warm ground.
+- Proposal for the spec: a run goes from dusk to rainy night, and the boss comes in noir. That is one tileset with three lighting states, not three sets of art.
+
+## Round 8: chainsaw animation and weapon sheet (2K, cast sheet as reference)
+
+Chainsaw sheet (`prompts/saw8.txt`), 3 × 2 cells: idle rev ×2, wind-up, swing, impact (a beetle cut in half with an ink fountain), follow-through.
+
+- Flux 3.1 edit stays in one view, so the six poses read as an animation (`sprites/saw-flux.gif`). It faces the camera, though, not up the road.
+- NB3 edit starts in the requested back view, then turns sideways mid-swing, so the animation jumps (`sprites/saw-nb3.gif`).
+- Lesson: attack animations made of clearly different key poses work much better than walk cycles. Production needs:
+  - AI key poses in back view;
+  - in-betweens by hand;
+  - the chain rattle as a two-frame loop in the engine.
+
+Weapon sheet (`prompts/guns8.txt`), 2 × 2 cells: brass pea-shooter, steam gatling, oversized art-nouveau cannon, rocket launcher with a grinning rocket.
+
+- NB3 keeps the ant identical, with its cyan outline.
+- Flux draws richer ornament, but the ant shrinks and loses its outline.
+- Production: weapons as separate sprites attached to a hand point.
+
+## Round 9: the fat cannon in the scene
+
+`prompts/cannon9.txt` edits the mix with the weapon sheet as the second reference. The ant fires the art-nouveau cannon, the boss loses an armour plate, "KA-BOOM!", swirly eyes and a health bar down by a third.
+
+- `r9-cannon-nb3e`: the ant clearly holds the cannon. Pick.
+- `r9-cannon-f31e-b`: kept the chainsaw and floated the cannon beside it.
+- `r9-cannon-f31e-a`: correct, but the boss hit is less clear.
+
+## Round 2 finals (`frames/round2/`)
+
+| File | What |
+|---|---|
+| `mix-dusk.png` | dusk / day end of the cycle |
+| `mix-rain.png` | the mix: art-nouveau world, rainy-night light, take 1 splatter |
+| `mix-noir.png` | noir with selective colour (proposed for boss fights) |
+| `mix-cannon.png` | the fat cannon knocks an armour plate off the boss |
+
+Open issues for the spec:
+
+- Style frames show far more at once than a wave should: at most two letters and two puddles on screen at a time.
+- A hand-made palette that protects the beetle purple is still needed before the true pixel snap.
+
+Cost after round 9: 63 calls, about 2.66 USD.

@@ -1,0 +1,6 @@
+Using exactly the hero ant from the reference sheet (same black body with orange stripes, brass goggles, brass backpack, bright cyan outline), draw a WEAPON sheet on a plain flat magenta (#FF00FF) background, strict grid of 2 columns x 2 rows, every cell the same size, the ant the same size in every cell, seen top-down with a slight three-quarter tilt, facing up and firing upward. Steampunk and art-nouveau weapon designs (brass, copper, rivets, curly ironwork ornaments, lily-shaped muzzles). Funny and over-the-top, like a cartoon. No text, no labels.
+Cell 1 (top left), STANDARD GUN: a tiny brass pea-shooter pistol, firing small cyan dashes. Clearly puny.
+Cell 2 (top right), STEAM GATLING: a big six-barrel brass gatling gun on a strap, a belt of golden bullets, steam venting, a stream of cyan bullets and ejected shells.
+Cell 3 (bottom left), FAT CANNON: a hugely oversized ornate art-nouveau brass cannon, bigger than the ant itself, with a lily-shaped muzzle, the ant leaning back from the recoil, a big cyan cannonball and a puff of smoke.
+Cell 4 (bottom right), ROCKET LAUNCHER: a copper rocket tube on the shoulder with a cartoon rocket with a grinning face, cyan exhaust flame.
+STYLE: crisp 16-bit pixel art, hard square pixels, 1-pixel dark outlines, limited palette.

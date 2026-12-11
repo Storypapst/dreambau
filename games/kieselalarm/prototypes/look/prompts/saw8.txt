@@ -1,0 +1,8 @@
+Using exactly the hero ant from the reference sheet (same black body with orange stripes, brass goggles, brass backpack with steam pipe, red-and-yellow chainsaw with silver blade, bright cyan outline), draw a CHAINSAW ATTACK animation sprite sheet on a plain flat magenta (#FF00FF) background: a strict grid of 3 columns x 2 rows, every cell the same size, the ant the same size and standing on the same spot in every cell, seen top-down with a slight three-quarter tilt, facing up (away from camera) toward the enemy. No text, no labels.
+Frame 1: idle rev, the saw held ready, chain teeth blurred, a small exhaust puff.
+Frame 2: idle rev alternate, the whole saw shaking a little, tiny white sparks, a bigger exhaust puff.
+Frame 3: wind-up, the saw pulled back over the right shoulder, body twisted.
+Frame 4: the swing, the saw sweeping across in front with a bright white motion arc.
+Frame 5: impact, the blade cuts through a small purple beetle (the grunt from the sheet with yellow hit zones), the two shell halves fly apart in a cartoon fountain of ketchup-red comic ink with stars, the beetle has X-eyes and its tongue out. Slapstick, never realistic.
+Frame 6: follow-through, the saw lowered and dripping red ink, the ant grinning, red splat on the ground.
+STYLE: crisp 16-bit pixel art, hard square pixels, 1-pixel dark outlines, limited palette.

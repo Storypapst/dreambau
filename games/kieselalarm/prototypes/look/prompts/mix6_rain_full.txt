@@ -1,0 +1,7 @@
+Image 1 is the character reference sheet. Image 2 is the art-nouveau game screenshot: keep its composition, camera, layout, art-nouveau world (metro arch over the SPRAY garage, mosaic pavement, wrought-iron lily lamps, enamel HUD cartouche with "HUN_" and "0:54", thin ornate border), the big teal hexagon letter pickups "D" and "T", the bread-crumb trail and every character design from image 1.
+Image 4 shows the splatter we want: bring back that over-the-top slapstick splatter (a beetle chainsawed in two halves with a cartoon fountain of ketchup-red comic ink, stars, a big "SPLAT!" burst, X-eyes and tongues out, red puddles under every defeated beetle, red drips on the chainsaw). Cartoon, never realistic, no guts.
+The armoured boss beetle does not bleed: small white "tink" sparks only.
+Colour rule for readability: bright cyan only on the ant and its bullets, hot pink only on enemy shots (with a white core), red only for splatter, gold/teal for crumbs and letters. No pink or cyan anywhere in the environment lighting.
+Crisp pixel art with visible square pixels.
+
+LIGHTING: take the lighting and colour mood of image 3: a rainy night. Dark blue-violet wet asphalt with amber reflections, warm light pools under each art-nouveau lamp, glowing stained-glass shop windows, the police bee's siren throwing blue light, glowing orange weak spots on the boss, rain streaks kept subtle so the play area stays calm.
