@@ -132,3 +132,11 @@ Words: 9 before the boss (q q w | q q w | q q w), 10 s between words, 7 s in the
 Breather after every 3 words: show word 2 s, cover, lay it from tiles (slow voice on tap), clap syllables of missed words, +1 max heart
 Boss: only whole-word powers hurt it (3 plates); slam shockwave, 3 pink lobs, summons 2 beetles
 ```
+
+## Fix after the map session's smoke test: l versus I
+
+In the letter tiles a lowercase l read as a capital I (seen in "Vogel" at the boss). All letters in
+the word lock, the letter pebbles, the correction, the campfire tiles and the power titles now use an
+embedded Atkinson Hyperlegible Bold (latin subset, 17 KB, SIL Open Font License): capital I has
+serifs, lowercase l has a tail, 1 is distinct, and ä, ö, ü, ß are included. Andika Bold (I and l
+identical) and the Edu school-print fonts (no umlauts in the latin subset) were checked and rejected.
