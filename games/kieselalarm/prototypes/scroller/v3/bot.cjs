@@ -26,7 +26,7 @@ async function play(kind, cap, opt = {}) {
   const shots = {}; const shot = async (k, c = true) => { if (!opt.perf && c && !shots[k]) { shots[k] = 1; await page.screenshot({ path: path.join(OUT, kind + '-' + k + '.png') }); } };
   await tapEl('#startBtn');
   if (opt.perf) await page.evaluate(() => { window.__inPlay = true; window.__slow = {}; for (const n of ['beginWord', 'renderLock', 'say', 'pumpVoices', 'spawnLetters', 'startGame', 'unlock', 'decodeVoices', 'update', 'render', 'startPower', 'bossPlate', 'finishWord', 'wordRight', 'showFix', 'startBreather', 'restStep', 'killEnemy', 'splat', 'startBoss']) { const f = window[n]; if (typeof f !== 'function') continue; window[n] = function () { const t = performance.now(); const r = f.apply(this, arguments); const d = performance.now() - t; if (d > 12) { const o = window.__slow[n] = window.__slow[n] || []; if (o.length < 8) o.push(Math.round(d)); } return r; }; } });
-  const ov = { checks: 0, bad: 0, min: 1 }; const chk = { bannerOverlap: 0, lettersInFix: 0, redMax: 0, redOver: 0, redSamples: 0, lastRed: 0 };
+  const ov = { checks: 0, bad: 0, min: 1 }; const chk = { textOnLetter: 0, bannerOverlap: 0, lettersInFix: 0, redMax: 0, redOver: 0, redSamples: 0, lastRed: 0 };
   const t0 = Date.now(); let decided = {}; let lastAct = 0, lastLetter = 0, wordSeen = {}; let s;
   while (Date.now() - t0 < cap * 1000) {
     s = await page.evaluate(() => window.__kw.snap());
@@ -58,7 +58,7 @@ async function play(kind, cap, opt = {}) {
     if (s.en.length >= 5) await shot('action');
     if (s.cur && s.lt.length) await shot(s.cur.k === 'q' ? 'quick' : 'whole');
     { const L = s.lt; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const d = Math.hypot(L[i].x - L[j].x, L[i].y - L[j].y) * s.K, tile = 2 * 13 * s.K * Math.max(L[i].sz || 1, L[j].sz || 1) + 2; ov.checks++; if (d < tile - 0.5) { ov.bad++; ov.min = Math.min(ov.min, d / tile); if ((ov.ex = ov.ex || []).length < 5) ov.ex.push({ st: s.state, k: s.cur && s.cur.k, w: s.cur && s.cur.w, L: L.map(l => [l.ch, Math.round(l.x - s.camX), Math.round(l.y), l.sz]) }); } } }
-    { const B = s.chk.boxes; for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) { const a = B[i], b = B[j]; if (a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3]) { chk.bannerOverlap++; if ((chk.ex = chk.ex || []).length < 3) chk.ex.push(B); } } chk.lettersInFix = s.chk.lettersInFix; }
+    { const B = s.chk.boxes; for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) { const a = B[i], b = B[j]; if (a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3]) { chk.bannerOverlap++; if ((chk.ex = chk.ex || []).length < 3) chk.ex.push(B); } } chk.lettersInFix = s.chk.lettersInFix; for (const a of s.chk.small) for (const b of s.chk.letters) if (a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3]) chk.textOnLetter++; }
     if (Date.now() - chk.lastRed > 900) { chk.lastRed = Date.now(); const f = await page.evaluate(() => { const c = document.getElementById('cv'), x = c.getContext('2d'), d = x.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 110 && d[i] > d[i + 1] + 60 && d[i] > d[i + 2] + 60) n++; return n / (d.length / 4); }); chk.redMax = Math.max(chk.redMax, f); chk.redSamples++; if (f > 0.4) chk.redOver++; }
     const now = Date.now(), A = s.A;
     // ---- words

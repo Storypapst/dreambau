@@ -18,6 +18,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
 #tx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #safe{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+@supports (zoom:1){.screen .txt,#lock,#fix>*,#rest>*,#setp,.icon{zoom:var(--ui,1)}}
 .hidden{display:none!important}
 #setp{position:absolute;top:calc(env(safe-area-inset-top) + 52px);right:calc(env(safe-area-inset-right) + 8px);z-index:9;background:#0d0e1af2;border:2px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:260px}
 #setp .lab{font:bold 11px monospace;letter-spacing:1.5px;color:var(--soft);text-transform:uppercase;margin:4px 0 0}
@@ -609,7 +610,7 @@ function floater(x,y,str,col,sc,life){const ban=sc>1&&str.length>9||str.length>1
   if(ban){BANQ.push([str,col,life||1.4]);return}
   if(sc>1&&col==='#ffffff'){let n=0;for(const o of FL)if(o.on&&o.sc>1)n++;if(n>=2)return}const f=take(FL);if(!f)return;f.x=x;f.y=y;f.vy=-18;f.life=f.max=life||.8;f.str=str;f.col=col;f.sc=sc||1;f.ban=false}
 function pumpBanners(){if(!BANQ.length||power)return;for(const o of FL)if(o.on&&o.ban)return;const[str,col,life]=BANQ.shift();const f=take(FL);if(!f)return;f.x=0;f.y=0;f.vy=0;f.life=f.max=Math.max(1.2,life);f.str=str;f.col=col;f.sc=2;f.ban=true}
-const CHK={boxes:[],lettersInFix:0};
+const CHK={boxes:[],small:[],letters:[],lettersInFix:0};
 function particle(k,x,y,vx,vy,life,col,s){const p=take(PT);if(!p)return;p.k=k;p.x=x;p.y=y;p.vx=vx;p.vy=vy;p.life=p.max=life;p.col=col;p.s=s||1;p.b=0}
 function addShake(a){trauma=Math.min(1,trauma+a)}
 function flash(col,t){flashCol=col;flashT=t}
@@ -852,21 +853,23 @@ function render(rdt){
   // crisp overlay: clear only what was drawn last frame
   if(DB.w>0)D.clearRect(DB.x,DB.y,DB.w,DB.h);DN.x0=1e9;DN.y0=1e9;DN.x1=-1e9;DN.y1=-1e9;
   D.textAlign='center';D.textBaseline='middle';const LF='700 '+Math.round(21*S)+'px Kiesel,sans-serif';D.font=LF;
+  CHK.letters.length=0;
   for(const l of LT){if(!l.on||hideL)continue;CHK.lettersInFix+=state==='fix'?1:0;let x,y;
     if(l.fly){const t=1-l.fly,lk=lockRect();const tx=(lk.left+lk.width/2-stageRect.left)*DPR,ty=(lk.top+lk.height/2-stageRect.top)*DPR;x=((l.fx-camX)*K*S)*(1-t)+tx*t;y=(l.fy*K*S)*(1-t)+ty*t-Math.sin(t*Math.PI)*60*DPR;D.fillStyle='#ece3c6';D.beginPath();D.arc(x,y,15*S,0,TAU);D.fill()}
     else{x=(l.x-camX)*K*S;y=l.y*K*S}
     D.font=l.sz<1?'700 '+Math.round(17*S)+'px Kiesel,sans-serif':LF;
-    if(ART['letter-pebble']){D.lineWidth=Math.max(2,1.6*S);D.strokeStyle='#14110c';D.strokeText(l.ch,x,y+S);D.fillStyle='#fffaf0'}else D.fillStyle='#1a1408';D.fillText(l.ch,x,y+S);mark(x-18*S,y-18*S,36*S,36*S)}
+    if(ART['letter-pebble']){D.lineWidth=Math.max(2,1.6*S);D.strokeStyle='#14110c';D.strokeText(l.ch,x,y+S);D.fillStyle='#fffaf0'}else D.fillStyle='#1a1408';D.fillText(l.ch,x,y+S);mark(x-18*S,y-18*S,36*S,36*S);if(!l.fly){const hr=(13*K*l.sz+3)*S;CHK.letters.push([x-hr,y-hr,2*hr,2*hr])}}
   if(power){const a=Math.min(1,power.t*4)*(power.t>power.dur-.3?(power.dur-power.t)/.3:1);D.globalAlpha=Math.max(0,a);
     D.font='700 '+Math.round(32*S)+'px Kiesel,sans-serif';D.lineWidth=4*DPR;D.strokeStyle='#07080f';D.strokeText(power.w+'!',tx.width*.62,tx.height*.36);D.fillStyle='#ffcf5a';D.fillText(power.w+'!',tx.width*.62,tx.height*.36);
     D.font='700 '+Math.round(10*S)+'px Kiesel,sans-serif';D.strokeText(power.name,tx.width*.62,tx.height*.36+25*S);D.fillStyle='#f1ecdc';D.fillText(power.name,tx.width*.62,tx.height*.36+25*S);D.globalAlpha=1;mark(0,tx.height*.36-30*S,tx.width,70*S)}
   // floating words: small ones near the action, banners in one shared slot (never two at once)
-  CHK.boxes.length=0;
+  CHK.boxes.length=0;CHK.small.length=0;
   if(power){CHK.boxes.push([tx.width*.62-tx.width*.3,tx.height*.36-32*S,tx.width*.6,58*S])}
   for(const f of FL){if(!f.on||f.ban&&power)continue;const a=f.life/f.max;if(a<.15&&((clock*20)|0)%2)continue;
     const ban=f.ban,px=Math.round((ban?14:10)*S*(f.str.length>18?.85:1));D.font='700 '+px+'px Kiesel,sans-serif';const tw=D.measureText(f.str).width;
-    const x=ban?tx.width/2:clamp((sx(f.x)-fxs)*S,tw/2+8,tx.width-tw/2-8),y=ban?(lockBottom()+22)*S:clamp(sy(f.y)*S,lockBottom()*S+px,tx.height-px);
-    D.lineWidth=Math.max(3,px*.16);D.strokeStyle='#0a0a12';D.strokeText(f.str,x,y);D.fillStyle=f.col;D.fillText(f.str,x,y);mark(x-tw/2-8,y-px,tw+16,px*2);if(ban)CHK.boxes.push([x-tw/2,y-px/2,tw,px])}
+    const x=ban?tx.width/2:clamp((sx(f.x)-fxs)*S,tw/2+8,tx.width-tw/2-8);let y=ban?(lockBottom()+22)*S:clamp(sy(f.y)*S,lockBottom()*S+px,tx.height-px);
+    if(!ban){for(let t=0;t<6;t++){let hit=null;for(const b of CHK.letters)if(x-tw/2<b[0]+b[2]&&b[0]<x+tw/2&&y-px*.6<b[1]+b[3]&&b[1]<y+px*.6){hit=b;break}if(!hit)break;y=hit[1]+hit[3]+px*.7}}
+    D.lineWidth=Math.max(3,px*.16);D.strokeStyle='#0a0a12';D.strokeText(f.str,x,y);D.fillStyle=f.col;D.fillText(f.str,x,y);mark(x-tw/2-8,y-px,tw+16,px*2);if(ban)CHK.boxes.push([x-tw/2,y-px/2,tw,px]);else CHK.small.push([x-tw/2,y-px*.6,tw,px*1.2])}
   drawHUD();
   if(DN.x1>DN.x0){DB.x=Math.max(0,Math.floor(DN.x0)-2);DB.y=Math.max(0,Math.floor(DN.y0)-2);DB.w=Math.min(tx.width,Math.ceil(DN.x1)+2)-DB.x;DB.h=Math.min(tx.height,Math.ceil(DN.y1)+2)-DB.y}else DB.w=0;
 }
@@ -923,7 +926,7 @@ function startGame(toBoss){
   $('title').classList.add('hidden');$('end').classList.add('hidden');$('pauseBtn').classList.remove('hidden');
   state='run';if(toBoss){breathers=3;A.x=900;camX=A.x-W*.14;queue=[];startBoss()}
 }
-function showEnd(){
+function showEnd(){power=null;BANQ.length=0;for(const f of FL)f.on=false;for(const l of LT)l.on=false;
   $('pauseBtn').classList.add('hidden');$('lock').classList.add('hidden');
   $('endBrand').textContent='Level 1 geschafft';$('endTitle').textContent='Der Müllkönig ist Matsch.';
   $('endStats').innerHTML='<div><b>'+fmt(M.wall)+'</b>Zeit</div><div><b>'+M.firstTry+'/'+M.words+'</b>Wörter beim ersten Mal</div><div><b>'+M.deaths+'</b>Tode</div><div><b>'+fmt(M.bossTTK)+'</b>Bosszeit</div><div><b>'+M.powers+'</b>Wortkräfte</div><div><b>'+M.returns.length+'</b>Wörter zurückgekommen</div>';
@@ -943,7 +946,7 @@ window.__kw={snap(){
   const eb=[];for(const b of EB)if(b.on)eb.push({x:b.x,y:b.y,vx:b.vx,vy:b.vy});
   const ob=[];for(const o of OB)if(o.on)ob.push({k:o.k,x:o.x,w:o.w});const sw=[];for(const s of SW)if(s.on)sw.push({x:s.x});
   return{state,paused,camX,S,K,DPR,GY,W,H,zone,kit:kitInfo,rect:{l:stageRect.left,t:stageRect.top},A:{x:A.x,y:A.y,air:A.air,slide:A.slide,hearts:A.hearts,peb:A.peb},en,lt,eb,ob,sw,
-    chk:{boxes:CHK.boxes.map(b=>b.map(Math.round)),lettersInFix:CHK.lettersInFix},cur:cur?{w:cur.w,k:cur.k,pos:cur.pos,next:cur.w[cur.pos]}:null,fix:fixState?{w:cur&&cur.w,k:cur&&cur.k}:null,rest:rest?{phase:rest.phase,i:rest.i,won:rest.won,missed:rest.missed,pos:rest.pos}:null,M:JSON.parse(JSON.stringify(M)),plates:bossPlates}},
+    chk:{boxes:CHK.boxes.map(b=>b.map(Math.round)),small:CHK.small.map(b=>b.map(Math.round)),letters:CHK.letters.map(b=>b.map(Math.round)),lettersInFix:CHK.lettersInFix},cur:cur?{w:cur.w,k:cur.k,pos:cur.pos,next:cur.w[cur.pos]}:null,fix:fixState?{w:cur&&cur.w,k:cur&&cur.k}:null,rest:rest?{phase:rest.phase,i:rest.i,won:rest.won,missed:rest.missed,pos:rest.pos}:null,M:JSON.parse(JSON.stringify(M)),plates:bossPlates}},
   power(w){startPower(w)},
   stage(z){// debug: a posed moment in zone z for screenshots
     zone=z;zoneFrom=z;zoneT=1;for(const e of EN)e.on=false;for(const b of EB)b.on=false;
@@ -958,7 +961,7 @@ function warmUp(){// draw every frame, mirror, flash and zone once while the tit
   for(const k in ZKIT){x.drawImage(ZKIT[k].img,0,0,8,8);x.drawImage(ZKIT[k].flip,0,0,8,8)}
   const z0=zone;for(let z=0;z<3;z++){zone=z;zoneT=1;render(0)}zone=z0;render(0);
   try{const t=document.createElement('canvas').getContext('2d');t.font='700 40px Kiesel';t.fillText('Aäß',0,30)}catch(e){}}
-function onResize(){resize()}onResize();addEventListener('resize',onResize);addEventListener('orientationchange',()=>setTimeout(onResize,250));
+let UI=1;function onResize(){const ui=Math.max(1,Math.min(1.4,Math.min(innerWidth,innerHeight)/420));document.documentElement.style.setProperty('--ui',ui.toFixed(2));UI=ui;resize()}onResize();addEventListener('resize',onResize);addEventListener('orientationchange',()=>setTimeout(onResize,250));
 A.y=GY;
 // title scene: a posed moment
 (function(){const b=spawn('beetle',260);const s=spawn('saw',330);s.st='rev';const f=spawn('fly',220);const l=take(LT);l.ch='d';l.x=180;l.base=l.y=GY-9;const l2=take(LT);l2.ch='t';l2.x=214;l2.base=l2.y=GY-9;splat(300,GY-6,1,false)})();

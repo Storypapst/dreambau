@@ -1,0 +1,306 @@
+[
+ {
+  "kind": "speller",
+  "state": "end",
+  "result": "sieg",
+  "time": 161.1,
+  "active": 123.5,
+  "deathsBeforeBoss": 0,
+  "bossTTK": 24,
+  "plates": 0,
+  "deaths": 0,
+  "words": 12,
+  "firstTry": 12,
+  "wrong": 0,
+  "skipped": 0,
+  "returns": [],
+  "powers": 6,
+  "kills": 60,
+  "hits": 3,
+  "hitBy": {
+   "spit": 3
+  },
+  "breathers": 3,
+  "frames": {
+   "n": 6000,
+   "p50": 0.5999999999767169,
+   "p95": 3.199999999953434,
+   "max": 18.79999999998836
+  },
+  "loadMs": 1305,
+  "longTasks": null,
+  "letterOverlap": {
+   "checks": 4547,
+   "bad": 0,
+   "min": 1
+  },
+  "checks": {
+   "textOnLetter": 0,
+   "bannerOverlap": 0,
+   "lettersInFix": 0,
+   "redMax": 0.156,
+   "redOver": 0,
+   "redSamples": 136,
+   "lastRed": 1796970024236
+  },
+  "errors": []
+ },
+ {
+  "kind": "ignorer",
+  "state": "boss",
+  "result": "boss not beaten",
+  "time": 417.6,
+  "active": 406,
+  "deathsBeforeBoss": 0,
+  "bossTTK": null,
+  "plates": 3,
+  "deaths": 2,
+  "words": 0,
+  "firstTry": 0,
+  "wrong": 0,
+  "skipped": 14,
+  "returns": [
+   {
+    "word": "Tag",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Tag",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Tag",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Tag",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   }
+  ],
+  "powers": 0,
+  "kills": 142,
+  "hits": 26,
+  "hitBy": {
+   "spit": 25,
+   "fly": 1
+  },
+  "breathers": 3,
+  "frames": {
+   "n": 6000,
+   "p50": 0.5999999999767169,
+   "p95": 1,
+   "max": 5.099999999976717
+  },
+  "loadMs": 967,
+  "longTasks": null,
+  "letterOverlap": {
+   "checks": 59083,
+   "bad": 0,
+   "min": 1
+  },
+  "checks": {
+   "textOnLetter": 0,
+   "bannerOverlap": 0,
+   "lettersInFix": 0,
+   "redMax": 0.132,
+   "redOver": 0,
+   "redSamples": 439,
+   "lastRed": 1796970281625
+  },
+  "errors": []
+ },
+ {
+  "kind": "guesser",
+  "state": "end",
+  "result": "sieg",
+  "time": 310.3,
+  "active": 272.6,
+  "deathsBeforeBoss": 1,
+  "bossTTK": 50.6,
+  "plates": 0,
+  "deaths": 1,
+  "words": 5,
+  "firstTry": 2,
+  "wrong": 7,
+  "skipped": 1,
+  "returns": [
+   {
+    "word": "Tag",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Tag",
+    "after": 2
+   },
+   {
+    "word": "Tag",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Tag",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Korb",
+    "after": 2
+   },
+   {
+    "word": "Tag",
+    "after": 2
+   }
+  ],
+  "powers": 4,
+  "kills": 116,
+  "hits": 15,
+  "hitBy": {
+   "cap": 2,
+   "spit": 11,
+   "saw": 1,
+   "fly": 1
+  },
+  "breathers": 3,
+  "frames": {
+   "n": 6000,
+   "p50": 0.5999999999767169,
+   "p95": 2.700000000069849,
+   "max": 6.699999999953434
+  },
+  "loadMs": 1120,
+  "longTasks": null,
+  "letterOverlap": {
+   "checks": 1798,
+   "bad": 0,
+   "min": 1
+  },
+  "checks": {
+   "textOnLetter": 0,
+   "bannerOverlap": 0,
+   "lettersInFix": 0,
+   "redMax": 0.149,
+   "redOver": 0,
+   "redSamples": 297,
+   "lastRed": 1796970174147
+  },
+  "errors": []
+ },
+ {
+  "kind": "guesser",
+  "state": "end",
+  "result": "sieg",
+  "time": 306.7,
+  "active": 258.9,
+  "deathsBeforeBoss": 1,
+  "bossTTK": 65.2,
+  "plates": 0,
+  "deaths": 1,
+  "words": 8,
+  "firstTry": 6,
+  "wrong": 5,
+  "skipped": 1,
+  "returns": [
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Rad",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Rad",
+    "after": 2
+   }
+  ],
+  "powers": 4,
+  "kills": 106,
+  "hits": 11,
+  "hitBy": {
+   "spit": 10,
+   "fly": 1
+  },
+  "breathers": 3,
+  "frames": {
+   "n": 6000,
+   "p50": 0.5,
+   "p95": 2.400000000023283,
+   "max": 11.099999999976717
+  },
+  "loadMs": 993,
+  "longTasks": null,
+  "letterOverlap": {
+   "checks": 3242,
+   "bad": 0,
+   "min": 1
+  },
+  "checks": {
+   "textOnLetter": 0,
+   "bannerOverlap": 0,
+   "lettersInFix": 0,
+   "redMax": 0.133,
+   "redOver": 0,
+   "redSamples": 283,
+   "lastRed": 1796970170647
+  },
+  "errors": []
+ }
+]

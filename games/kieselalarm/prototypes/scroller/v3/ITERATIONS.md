@@ -170,3 +170,25 @@ timed out, hence the 25 s timeout.
 Returns: 24 after 2 words, 1 after 1. No console errors. Perf (iPhone 15 landscape, CPU ×4):
 load 1.9 s, page 2.5 MB, frame work p50 2.3 ms, p95 4.7 ms; long tasks 50 and 69 ms (accepted).
 Contact sheets: `shots/contact-iphone15.png`, `shots/contact-iphoneSE.png`, `shots/contact-ipad.png`.
+
+## Round 5: polish after the map session's check of Version 3
+
+1. "AUA" (and every small floating word) could pop up exactly over a floating letter. Small words
+   now move below any letter they would cover; new bot assertion: no small text box intersects a
+   live letter box.
+2. The last power title showed through behind the end screen. Power titles, banners and letters
+   are cleared when the end screen opens.
+3. On tablets the start screen, word lock, correction, campfire panel, settings and buttons now
+   scale with `zoom: min(vw,vh)/420`, clamped to 1–1.4 (iPad 11-inch: 1.4; phones unchanged).
+   The canvas HUD already scales with the screen height. Screenshot: `shots/ipad-ui-scale.png`.
+
+No gameplay numbers changed.
+
+| Bot | Result | Time | Boss | Deaths | Tile overlaps | Banner overlaps | Text on letters | Letters in fix | Red max |
+|---|---|---|---|---|---|---|---|---|---|
+| speller | won | 2:41 | 24 s | 0 | 0 / 4547 | 0 | 0 | 0 | 16 % |
+| ignorer | boss not beaten (7:00) | – | – | 2 | 0 / 59083 | 0 | 0 | 0 | 13 % |
+| guesser | won | 5:10 | 51 s | 1 | 0 / 1798 | 0 | 0 | 0 | 15 % |
+| guesser | won | 5:07 | 65 s | 1 | 0 / 3242 | 0 | 0 | 0 | 13 % |
+
+Returns: 28 of 28 after 2 words. No console errors.
