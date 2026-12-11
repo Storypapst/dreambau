@@ -1,0 +1,11 @@
+Game character reference sheet for a SIDE-SCROLLING pixel-art action game (side view, characters face right), on a plain flat light-grey background, each character shown large and separately with space around it, no scenery, no text labels.
+
+1. HERO ANT, shown three times: standing, running, and mid sword swing. A small cocky black ant with an orange belly stripe, brass goggles pushed up on its head, a little leaf scarf, a pouch of pebbles on its belt, holding a THORN SWORD (a long curved rose thorn with a twine-wrapped grip). Bright cyan 1-pixel outline around the whole sprite, so it always pops.
+2. CHAINSAW ANT (enemy), shown twice: a rusty red fire ant with an underbite, a dented tin-can helmet and a roaring scrap-metal chainsaw. No cyan anywhere on it.
+3. BEETLE GRUNT, shown twice (walking, and spitting a hot pink glob): a purple-shelled beetle with two glowing yellow bullseye hit-zone rings on its back plates, angry little eyes.
+4. BOSS BEETLE: a huge armoured stag beetle covered in bottle-cap and cola-can armour plates bolted on with rivets, three big glowing orange weak-spot circles, faint green radioactive glow leaking from cracks.
+5. POLICE BEE: a chubby yellow-black bee in a blue police cap with a red-blue siren on top, flying.
+6. WORD POWER: a giant cartoon DOG PAW, fluffy brown fur with pink paw pads, stomping down from above, with a glowing golden word banner "HUND" above it.
+7. DEFEATED BEETLE: flipped on its back with X-eyes and tongue out in a big cartoon splat of bright ketchup-red comic ink with droplets, slapstick, never gory.
+
+STYLE: hi-bit HD pixel art, crisp visible pixels, 1-pixel dark outlines, limited palette. Cartoonish and funny, for children and teens.

@@ -1,0 +1,14 @@
+Use the characters from the reference image exactly as designed there (the black hero ant with cyan outline, goggles, leaf scarf, pebble pouch and thorn sword; the red chainsaw fire ants with tin-can helmets; the purple beetle grunts with yellow bullseye hit zones; the bottle-cap-armoured boss stag beetle with orange weak spots; the police bee; the giant dog paw with the golden "HUND" banner). Make a new screenshot of a SIDE-SCROLLING action game in LANDSCAPE phone format 16:9, side view, the player runs from left to right. Funny, cartoonish, over-the-top comic action for children and teens, never realistic.
+
+WORLD: an overgrown TRASH CITY at ant scale. Houses built from matchboxes, cola cans, tin cans and cardboard, stacked into a little skyline; art-nouveau ornament made from bent wire, bottle glass and bottle caps (curly wire railings, stained-glass windows cut from green and brown bottle shards, a whiplash-curve wire arch); nature taking it back: moss, roots, giant dandelions and clover, firefly lanterns hanging on wire; deeper in the background some trash glows radioactive green. An art-nouveau end-of-the-world mood mixed with nature. The ground the ant runs on is a readable platform: a strip of cardboard and soil with a bottle cap and a pebble as obstacles to jump.
+
+SCENE, left to right:
+- Left third: the HERO ANT mid-run, mid sword swing, slicing a red CHAINSAW ANT in two: two halves fly apart with a cartoon fountain of ketchup-red comic ink, stars, X-eyes, tongue out and a "SPLAT!" burst. A thrown pebble flies ahead of the ant leaving a short cyan streak.
+- Middle: a horde of purple BEETLE GRUNTS spitting hot pink globs toward the ant (pink with a white core), and right on top of them the giant DOG PAW stomping down from the sky with the glowing golden "HUND" banner, squashing beetles with cartoon dust, stars and red splats.
+- Upper left: the POLICE BEE in pursuit, siren glowing.
+- Right background: the BOSS BEETLE looming between the trash houses, weak spots glowing orange.
+- Along the ground: a trail of small golden bread crumbs and two floating letter tiles "D" and "T" in teal hexagons with gold rims.
+- HUD: thin bar on top: left a word slot "HUN_" , right a timer "0:54" and three small hearts. No other text.
+Colour rule: bright cyan only on the ant and its shots, hot pink only on enemy shots, red only for splatter, gold and teal for crumbs and letters.
+
+LIGHT AND STYLE: hi-bit HD pixel art with crisp visible pixels. DUSK: warm low sun from the right through the dandelion fluff, long shadows, the cola-can houses glowing copper, firefly lanterns just switching on, a faint green radiation glow far in the background.

@@ -1,0 +1,6 @@
+Image 1 is the character sheet, image 2 is the current side-scroller screenshot. Redraw image 2 with the same composition, camera, world, giant dog paw with the golden "HUND" banner, HUD, letter tiles and light, with these changes:
+1. The chainsaw ants are now rusty ORANGE-BROWN like old copper (not red), with their dented tin-can helmets, so that red stays reserved for splatter.
+2. The splatter becomes the funniest thing on screen, over-the-top slapstick like a cartoon splatter comedy, never gory: the hero ant's thorn sword has just sliced a chainsaw ant in two; both halves fly high apart with X-eyes and tongue out, a tall cartoon fountain of bright ketchup-red comic ink arcs over the scene in big droplets, the chainsaw spins away through the air, stars and a big "SPLAT!" burst. Under the dog paw, beetles squash flat with big red comic splats and flying shell bits.
+3. The hero ant is a bit bigger (about one fifth of the screen height), mid-run with its bright cyan outline, never covered by effects.
+4. Keep the art nouveau made from trash clearly visible: bent-wire whiplash arches, bottle-shard stained-glass windows in the matchbox and can houses, bottle-cap rosettes, firefly lanterns in bottle necks.
+Crisp hi-bit pixel art.

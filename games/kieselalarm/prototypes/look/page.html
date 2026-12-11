@@ -1,16 +1,16 @@
 <title>Kieselalarm Look</title>
-<meta name="claude:search" content="Stilbilder für ein Pixel-Arcade-Spiel im Hochformat: eine Ameise mit Kettensäge und dicken Kanonen gegen eine Käferhorde in einer Jugendstil-Stadt bei Abend, Regennacht und Noir. Jedes Bild in Handygröße und zum Vergrößern, dazu Waffenblatt, animierte Kettensäge und die erste Runde mit drei Stilrichtungen. Wirkt wie ein dunkler Arcade-Automat.">
+<meta name="claude:search" content="Stilbilder für ein seitlich scrollendes Pixel-Actionspiel im Querformat: eine Ameise mit Dornenschwert in einer verwilderten Müllstadt aus Streichholzschachteln und Coladosen, mit Jugendstil aus Draht und Flaschenglas, bei Abend, im Regen-Noir und in der Strahlenzone. Dazu eine riesige Hundepfote als Wortkraft, ein Animations-Rig und frühere Runden. Wirkt wie ein dunkler Arcade-Automat.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE occasion: a game look review for one decision-maker, played on an iPhone
-   IDEA an arcade cabinet's attract screen: each lighting is a cabinet screen, the day-night cycle runs left to right
-   PICTURE the frames themselves at true phone width, tap to zoom
-   COLOUR night asphalt ground, cream ink, player cyan, splatter red, brass gold
+/* VOICE occasion: a game look review for one decision-maker, played on an iPhone held sideways
+   IDEA an arcade cabinet's attract screen; each take is a landscape screen in a phone held sideways
+   PICTURE the frames themselves in a landscape phone outline, tap to zoom
+   COLOUR night asphalt ground, cream ink, player cyan, splatter red, brass gold, radiation green
    TYPE Silkscreen pixel display + Work Sans text
-   LAYOUT laptop: three screens side by side; phone: one per screen, stacked */
-:root{color-scheme:dark;--bg:#14121b;--panel:#1d1a27;--line:#332e44;--ink:#f4f1ea;--dim:#b9b3c8;--cyan:#39e8ff;--red:#ff4a3a;--gold:#f2d060;--pink:#ff3d9a}
+   LAYOUT laptop: frames stacked full width with notes beside; phone: frame, then notes */
+:root{color-scheme:dark;--bg:#14121b;--panel:#1d1a27;--line:#332e44;--ink:#f4f1ea;--dim:#b9b3c8;--cyan:#39e8ff;--red:#ff4a3a;--gold:#f2d060;--pink:#ff3d9a;--rad:#7dff5a}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip;margin:0}
@@ -19,7 +19,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,
 .wrap{max-width:1240px;margin:0 auto}
 h1,h2,h3{font-family:Silkscreen,monospace;line-height:1.05;letter-spacing:-.01em;margin:0}
 h1{font-size:clamp(32px,6vw,52px)}
-h1 b{color:var(--cyan);font-weight:700}
+h1 b{color:var(--rad);font-weight:700}
 h2{font-size:clamp(24px,3.4vw,32px);margin-bottom:12px}
 h3{font-size:20px}
 p{margin:.5em 0;max-width:68ch}
@@ -27,131 +27,120 @@ p{margin:.5em 0;max-width:68ch}
 .ask{margin-top:16px;padding:14px 16px;border:2px solid var(--gold);background:#2a2412;max-width:68ch}
 .ask strong{color:var(--gold)}
 .ask ol{margin:.4em 0 0;padding-left:20px}
-.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:22px}
-.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:18px;align-items:start}
-.take{background:var(--panel);border:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:12px}
-.take header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.tip{font-size:14px;color:var(--dim);margin-top:10px}
+.take{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:20px;align-items:start;background:var(--panel);border:1px solid var(--line);padding:14px;margin-top:22px}
+.take header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 .tag{font-family:Silkscreen,monospace;font-size:14px;padding:2px 8px;background:var(--ink);color:var(--bg)}
-.tag.rec{background:var(--cyan)}
-.phone{position:relative;margin:0 auto;width:100%;max-width:390px;border:6px solid #000;border-radius:28px;overflow:hidden;background:#000;cursor:zoom-in;padding:0;box-shadow:0 0 0 2px var(--line)}
-.phone img{display:block;width:100%;height:auto}
-.phone span{position:absolute;right:8px;bottom:8px;font:600 13px "Work Sans",sans-serif;background:rgba(0,0,0,.75);color:#fff;padding:4px 8px;border-radius:6px}
-.say{font-size:15px;color:var(--dim)}
-.say b{color:var(--ink)}
-.details{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tag.rec{background:var(--rad)}
+.land{position:relative;display:block;width:100%;max-width:844px;border:6px solid #000;border-radius:22px;overflow:hidden;background:#000;cursor:zoom-in;padding:0;box-shadow:0 0 0 2px var(--line)}
+.land img{display:block;width:100%;height:auto}
+.land span{position:absolute;right:8px;bottom:8px;font:600 13px "Work Sans",sans-serif;background:rgba(0,0,0,.75);color:#fff;padding:4px 8px;border-radius:6px}
+.details{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .zb{padding:0;border:1px solid var(--line);background:#000;cursor:zoom-in;display:block;width:100%}
 .zb img{display:block;width:100%}
-.px img{image-rendering:pixelated}
+.say{font-size:15px;color:var(--dim)}
+.say b{color:var(--ink)}
 .cap{font-size:13px;color:var(--dim);margin:.3em 0 0}
-.pro,.con{margin:0;padding-left:18px;font-size:15px}
+.pro,.con{margin:0 0 8px;padding-left:18px;font-size:15px}
 .pro li::marker{color:var(--cyan)}.con li::marker{color:var(--red)}
-.cycle{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--dim);margin-top:6px}
-.cycle i{font-style:normal;padding:2px 8px;border:1px solid var(--line)}
-.gifrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.gifrow figure{margin:0;background:#3c3c46;border:1px solid var(--line);padding:10px;text-align:center}
-.gifrow img{width:100%;max-width:300px;image-rendering:pixelated}
-.gifrow figcaption{font-size:13px;color:var(--ink)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:18px;align-items:start}
+.gifs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.gifs figure{margin:0;background:#3c3c46;border:1px solid var(--line);padding:10px;text-align:center;display:flex;flex-direction:column;justify-content:space-between}
+.gifs img{width:100%;image-rendering:pixelated}
+.gifs figcaption{font-size:13px;color:var(--ink);margin-top:6px}
 .score{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
 .score th,.score td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
 .scroll{overflow-x:auto}
 .yes{color:var(--cyan)}.mid{color:var(--gold)}
 .legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;font-size:14px}
 .legend i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px}
-details{margin-top:10px}
-summary{cursor:pointer;font-family:Silkscreen,monospace;font-size:20px;padding:10px 0}
-.old{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:10px}
-.walk{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:10px}
-.walk figure{margin:0;background:var(--panel);border:1px solid var(--line);padding:6px;text-align:center}
-.walk img{width:100%;image-rendering:pixelated}
-.walk figcaption{font-size:13px;color:var(--dim)}
+details{margin-top:6px;border-top:1px solid var(--line)}
+summary{cursor:pointer;font-family:Silkscreen,monospace;font-size:20px;padding:14px 0}
+.old{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:6px}
+.old .zb{border-radius:14px;overflow:hidden}
 #zoom{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:9;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top,0px) + 56px) 0 24px}
 #zoom img{display:block;width:200%;max-width:none;margin:0 auto}
-#zoom.fit img{width:100%;max-width:1080px}
+#zoom.fit img{width:100%;max-width:1688px}
 #zbar{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;gap:8px;justify-content:flex-end;padding:calc(env(safe-area-inset-top,0px) + 8px) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));background:rgba(20,18,27,.92)}
 #zbar button{font:700 15px "Work Sans",sans-serif;min-height:40px;padding:0 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px}
 footer{color:var(--dim);font-size:14px;border-top:1px solid var(--line)}
-@media(max-width:1000px){.grid3{grid-template-columns:minmax(0,1fr)}.grid3 .take{max-width:560px;margin:0 auto;width:100%}.grid2{grid-template-columns:minmax(0,1fr)}.walk{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:600px){.phone{border-width:0;border-radius:0;box-shadow:none;margin-inline:-14px;width:calc(100% + 28px);max-width:none}.score{font-size:13px}.old{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.take{grid-template-columns:minmax(0,1fr)}.grid2{grid-template-columns:minmax(0,1fr)}.old{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.land{border-width:3px;border-radius:12px}.gifs{grid-template-columns:minmax(0,1fr)}.gifs figure{max-width:360px;margin:0 auto;width:100%}.score{font-size:13px}}
 </style>
 
 <section class="band"><div class="wrap">
-  <h1>Kieselalarm: <b>Runde 2</b></h1>
-  <p class="lede">Deine Mischung: die Jugendstil-Welt aus Bild 3, das Licht der Regennacht aus Bild 2 und der lustigere Splatter aus Bild 1. Neu dabei sind eine Noir-Fassung, eine Tag-Fassung für den Tag-Nacht-Wechsel, die dicke Kanone und die animierte Kettensäge.</p>
+  <h1>Kieselalarm: <b>Müllstadt</b></h1>
+  <p class="lede">Runde 3 nach deiner neuen Richtung: eine verwilderte Müllstadt in Ameisengröße, Häuser aus Streichholzschachteln und Coladosen, Jugendstil aus gebogenem Draht und Flaschenglas, Moos, Löwenzahn, grünes Strahlenleuchten. Jetzt als Seitenscroller im Querformat, mit Dornenschwert und Kieselsteinen. Die Wortkraft: „HUND“ richtig geschrieben, und eine riesige Hundepfote zerstampft die Käferhorde.</p>
   <div class="ask"><strong>Zwei Fragen an dich:</strong>
-    <ol><li>Welches Licht soll der Normalzustand sein: Regennacht oder Noir? Mein Vorschlag: Ein Lauf beginnt am Abend, wird zur Regennacht, und der Boss kommt im Noir.</li>
+    <ol><li>Welches Licht wird der Grundton: Abend, Regen-Noir oder Strahlenzone? Mein Vorschlag: ein Lauf geht vom Abend über Regen-Noir in die Strahlenzone, und dort wartet der Boss.</li>
     <li>Was fehlt dir noch oder stört dich?</li></ol></div>
-
-  <div class="grid3" id="mix"></div>
-  <p class="cycle">Tag-Nacht-Wechsel in einem Lauf: <i>Abend</i> → <i>Regennacht</i> → <i>Noir zum Boss</i></p>
+  <p class="tip">Halte das iPhone quer und tippe auf ein Bild: Dann siehst du es so groß wie im Spiel.</p>
+  <div id="takes"></div>
 </div></section>
 
 <section class="band alt"><div class="wrap">
-  <h2>Dicke Kanonen</h2>
-  <p class="say">Die Standardwaffe macht am Boss nur „tink“. Eine Kanone aus der Wortkiste sprengt ihm eine Panzerplatte weg, und darunter leuchtet ein Schwachpunkt.</p>
+  <h2>Produktionstest: Laufen und Schwert</h2>
+  <p class="say">In Runde 1 haben sich die Beine beim Laufen kaum bewegt. Diesmal habe ich zwei Wege getestet:</p>
+  <div class="gifs">
+    <figure><img src="page-img/rig-run.gif" alt="Rig: Ameise läuft mit sechs Beinen"><figcaption>Rig aus Einzelteilen: sechs Beine im Dreifuß-Gang</figcaption></figure>
+    <figure><img src="page-img/rig-run-swing.gif" alt="Rig: Ameise läuft und schwingt das Schwert"><figcaption>Rig: Laufen plus Schwertschwung</figcaption></figure>
+    <figure><img src="page-img/ai-run.gif" alt="KI-Laufzyklus in sechs Bildern"><figcaption>KI-Laufzyklus: sechs fertige Bilder</figcaption></figure>
+  </div>
   <div class="grid2">
-    <div class="take">
-      <header><h3>Kanone trifft Boss</h3><span class="tag">Szene</span></header>
-      <button class="phone" data-z="page-img/m-cannon-full.webp" aria-label="Kanonen-Szene vergrößern"><img src="page-img/m-cannon-full.webp" alt="Ameise feuert die Jugendstil-Kanone, Panzerplatte des Bosses fliegt weg"><span>iPhone-Größe · tippen</span></button>
-      <button class="zb" data-z="page-img/m-cannon-boss.webp"><img src="page-img/m-cannon-boss.webp" alt="Ausschnitt: KA-BOOM am Boss"></button>
+    <div>
+      <p><b>Das Rig löst das steife Laufen.</b> Die KI liefert die Ameise in Einzelteilen: Körper ohne Beine, ein Bein und das Schwert. Ein kleines Programm bewegt die sechs Beine wie eine echte Ameise, immer drei gleichzeitig, lässt den Körper wippen und schwingt das Schwert in einem Bogen. Die Figur bleibt in jedem Bild exakt dieselbe, und Kieselwurf, Tritt oder neue Waffen kosten nur ein neues Teil.</p>
+      <p><b>Was noch fehlt:</b> Die Beine sind starre Stäbe ohne Knie, und einen sichtbaren Arm gibt es nicht, das Schwert schwebt. Für das Spiel brauchen die Beine zwei Glieder, dazu kommt ein eigener Arm, und ein Mensch stellt die Drehpunkte einmal sauber ein. In SpriteKit läuft das als Knoten mit Bewegungen, ohne Einzelbilder.</p>
     </div>
     <div>
-      <button class="zb" data-z="page-img/guns-nb3e.webp"><img src="page-img/guns-nb3e.webp" alt="Waffenblatt: Erbsenpistole, Dampf-Gatling, Jugendstil-Kanone, Raketenwerfer"></button>
-      <p class="cap">Waffenblatt (Nano Banana 3): Erbsenpistole, Dampf-Gatling, Jugendstil-Kanone, Raketenwerfer. Die Ameise bleibt dieselbe, mit cyanfarbenem Rand.</p>
-      <button class="zb" data-z="page-img/guns-f31e.webp" style="margin-top:14px"><img src="page-img/guns-f31e.webp" alt="Waffenblatt Flux 3.1"></button>
-      <p class="cap">Dasselbe mit Flux 3.1: Die Waffen sind noch schöner verziert, aber die Ameise schrumpft und verliert ihren Rand. Für die Produktion: Waffen und Ameise als getrennte Teile.</p>
+      <p><b>Der KI-Laufzyklus ist diesmal besser als in Runde 1:</b> Die Seitenansicht hält die Figur, die Beine wechseln sichtbar. Aber die Ameise läuft wie ein Mensch auf zwei Beinen, im letzten Bild ändert sich der Gesichtsausdruck, und jede neue Bewegung braucht einen neuen Bilderbogen.</p>
+      <p><b>Mein Vorschlag:</b> eine Mischung aus beidem. Laufen, Werfen, Treten und Schwert macht das Rig. Besondere Momente wie Treffer, Sieg oder die Hundepfote zeichnet die KI als ausdrucksstarke Einzelposen.</p>
+      <button class="zb" data-z="page-img/v3-parts.webp"><img src="page-img/v3-parts.webp" alt="Teilebogen: Körper, zwei Beine, Dornenschwert"></button>
+      <p class="cap">Teilebogen von der KI: Körper ohne Beine, zwei Beine, Dornenschwert</p>
     </div>
   </div>
 </div></section>
 
 <section class="band"><div class="wrap">
-  <h2>Kettensäge in Bewegung</h2>
-  <div class="grid2">
-    <div class="gifrow">
-      <figure><img src="page-img/saw-flux.gif" alt="Kettensägen-Animation Flux"><figcaption>Flux 3.1: läuft flüssig</figcaption></figure>
-      <figure><img src="page-img/saw-nb3.gif" alt="Kettensägen-Animation Nano Banana 3"><figcaption>Nano Banana 3: springt</figcaption></figure>
-    </div>
-    <div>
-      <p>Sechs Bilder: Leerlauf mit Vibration, Ausholen, Schwung, Treffer (Käfer in zwei Hälften, Fontäne, Sterne), Nachschwung mit tropfender Säge.</p>
-      <p><b>Besser als der Laufzyklus aus Runde 1:</b> Ein Angriff besteht aus deutlich verschiedenen Posen, und genau die kann die KI gut. Die Flux-Fassung bleibt in einer Ansicht und liest sich als Animation.</p>
-      <p><b>Noch nicht fertig:</b> Die Ameise schaut zur Kamera, im Spiel läuft sie aber nach oben. Nano Banana 3 hält die Rückansicht, dreht sich aber mitten im Schlag zur Seite. Für das Spiel: KI-Schlüsselposen in Rückansicht, die Zwischenbilder von Hand. Das Rattern der Kette lässt man das Spiel als Zwei-Bild-Schleife abspielen.</p>
-      <button class="zb" data-z="page-img/saw-f31e.webp"><img src="page-img/saw-f31e.webp" alt="Kettensägen-Blatt Flux"></button>
-    </div>
+  <h2>Ehrlich: was noch hakt</h2>
+  <div class="scroll"><table class="score">
+    <thead><tr><th>Quer bei 844 px geprüft</th><th>Abend</th><th>Regen-Noir</th><th>Strahlenzone</th></tr></thead>
+    <tbody>
+      <tr><td>Ameise in unter 1 Sekunde gefunden</td><td class="yes">ja</td><td class="yes">ja, am besten</td><td class="yes">ja</td></tr>
+      <tr><td>Pfote und „HUND“ sofort verstanden</td><td class="yes">ja</td><td class="yes">ja</td><td class="yes">ja</td></tr>
+      <tr><td>Gegner, Schüsse, Krümel, Buchstaben auseinanderzuhalten</td><td class="yes">ja</td><td class="yes">ja</td><td class="mid">Grün und Gelb liegen nah beieinander</td></tr>
+      <tr><td>Splatter lustig</td><td class="yes">ja, Fontäne</td><td class="yes">ja, roter Bogen</td><td class="yes">ja</td></tr>
+    </tbody>
+  </table></div>
+  <p class="say" style="margin-top:12px"><b>Kettensägen-Ameisen sind jetzt kupferbraun statt rot.</b> Als sie rot waren, verschwammen sie mit dem Blut, und man sah den Gag nicht mehr. <b>Der Boden muss als Lauffläche klar erkennbar bleiben:</b> Im Abend-Bild ist das am schwächsten. <b>Zu voll</b> sind die Bilder weiterhin, weil ein Stilbild alles gleichzeitig zeigt.</p>
+  <div class="legend">
+    <span><i style="background:var(--cyan)"></i>Cyan: nur die Ameise und ihre Würfe</span>
+    <span><i style="background:var(--pink)"></i>Pink: nur Gegnerschüsse</span>
+    <span><i style="background:var(--red)"></i>Rot: nur Splatter</span>
+    <span><i style="background:var(--gold)"></i>Gold/Türkis: Krümel, Buchstaben, Wortkraft</span>
+    <span><i style="background:var(--rad)"></i>Grün: Strahlung, nur als Licht</span>
   </div>
 </div></section>
 
 <section class="band alt"><div class="wrap">
-  <h2>Ehrlich: was noch hakt</h2>
-  <div class="scroll"><table class="score">
-    <thead><tr><th>Bei 390 px Breite geprüft</th><th>Abend</th><th>Regennacht</th><th>Noir</th></tr></thead>
-    <tbody>
-      <tr><td>Ameise in unter 1 Sekunde gefunden</td><td class="yes">ja</td><td class="yes">ja</td><td class="yes">ja, am besten</td></tr>
-      <tr><td>Gegner, Schüsse, Krümel, Buchstaben auseinanderzuhalten</td><td class="yes">ja</td><td class="mid">ja, die Mitte ist voll</td><td class="yes">ja, die Welt tritt zurück</td></tr>
-      <tr><td>Splatter lustig</td><td class="yes">ja</td><td class="yes">ja</td><td class="yes">ja, Rot knallt am meisten</td></tr>
-    </tbody>
-  </table></div>
-  <p class="say" style="margin-top:12px"><b>Zu voll:</b> Ein Stilbild zeigt alles auf einmal. Im Spiel liegen höchstens zwei Buchstaben und zwei Pfützen gleichzeitig auf dem Bildschirm, sonst geht die Lesbarkeit verloren. <b>Kein echtes Pixelraster:</b> Bevor wir produzieren, brauchen wir eine von Hand festgelegte Palette, die das Lila der Käfer schützt.</p>
-  <div class="legend">
-    <span><i style="background:var(--cyan)"></i>Cyan: nur die Ameise und ihre Schüsse</span>
-    <span><i style="background:var(--pink)"></i>Pink: nur Gegnerschüsse</span>
-    <span><i style="background:var(--red)"></i>Rot: nur Splatter</span>
-    <span><i style="background:var(--gold)"></i>Gold/Türkis: Krümel und Buchstaben</span>
-  </div>
+  <h2>Die neue Besetzung</h2>
+  <p class="say">Seitenansicht: Ameise mit Dornenschwert und Kieselbeutel, Kettensägen-Ameise als Gegner, Käfer mit Trefferzonen, Boss mit Kronkorken-Panzer, Polizeibiene, Hundepfote. Dieses Blatt war die Vorlage für alle drei Bilder.</p>
+  <button class="zb" data-z="page-img/v3-cast.webp" style="max-width:1000px;margin-top:10px"><img src="page-img/v3-cast.webp" alt="Figurenblatt Seitenansicht"></button>
 </div></section>
 
 <section class="band"><div class="wrap">
   <details>
-    <summary>Runde 1: die drei Ausgangsbilder</summary>
+    <summary>Frühere Runden (Draufsicht)</summary>
+    <p class="say">Runde 2: Jugendstil-Stadt mit Abend, Regennacht, Noir und Kanone. Runde 1: die drei Ausgangsbilder.</p>
     <div class="old" id="old"></div>
-    <h3 style="margin-top:22px">Sprite-Test Laufen</h3>
-    <p class="say">Die Figur bleibt in allen 24 Zellen gleich, die Richtungen stimmen, aber die Beine bewegen sich kaum.</p>
-    <div class="walk" id="walk"></div>
-    <h3 style="margin-top:22px">Die Besetzung</h3>
-    <button class="zb" data-z="page-img/cast.webp" style="max-width:900px;margin-top:10px"><img src="page-img/cast.webp" alt="Figurenblatt"></button>
+    <div class="gifs" style="grid-template-columns:repeat(2,minmax(0,1fr));max-width:620px">
+      <figure><img src="page-img/saw-flux.gif" alt="Kettensäge Runde 2"><figcaption>Kettensäge aus Runde 2</figcaption></figure>
+      <figure><img src="page-img/ant-down.gif" alt="Laufen Runde 1"><figcaption>Laufen aus Runde 1</figcaption></figure>
+    </div>
   </details>
 </div></section>
 
 <footer class="band"><div class="wrap">
-  <p>Wegwerf-Prototyp für das Ticket „Show the look“. 63 Bildaufrufe über fal (Nano Banana 3, Flux 3.1, Seedream 5.5), zusammen etwa 2,66 USD von 5 USD. Prompts, Kosten und alle Zwischenstände liegen im Branch <code>prototype/kieselalarm-look</code> unter <code style="overflow-wrap:anywhere">games/kieselalarm/prototypes/look/</code>.</p>
+  <p>Wegwerf-Prototyp für das Ticket „Show the look“. Bisher 91 Bildaufrufe über fal (vor allem Nano Banana 3 und Flux 3.1), zusammen etwa 3,99 USD; davon entfallen rund 1,33 USD auf Runde 3. Prompts, Kosten und Zwischenstände liegen im Branch <code>prototype/kieselalarm-look</code> unter <code style="overflow-wrap:anywhere">games/kieselalarm/prototypes/look/</code>.</p>
 </div></footer>
 
 <div id="zbar" hidden><button id="zfit">Einpassen</button><button id="zclose">Schließen</button></div>
@@ -160,30 +149,36 @@ footer{color:var(--dim);font-size:14px;border-top:1px solid var(--line)}
 <script>
 {
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const mix=[
- {k:"dusk",name:"Abend",tag:"Tag",line:"Goldene Stunde, trockener Asphalt, lange Schatten. So beginnt ein Lauf.",
-  pro:["Die warmen Jugendstil-Fassaden kommen am besten raus","Zeigt, dass ein Level ohne neue Grafik in mehreren Tageszeiten laufen kann"],con:["Sehr warm: die goldenen Krümel heben sich weniger ab"]},
- {k:"rain",name:"Regennacht",tag:"Mischung",line:"Jugendstil-Welt im Licht von Bild 2: Laternen, nasse Spiegelungen, Blaulicht der Biene.",
-  pro:["Die Mischung, die du beschrieben hast","Der Splatter aus Bild 1 ist zurück: zersägter Käfer, Fontäne, Zunge raus"],con:["Die Mitte ist voll: Pfützen, Buchstaben und Käfer liegen eng beieinander"]},
- {k:"noir",name:"Noir",tag:"Vorschlag Boss",line:"Die Welt fast schwarz-weiß, nur die Spielfiguren bleiben farbig, wie in einem Noir-Comic.",
-  pro:["Am besten lesbar: die Umgebung tritt zurück, Ameise, Käfer, Buchstaben und Blut knallen","Passt zu unserer Farbregel, weil nur das Spielrelevante Farbe hat"],con:["Am wenigsten Jugendstil-Wärme, auf Dauer vielleicht zu düster"]}
+const takes=[
+ {k:"dusk",name:"Abend in der Müllstadt",tag:"Start",line:"Goldenes Abendlicht, Coladosen-Häuser, Jugendstil-Bögen aus Draht und Flaschenglas, ganz hinten erstes grünes Leuchten.",
+  pro:["Die Welt erzählt am meisten: Dosen, Streichholzschachteln, Draht-Ornamente, Löwenzahn","Die zerteilte Kettensägen-Ameise mit hoher Fontäne ist der lustigste Gag"],
+  con:["Der Boden als Lauffläche ist am wenigsten klar","Warm und bunt, dadurch knallen die Spielfarben weniger"]},
+ {k:"noir",name:"Regen-Noir mit Strahlung",tag:"Vorschlag",line:"Die Welt fast schwarz-weiß im Regen, warmes Laternenlicht, grünes Leuchten aus lecken Dosen. Nur die Spielfiguren bleiben farbig.",
+  pro:["Am besten lesbar: Ameise, Pfote, Käfer und Blut springen sofort ins Auge","Die Hundepfote mit goldenem Banner wirkt hier am stärksten"],
+  con:["Weniger Natur zu sehen als in den anderen beiden","Ein ganzes Level so düster wäre vielleicht zu viel, deshalb als mittlerer Abschnitt"]},
+ {k:"radiation",name:"Strahlenzone",tag:"Boss-Zone",line:"Tief drin: Der Müll leuchtet grün, leuchtende Pilze, ein Flaschenglas-Bogen wie eine Kathedrale, Nebel.",
+  pro:["Die stärkste Endzeit-Stimmung, und die Natur holt sich alles zurück","Die volle Käferhorde unter der Pfote ist hier am besten zu sehen"],
+  con:["Grün und Gelb liegen nah beieinander: Krümel und Buchstaben brauchen hier eine kräftigere Kontur"]}
 ];
-document.getElementById("mix").innerHTML=mix.map(t=>`
+document.getElementById("takes").innerHTML=takes.map(t=>`
  <article class="take">
-  <header><h3>${esc(t.name)}</h3><span class="tag${t.k==="rain"?" rec":""}">${esc(t.tag)}</span></header>
-  <p class="say">${esc(t.line)}</p>
-  <button class="phone" data-z="page-img/m-${t.k}-full.webp" aria-label="${esc(t.name)} vergrößern"><img src="page-img/m-${t.k}-full.webp" alt="Stilbild ${esc(t.name)}"><span>iPhone-Größe · tippen</span></button>
-  <div class="details">
-   <button class="zb" data-z="page-img/m-${t.k}-boss.webp"><img src="page-img/m-${t.k}-boss.webp" alt="Ausschnitt Boss"></button>
-   <button class="zb" data-z="page-img/m-${t.k}-detail.webp"><img src="page-img/m-${t.k}-detail.webp" alt="Ausschnitt Ameise und Splatter"></button>
+  <div>
+   <header><h3>${esc(t.name)}</h3><span class="tag${t.k==="noir"?" rec":""}">${esc(t.tag)}</span></header>
+   <button class="land" data-z="page-img/v3-${t.k}.webp" aria-label="${esc(t.name)} vergrößern"><img src="page-img/v3-${t.k}.webp" alt="Stilbild ${esc(t.name)}"><span>tippen · quer halten</span></button>
   </div>
-  <ul class="pro">${t.pro.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
-  <ul class="con">${t.con.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+  <div>
+   <p class="say">${esc(t.line)}</p>
+   <ul class="pro">${t.pro.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+   <ul class="con">${t.con.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+   <div class="details">
+    <button class="zb" data-z="page-img/v3-${t.k}-ant.webp"><img src="page-img/v3-${t.k}-ant.webp" alt="Ausschnitt Ameise und Splatter"></button>
+    <button class="zb" data-z="page-img/v3-${t.k}-paw.webp"><img src="page-img/v3-${t.k}-paw.webp" alt="Ausschnitt Hundepfote"></button>
+   </div>
+   <p class="cap">Ausschnitte: Ameise mit Schwert, Hundepfote</p>
+  </div>
  </article>`).join("");
-const old=[["t1","1 · 16-Bit, scharf"],["t2","2 · HD-Pixel, Regennacht"],["t3","3 · Jugendstil-Pixel"]];
-document.getElementById("old").innerHTML=old.map(([k,n])=>`<div><button class="phone" data-z="page-img/${k}-full.webp"><img src="page-img/${k}-full.webp" alt="${esc(n)}"><span>tippen</span></button><p class="cap">${esc(n)}</p><button class="zb" data-z="page-img/${k}-evo.webp"><img src="page-img/${k}-evo.webp" alt="Entwicklung ${esc(n)}"></button></div>`).join("");
-const walk=[["ant-down","runter"],["ant-up","hoch"],["ant-left","links"],["ant-right","rechts"],["beetle-down","Käfer runter"],["beetle-right","Käfer rechts"]];
-document.getElementById("walk").innerHTML=walk.map(([f,c])=>`<figure><img src="page-img/${f}.gif" alt="${esc(c)}"><figcaption>${esc(c)}</figcaption></figure>`).join("");
+const old=[["m-rain-full","R2 Regennacht"],["m-noir-full","R2 Noir"],["m-cannon-full","R2 Kanone"],["t3-full","R1 Jugendstil"]];
+document.getElementById("old").innerHTML=old.map(([f,c])=>`<div><button class="zb" data-z="page-img/${f}.webp"><img src="page-img/${f}.webp" alt="${esc(c)}"></button><p class="cap">${esc(c)}</p></div>`).join("");
 const z=document.getElementById("zoom"),zb=document.getElementById("zbar"),zi=document.getElementById("zimg"),zf=document.getElementById("zfit");
 document.addEventListener("click",e=>{const b=e.target.closest("[data-z]");if(!b)return;zi.src=b.dataset.z;z.classList.remove("fit");zf.textContent="Einpassen";z.hidden=false;zb.hidden=false;document.body.style.overflow="hidden";z.scrollTop=0;requestAnimationFrame(()=>{z.scrollLeft=(z.scrollWidth-z.clientWidth)/2})});
 const close=()=>{z.hidden=true;zb.hidden=true;document.body.style.overflow=""};

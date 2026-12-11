@@ -169,3 +169,63 @@ Open issues for the spec:
 - A hand-made palette that protects the beetle purple is still needed before the true pixel snap.
 
 Cost after round 9: 63 calls, about 2.66 USD.
+
+---
+
+# Round 3: the overgrown trash city as a side-scroller (11 Dec 2026)
+
+The new brief from Frank came through the map session and is recorded in the #131 description under "Frank's direction, second round".
+
+- World: an overgrown trash city at ant scale (matchbox and cola-can houses), with art-nouveau ornament from wire and bottle glass, nature, and green radiation deeper in.
+- Format: a side-scroller in landscape.
+- Weapons: nature weapons (pebbles, a thorn sword, kicks); chainsaw ants become enemies.
+- Word power: a giant dog paw stomps the horde when "HUND" is spelled right.
+
+Prompts are in `prompts/v3/`; images are `raw/v3-*`.
+
+## v3 cast (side view)
+
+`v3-cast-nb3` (NB3, 2K) beat `v3-cast-flux`: correct ant scale and a real stomping paw. Flux drew the ant like a person walking upright, and its paw is seen from below.
+
+## v3 rounds
+
+| Round | What | Finding |
+|---|---|---|
+| r1 | 3 takes (dusk / rainy noir / radiation) × NB3 edit + 2 Flux edits, cast as reference | Flux drew human cottages and a fantasy castle, missing "trash city at ant scale". NB3 got the scale (giant cans, matchboxes, cardboard) and a huge paw. Picked NB3 for every take. |
+| r2 | single-image edits: wire/bottle-glass art nouveau, clear platform, bigger splatter | Edits were too timid. Flux added bottle-glass arches to dusk and the radiation zone; the splatter stayed tame. |
+| r3 | cast + r2 frame as references, stronger brief | Chainsaw ants changed from red to orange-brown: red ants merged with the red splatter, so the slice gag did not read. The tall ink fountain and the flying chainsaw came back. NB3 kept the horde and paw; Flux dropped the horde. |
+| r4 | noir push (b), ant recolour (c) | NB3 gave real selective-colour noir: a grey world, with the gameplay sprites in full colour. |
+
+Finals in `frames/round3/`: `trash-dusk.png` (v3-r3-a-nb3e), `trash-noir.png` (v3-r4-b-nb3e), `trash-radiation.png` (v3-r4-c-nb3e).
+
+Checked at 844 px wide (an iPhone held sideways):
+
+- The ant reads in under a second in all three frames.
+- The paw and the "HUND" banner read instantly.
+- In the radiation zone, green light and the yellow crumbs and letters sit close together, so pickups there need a stronger outline.
+- In the dusk frame the platform is the least clear.
+- Colour rule addition: green is for radiation light only.
+
+## Production test: a parts rig vs. an AI run cycle
+
+- `v3-parts-nb3e`: NB3 drew a clean cut-out sheet: a body without legs (with visible leg sockets), two legs and the thorn sword, on #FF00FF.
+- `tools/rig.py`:
+  - cuts out the parts with connected components after keying out the magenta;
+  - animates six legs in an ant tripod gait with a body bob;
+  - uses a front leg as the arm and swings the sword through wind-up, strike and follow-through;
+  - snaps the result to pixels.
+- Output: `sprites/rig-run.gif` and `sprites/rig-run-swing.gif`.
+- `v3-run-nb3e` is an AI-drawn 6-frame side-view run, turned into `sprites/ai-run.gif`.
+
+Verdict:
+
+- **The rig solves the stiff walk cycle.** Every frame shows the identical character, the motion is smooth and has any number of frames, and an ant-correct six-leg gait is possible. New actions (pebble throw, kick, other weapons) only need a new part.
+- Gaps before production:
+  - the legs are single rigid bones (they need a knee);
+  - there is no visible arm, so the sword floats;
+  - the pivots need hand tuning once.
+- In SpriteKit this becomes an SKNode hierarchy with SKActions, or a Spine/DragonBones-style rig.
+- The AI side-view run is much better than the top-down walk in round 1: identity holds and the legs alternate. But the ant runs like a two-legged human, and in the last frame its expression changes.
+- Recommendation: the rig for locomotion and weapons; AI single poses for expressive moments (hit, victory, the paw).
+
+Cost: 91 calls in total, about 3.99 USD. Round 3 cost 1.33 USD of the extra 5 USD allowed.

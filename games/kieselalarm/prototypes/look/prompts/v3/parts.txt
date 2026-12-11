@@ -1,0 +1,6 @@
+Using exactly the hero ant from the reference sheet (black body, orange belly stripe, brass goggles pushed up, green leaf scarf, pebble pouch, bright cyan 1-pixel outline, thorn sword), draw a CUT-OUT ANIMATION PARTS SHEET for a side-scrolling game rig, side view facing right, on a plain flat magenta (#FF00FF) background. Each part is drawn separately with lots of empty magenta space between parts, nothing touching or overlapping, no shadows, no text.
+Part 1 (left, large): the ant's BODY ONLY, side view facing right: head with goggles, eyes and both antennae, thorax with the leaf scarf, and the striped abdomen with the pebble pouch, but WITHOUT ANY LEGS (clean body silhouette, the leg sockets are just small dark dots under the thorax).
+Part 2: ONE single ant LEG drawn straight vertical, hip joint at the top, three thin segments, tiny foot at the bottom.
+Part 3: one more identical LEG, the same size.
+Part 4 (right): the THORN SWORD alone, drawn straight vertical, curved rose-thorn blade pointing up, twine-wrapped grip at the bottom.
+STYLE: hi-bit HD pixel art, crisp pixels, 1-pixel dark outline plus the bright cyan outer outline on every part.
