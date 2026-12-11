@@ -73,7 +73,12 @@ save("campfire", "obstacles", [place(o, 64, 48, 32, 47, kc) for o in O[2:6]], 64
 
 # ---- word powers ----
 PA, PB, PC = cells("kit-powers-a", 3, 2), cells("kit-powers-b", 3, 2), cells("kit-powers-c", 3, 2)
+def snap(img, colours=28):
+    """pixel-snap a smooth power to the world's look: flat colour steps (adaptive palette, no dither)."""
+    al = img.split()[3]; rgb = img.convert("RGB").quantize(colors=colours, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
+    out = rgb.convert("RGBA"); out.putalpha(al); return out
 def power(word, imgs, fw=180, fh=160, mode="feet", motion="stomp", fps=8, note=None):
+    imgs = [snap(i) for i in imgs]
     kk = min(fitk(i, fw, fh, .96) for i in imgs); ay = fh - 1 if mode == "feet" else fh // 2
     ex = {"word": word, "motion": motion}
     if note: ex["note"] = note
@@ -83,7 +88,13 @@ power("Rad", [PA[0]], 120, 120, motion="roll", note="rotate in code while rollin
 power("Bäume", [PA[1]], motion="grow")
 power("Vogel", [PA[2], PA[3]], mode="centre", motion="swoop")
 power("Fuß", [PA[4]], motion="stomp")
-power("Mäuse", [PA[5]], 240, 60, motion="roll")
+def ragged_left(img, frac=.22, seed=5):
+    """the dust cloud was clipped by the sheet edge: give it a ragged, puffy left edge."""
+    a = np.array(img).astype(float); h, w = a.shape[:2]; r = np.random.default_rng(seed)
+    off = np.convolve(r.random(h) * w * frac, np.ones(9) / 9, mode="same")[:, None]
+    x = np.arange(w)[None, :]; a[..., 3] *= np.clip((x - off) / (w * .04), 0, 1); return Image.fromarray(a.astype(np.uint8))
+MICE = [ragged_left(c, seed=5) for c in cells("kit-mice", 1, 2)]
+power("Mäuse", MICE, 240, 90, motion="roll", fps=10, note="dense stampede wave, 2 run frames; move left to right across the screen")
 power("Hände", [PB[0]], mode="centre", motion="swoop")
 power("Hand", [PB[1]], mode="centre", motion="swoop")
 power("Wald", [PB[2]], motion="grow")

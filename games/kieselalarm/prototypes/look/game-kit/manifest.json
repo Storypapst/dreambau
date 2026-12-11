@@ -801,24 +801,25 @@
   "power-maeuse": {
    "file": "powers/power-maeuse.png",
    "frameW": 240,
-   "frameH": 60,
-   "frames": 1,
-   "fps": 8,
+   "frameH": 90,
+   "frames": 2,
+   "fps": 10,
    "anchor": [
     120,
-    59
+    89
    ],
-   "loop": false,
+   "loop": true,
    "hitbox": {
     "rect": [
      0,
      0,
      240,
-     60
+     90
     ]
    },
    "word": "M\u00e4use",
    "motion": "roll",
+   "note": "dense stampede wave, 2 run frames; move left to right across the screen",
    "file2x": "powers/power-maeuse.png"
   },
   "power-haende": {

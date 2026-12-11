@@ -367,3 +367,13 @@ Cost of drop 2: 5 calls, about 0.46 USD. Project total: 114 calls, about 5.69 US
 | 3 | The scroller camera may zoom 1.3–1.5× | Checked the 2× paw and boss drawn at 1.5× logical size: sharp, no blur |
 
 The look demo (`play/`) is renamed "Kieselalarm Look-Demo"; the scroller keeps "Kieselalarm Müllstadt". Its letters now show their real case ("Hun_", d/t, "Hunt" → "Hund") in Atkinson Hyperlegible Bold, the scroller's font, instead of the ambiguous pixel font.
+
+## Map-session review of drop 2, fixed
+
+| # | Finding | Fix |
+|---|---|---|
+| 1 | The drop-1 points were not in 1f1c6cb | They crossed in the mail; they are in e9c08bf |
+| 2 | Mäuse was the weakest power: three small mice don't read as a stampede | New source `kit-mice` (NB3 edit, cast and power sheet as references): a dense wave of about ten mice in two run phases at 240×90 (`power-maeuse`, 2 frames, 10 fps). The dust cloud was clipped by the sheet edge, so it got a ragged left edge. |
+| 3 | Sun and hands looked smoother than the HD-pixel world | Every power except the paw is now pixel-snapped: an adaptive 28-colour palette without dithering, giving flat colour steps, plus the same dark outline weight as the boss |
+
+Cost: 1 call, 0.08 USD. Project total: 115 calls, about 5.77 USD.
