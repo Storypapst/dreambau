@@ -86,3 +86,45 @@ perf or contact-sheet run. Contact sheets (dusk, noir, radiation, boss, correcti
 
 Not verifiable here: safe areas under a real notch or home bar (Playwright does not emulate
 `env(safe-area-inset-*)`; the HUD and buttons use them), Safari audio, touch feel.
+
+## Round 3: camera zoom (map session review of drop 1)
+
+Request: at 288 logical px the ant is 15 % of the screen height and a beetle 8 %; in the frames
+Frank chose the ant was about a quarter of the height. Try a zoom of 1.3–1.5×.
+
+Built three variants (logical height is now a build parameter, `LH`):
+
+| Variant | Look | Load | Frame work p95 | Long tasks |
+|---|---|---|---|---|
+| 288, kit 1x (round 2) | ant 15 % of height, beetles tiny | 1.7–1.9 s | 3.9 ms | 1–2 (51–58 ms) |
+| 210, kit 2x (WebP) | sharpest, ant ~21 % | **3.7 s** | 4.3 ms | 1 (75 ms), frames dropped |
+| **210, kit 1x (chosen)** | ant ~21 %, art pixels 1.37× larger | 1.8 s | 4.0–4.6 ms | 1 (54–60 ms) |
+
+Before/after: `shots/zoom-before-288.png`, `shots/zoom-after-210.png`; all three side by side:
+`shots/zoom-compare-288-210x1-210x2.png`. 2x stays rejected on load time.
+
+The zoom shows less of the road ahead (logical width ~446 instead of ~640 on an iPhone 15), which
+made the level harder: spit hits rose from about 10 to 13–21 per run and one guesser could not
+beat the boss. Re-tuned for the smaller view:
+- spitters only start their shot once they are fully on screen;
+- the boss shockwave travels slower in proportion to the visible width (it reached the ant in 1.1 s);
+- in the boss fight the whole-word tiles are drawn at their native 28 px size in an even grid
+  that starts at the left edge, stays under the word lock and left of the boss, and does not drift
+  (on iPhone SE and iPad the tiles had overlapped or slid under the hearts).
+
+Bots on the zoomed build:
+
+| Bot | Result | Time | Boss | Deaths |
+|---|---|---|---|---|
+| speller | won | 2:39 | 24 s | 0 |
+| ignorer | boss not beaten (7:00) | – | – | 1 (0 before the boss) |
+| guesser (run A) | won | 3:11 | 60 s | 0 |
+| guesser (run A) | won | 6:19 | 4:01 | 1 |
+| guesser (run B) | won | 4:30 | 2:24 | 1 |
+| guesser (run B) | boss not beaten in 7:00 | – | – | 3 (only 1 of 7 attempts right) |
+
+Returns: 37 after 2 words, 1 after 1. No console errors. Contact sheets updated:
+`shots/contact-iphone15.png`, `shots/contact-iphoneSE.png`, `shots/contact-ipad.png`.
+
+Still open: one long task of 54–60 ms per throttled run, at the start tap (the "no long task
+> 50 ms" point is not strictly met).

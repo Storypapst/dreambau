@@ -1,0 +1,150 @@
+[
+ {
+  "kind": "speller",
+  "state": "end",
+  "result": "sieg",
+  "time": 159.3,
+  "active": 122.2,
+  "deathsBeforeBoss": 0,
+  "bossTTK": 24.1,
+  "plates": 0,
+  "deaths": 0,
+  "words": 12,
+  "firstTry": 12,
+  "wrong": 0,
+  "skipped": 0,
+  "returns": [],
+  "powers": 6,
+  "kills": 55,
+  "hits": 0,
+  "hitBy": {},
+  "breathers": 3,
+  "frames": {
+   "n": 6000,
+   "p50": 0.5,
+   "p95": 0.8999999985098839,
+   "max": 6.400000000372529
+  },
+  "loadMs": 420,
+  "longTasks": null,
+  "errors": []
+ },
+ {
+  "kind": "guesser",
+  "state": "boss",
+  "result": "boss not beaten",
+  "time": 417.6,
+  "active": 380.2,
+  "deathsBeforeBoss": 0,
+  "bossTTK": null,
+  "plates": 3,
+  "deaths": 3,
+  "words": 1,
+  "firstTry": 1,
+  "wrong": 6,
+  "skipped": 2,
+  "returns": [
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Vater",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Vater",
+    "after": 2
+   },
+   {
+    "word": "Vater",
+    "after": 2
+   },
+   {
+    "word": "Vater",
+    "after": 2
+   },
+   {
+    "word": "Vater",
+    "after": 2
+   }
+  ],
+  "powers": 0,
+  "kills": 105,
+  "hits": 27,
+  "hitBy": {
+   "spit": 27
+  },
+  "breathers": 3,
+  "frames": {
+   "n": 6000,
+   "p50": 0.5,
+   "p95": 1,
+   "max": 6.199999999254942
+  },
+  "loadMs": 411,
+  "longTasks": null,
+  "errors": []
+ },
+ {
+  "kind": "guesser",
+  "state": "end",
+  "result": "sieg",
+  "time": 270.2,
+  "active": 222.9,
+  "deathsBeforeBoss": 0,
+  "bossTTK": 143.8,
+  "plates": 0,
+  "deaths": 1,
+  "words": 8,
+  "firstTry": 5,
+  "wrong": 5,
+  "skipped": 0,
+  "returns": [
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Vater",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   }
+  ],
+  "powers": 4,
+  "kills": 70,
+  "hits": 10,
+  "hitBy": {
+   "spit": 10
+  },
+  "breathers": 3,
+  "frames": {
+   "n": 6000,
+   "p50": 0.40000000037252903,
+   "p95": 0.8000000007450581,
+   "max": 6.100000001490116
+  },
+  "loadMs": 460,
+  "longTasks": null,
+  "errors": []
+ }
+]

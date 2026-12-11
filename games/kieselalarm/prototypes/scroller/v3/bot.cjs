@@ -2,7 +2,7 @@
 // node bot.cjs <round> [only=speller,ignorer,guesser] [boss]
 const { chromium, devices } = require('playwright');
 const path = require('path'), fs = require('fs');
-const FILE = 'file://' + path.join(__dirname, 'index.html');
+const FILE = 'file://' + (process.env.PAGE || path.join(__dirname, 'index.html'));
 const ROUND = process.argv[2] || 'r0';
 const ONLY = (process.argv.find(a => a.startsWith('only=')) || '').slice(5).split(',').filter(Boolean);
 const OUT = path.join(__dirname, 'runs', ROUND); fs.mkdirSync(OUT, { recursive: true });

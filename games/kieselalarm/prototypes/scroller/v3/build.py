@@ -17,7 +17,11 @@ if os.path.exists(os.path.join(kd,'manifest.json')):
     RES=int(os.environ.get('KIT_RES','1'))
     def uri2(m):
         if RES==2:
-            f=os.path.join(kd,'2x',m.get('file2x') or m['file']);return b64(f,mimetypes.guess_type(f)[0] or 'image/png')
+            f=os.path.join(kd,'2x',m.get('file2x') or m['file'])
+            if f.endswith('.png'):  # lossless webp keeps the 2x sprites lighter
+                from PIL import Image;import io
+                buf=io.BytesIO();Image.open(f).save(buf,'WEBP',lossless=True,method=6);return 'data:image/webp;base64,'+base64.b64encode(buf.getvalue()).decode()
+            return b64(f,mimetypes.guess_type(f)[0] or 'image/png')
         f=os.path.join(kd,'1x',m['file'])
         if f.endswith('.png') and '/bg/' in f:  # backgrounds: lossy webp keeps the page light
             from PIL import Image;import io
@@ -29,6 +33,7 @@ if os.path.exists(os.path.join(kd,'manifest.json')):
     for z,ls in man['backgrounds'].items():
         for k,m in ls.items():L[z+'_'+k]={'src':uri2(m),'w':m['w'],'h':m['h'],'y':m.get('y',0),'par':m.get('parallax',0)}
     kit=json.dumps({'res':RES,'groundY':man.get('groundY',248),'assets':A,'layers':L})
-out=src.replace('/*ART*/',rd('art.js').replace('/*KIT*/null',kit)).replace('/*RENDER*/',rd('render.js')).replace('/*FONT*/',font).replace('/*HELPERS*/',helpers).replace('/*BOSSDRAW*/',boss).replace('/*AUDIO*/',audio).replace('/*VOICE*/{}',json.dumps(voice,ensure_ascii=False))
+LHV=os.environ.get('LH','210')
+out=src.replace('/*ART*/','const KIT_LH='+LHV+';\n'+rd('art.js').replace('/*KIT*/null',kit)).replace('/*RENDER*/',rd('render.js')).replace('/*FONT*/',font).replace('/*HELPERS*/',helpers).replace('/*BOSSDRAW*/',boss).replace('/*AUDIO*/',audio).replace('/*VOICE*/{}',json.dumps(voice,ensure_ascii=False))
 open(os.path.join(here,'index.html'),'w',encoding='utf-8').write(out)
 print('index.html',len(out)//1024,'KB, kit',('look '+str(RES)+'x' if kit!='null' else 'placeholders'))

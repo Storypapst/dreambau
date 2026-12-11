@@ -29,7 +29,7 @@ function render(rdt){
   if(state==='rest'&&ART.campfire){art('campfire',clock*8,sx(A.x+64),G,true,false,1.2)}
   // letter pebbles: base in pixels, letter drawn crisp after the blit
   const whole=cur&&cur.k==='w';
-  for(const l of LT){if(!l.on||l.fly)continue;const x=sx(l.x),y=sy(l.y),r=Math.round(13*K);
+  for(const l of LT){if(!l.on||l.fly)continue;const x=sx(l.x),y=sy(l.y),r=Math.round(13*K*l.sz);
     if(whole){for(let rr=8;rr>0;rr-=2){g.fillStyle=`rgba(230,255,140,${.05+(8-rr)*.025})`;g.beginPath();g.arc(x,y,rr*3,0,TAU);g.fill()}}
     const base=whole?'letter-tile':'letter-pebble';
     if(ART[base]){art(base,0,x,y,true,false,(2*r+2)/ART[base].w)}else{disc(g,x,y+3,r,r*.92,'#00000070');disc(g,x,y,r,r*.92,INK);disc(g,x,y,r-1,r*.92-1,'#ece3c6');disc(g,x-5,y-5,6,3,'#fffaea')}
@@ -53,6 +53,7 @@ function render(rdt){
   for(const l of LT){if(!l.on)continue;let x,y;
     if(l.fly){const t=1-l.fly,lk=lockRect();const tx=(lk.left+lk.width/2-stageRect.left)*DPR,ty=(lk.top+lk.height/2-stageRect.top)*DPR;x=((l.fx-camX)*K*S)*(1-t)+tx*t;y=(l.fy*K*S)*(1-t)+ty*t-Math.sin(t*Math.PI)*60*DPR;D.fillStyle='#ece3c6';D.beginPath();D.arc(x,y,15*S,0,TAU);D.fill()}
     else{x=(l.x-camX)*K*S;y=l.y*K*S}
+    D.font=l.sz<1?'700 '+Math.round(17*S)+'px Kiesel,sans-serif':LF;
     if(ART['letter-pebble']){D.lineWidth=Math.max(2,1.6*S);D.strokeStyle='#14110c';D.strokeText(l.ch,x,y+S);D.fillStyle='#fffaf0'}else D.fillStyle='#1a1408';D.fillText(l.ch,x,y+S);mark(x-18*S,y-18*S,36*S,36*S)}
   if(power){const a=Math.min(1,power.t*4)*(power.t>power.dur-.3?(power.dur-power.t)/.3:1);D.globalAlpha=Math.max(0,a);
     D.font='700 '+Math.round(32*S)+'px Kiesel,sans-serif';D.lineWidth=4*DPR;D.strokeStyle='#07080f';D.strokeText(power.w+'!',tx.width*.62,tx.height*.36);D.fillStyle='#ffcf5a';D.fillText(power.w+'!',tx.width*.62,tx.height*.36);

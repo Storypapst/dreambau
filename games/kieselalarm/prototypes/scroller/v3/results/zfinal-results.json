@@ -1,0 +1,227 @@
+[
+ {
+  "kind": "speller",
+  "state": "end",
+  "result": "sieg",
+  "time": 185,
+  "active": 147.7,
+  "deathsBeforeBoss": 0,
+  "bossTTK": 55.9,
+  "plates": 0,
+  "deaths": 0,
+  "words": 12,
+  "firstTry": 12,
+  "wrong": 0,
+  "skipped": 1,
+  "returns": [],
+  "powers": 6,
+  "kills": 57,
+  "hits": 0,
+  "hitBy": {},
+  "breathers": 3,
+  "frames": {
+   "n": 6000,
+   "p50": 0.5,
+   "p95": 2.600000001490116,
+   "max": 10.300000000745058
+  },
+  "loadMs": 513,
+  "longTasks": null,
+  "errors": []
+ },
+ {
+  "kind": "ignorer",
+  "state": "boss",
+  "result": "boss not beaten",
+  "time": 417.3,
+  "active": 406.8,
+  "deathsBeforeBoss": 0,
+  "bossTTK": null,
+  "plates": 3,
+  "deaths": 1,
+  "words": 0,
+  "firstTry": 0,
+  "wrong": 0,
+  "skipped": 11,
+  "returns": [
+   {
+    "word": "Tag",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Tag",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Tag",
+    "after": 2
+   },
+   {
+    "word": "Tag",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   }
+  ],
+  "powers": 0,
+  "kills": 148,
+  "hits": 24,
+  "hitBy": {
+   "fly": 4,
+   "spit": 19,
+   "wire": 1
+  },
+  "breathers": 3,
+  "frames": {
+   "n": 6000,
+   "p50": 0.5,
+   "p95": 0.900000000372529,
+   "max": 10.5
+  },
+  "loadMs": 468,
+  "longTasks": null,
+  "errors": []
+ },
+ {
+  "kind": "guesser",
+  "state": "end",
+  "result": "sieg",
+  "time": 190.8,
+  "active": 148.6,
+  "deathsBeforeBoss": 0,
+  "bossTTK": 60.2,
+  "plates": 0,
+  "deaths": 0,
+  "words": 9,
+  "firstTry": 7,
+  "wrong": 3,
+  "skipped": 1,
+  "returns": [
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Korb",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   }
+  ],
+  "powers": 5,
+  "kills": 55,
+  "hits": 6,
+  "hitBy": {
+   "saw": 1,
+   "spit": 5
+  },
+  "breathers": 3,
+  "frames": {
+   "n": 6000,
+   "p50": 0.5,
+   "p95": 2.699999999254942,
+   "max": 14.099999999627471
+  },
+  "loadMs": 447,
+  "longTasks": null,
+  "errors": []
+ },
+ {
+  "kind": "guesser",
+  "state": "end",
+  "result": "sieg",
+  "time": 378.8,
+  "active": 344.2,
+  "deathsBeforeBoss": 0,
+  "bossTTK": 241.4,
+  "plates": 0,
+  "deaths": 1,
+  "words": 4,
+  "firstTry": 0,
+  "wrong": 7,
+  "skipped": 3,
+  "returns": [
+   {
+    "word": "Tag",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Tag",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Tag",
+    "after": 2
+   },
+   {
+    "word": "Tag",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Vater",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   }
+  ],
+  "powers": 4,
+  "kills": 99,
+  "hits": 17,
+  "hitBy": {
+   "cap": 1,
+   "spit": 16
+  },
+  "breathers": 3,
+  "frames": {
+   "n": 6000,
+   "p50": 0.5,
+   "p95": 0.900000000372529,
+   "max": 6.900000000372529
+  },
+  "loadMs": 479,
+  "longTasks": null,
+  "errors": []
+ }
+]

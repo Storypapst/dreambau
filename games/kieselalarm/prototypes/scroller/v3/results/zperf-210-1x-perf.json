@@ -1,0 +1,148 @@
+{
+ "kind": "speller",
+ "state": "end",
+ "result": "sieg",
+ "time": 166.1,
+ "active": 123.4,
+ "deathsBeforeBoss": 0,
+ "bossTTK": 24.2,
+ "plates": 0,
+ "deaths": 0,
+ "words": 12,
+ "firstTry": 12,
+ "wrong": 0,
+ "skipped": 0,
+ "returns": [],
+ "powers": 6,
+ "kills": 58,
+ "hits": 7,
+ "hitBy": {
+  "wire": 1,
+  "spit": 6
+ },
+ "breathers": 3,
+ "frames": {
+  "n": 6000,
+  "p50": 2.1000000005587935,
+  "p95": 4,
+  "max": 17.09999999962747
+ },
+ "loadMs": 1789,
+ "longTasks": {
+  "L": [
+   [
+    54,
+    116173
+   ]
+  ],
+  "ev": [
+   [
+    6421,
+    "word"
+   ],
+   [
+    17588,
+    "word"
+   ],
+   [
+    28868,
+    "word"
+   ],
+   [
+    34220,
+    "power Hund"
+   ],
+   [
+    34221,
+    "zone 1"
+   ],
+   [
+    35151,
+    "rest"
+   ],
+   [
+    52588,
+    "word"
+   ],
+   [
+    65205,
+    "word"
+   ],
+   [
+    77746,
+    "word"
+   ],
+   [
+    80528,
+    "power Rad"
+   ],
+   [
+    80529,
+    "zone 2"
+   ],
+   [
+    81440,
+    "rest"
+   ],
+   [
+    98602,
+    "word"
+   ],
+   [
+    111134,
+    "word"
+   ],
+   [
+    123779,
+    "word"
+   ],
+   [
+    130173,
+    "power Mäuse"
+   ],
+   [
+    131079,
+    "rest"
+   ],
+   [
+    145215,
+    "boss"
+   ],
+   [
+    148715,
+    "word"
+   ],
+   [
+    151201,
+    "power Vogel"
+   ],
+   [
+    158313,
+    "word"
+   ],
+   [
+    160207,
+    "power Brot"
+   ],
+   [
+    167326,
+    "word"
+   ],
+   [
+    169147,
+    "power Berg"
+   ]
+  ],
+  "slow": {
+   "render": [
+    14,
+    13,
+    12,
+    14,
+    12,
+    15
+   ]
+  }
+ },
+ "errors": []
+}

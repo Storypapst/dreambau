@@ -1,6 +1,6 @@
 // Readability contact sheet: one posed screenshot per zone, boss, correction; on three devices.
 const { chromium, devices } = require('playwright'); const path = require('path'), fs = require('fs');
-const FILE = 'file://' + path.join(__dirname, '..', 'index.html'); const OUT = path.join(__dirname, '..', 'runs', process.argv[2] || 'contact'); fs.mkdirSync(OUT, { recursive: true });
+const FILE = 'file://' + (process.env.PAGE || path.join(__dirname, '..', 'index.html')); const OUT = path.join(__dirname, '..', 'runs', process.argv[2] || 'contact'); fs.mkdirSync(OUT, { recursive: true });
 (async () => {
   const b = await chromium.launch(); const errs = [];
   for (const [dn, dev] of [['iphone15', 'iPhone 15 landscape'], ['iphoneSE', 'iPhone SE (3rd gen) landscape'], ['ipad', 'iPad (gen 11) landscape']]) {
