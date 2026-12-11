@@ -31,9 +31,14 @@ def harden(img):
     a = np.array(img); a[..., 3] = np.where(a[..., 3] > 110, 255, 0); return Image.fromarray(a)
 from scipy import ndimage
 def dark_outline(img, px):
-    """1 logical px near-black outline so small enemies separate from busy backgrounds."""
+    """dark outline plus a warm off-white outer rim (enemies must pop in noir and radiation; cyan stays the player's)."""
     a = np.array(img); al = a[..., 3] > 127; ring = ndimage.binary_dilation(al, iterations=px) & ~al
-    a[ring] = (20, 16, 24, 255); return Image.fromarray(a)
+    a[ring] = (20, 16, 24, 255); al2 = al | ring; rim = ndimage.binary_dilation(al2, iterations=px) & ~al2
+    a[rim] = (244, 232, 206, 255); return Image.fromarray(a)
+def bigger_bullseyes(img, px):
+    """thicken the yellow hit-zone rings so they read at 24 px."""
+    a = np.array(img); y = (a[..., 0] > 190) & (a[..., 1] > 150) & (a[..., 2] < 120) & (a[..., 3] > 127)
+    grow = ndimage.binary_dilation(y, iterations=px) & (a[..., 3] > 127); a[grow] = (255, 214, 64, 255); return Image.fromarray(a)
 def leg_up(img):
     """continue the paw's leg to the top of the frame (it comes down from off-screen)."""
     a = np.array(img); rows = np.where(a[..., 3].max(1) > 127)[0]
@@ -60,7 +65,11 @@ def speed(img):
     for j in range(4): y = img.height * (.35 + .12 * j); d.line((img.width * .75, y, img.width - 2, y), fill=(240, 240, 240, 200), width=2)
     out.alpha_composite(img); return out
 def save(name, frames, fw, fh, fps, anchor, hitbox, loop=True, folder="enemies", extra=None):
-    f2 = [dark_outline(harden(x), 2) for x in frames]; f1 = [dark_outline(harden(half(x, hard_alpha=False)), 1) for x in frames]
+    by = name.startswith(("beetle", "spitter"))
+    pre = (lambda x: bigger_bullseyes(x, 2)) if by else (lambda x: x)
+    rim = folder == "enemies"
+    o2 = dark_outline if rim else (lambda x, px: x); o1 = o2
+    f2 = [o2(harden(pre(x)), 2) for x in frames]; f1 = [o1(harden(half(pre(x), hard_alpha=False)), 1) for x in frames]
     for fr, res, w, h in [(f2, "2x", fw * 2, fh * 2), (f1, "1x", fw, fh)]:
         st = Image.new("RGBA", (w * len(fr), h)); [st.alpha_composite(x, (i * w, 0)) for i, x in enumerate(fr)]; st.save(KIT / res / folder / f"{name}.png", optimize=True)
     m = {"file": f"{folder}/{name}.png", "frameW": fw, "frameH": fh, "frames": len(frames), "fps": fps, "anchor": anchor, "hitbox": hitbox, "loop": loop}

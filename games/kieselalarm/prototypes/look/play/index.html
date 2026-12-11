@@ -1,8 +1,8 @@
-<title>Kieselalarm Müllstadt</title>
-<meta name="claude:search" content="Spielbarer Prototyp eines seitlich scrollenden Pixel-Actionspiels im Querformat: Eine Ameise mit Dornenschwert läuft durch eine verwilderte Müllstadt, springt, zersägt Kettensägen-Ameisen, sammelt den richtigen Endbuchstaben eines Wortes und ruft damit eine riesige Hundepfote. Das Licht wechselt von Abend über Regen-Noir in die Strahlenzone, wo ein Boss-Käfer wartet. Ähnlich einem Endless Runner.">
+<title>Kieselalarm Look-Demo</title>
+<meta name="claude:search" content="Look-Demo und spielbarer Prototyp eines seitlich scrollenden Pixel-Actionspiels im Querformat: Eine Ameise mit Dornenschwert läuft durch eine verwilderte Müllstadt, springt, zersägt Kettensägen-Ameisen, sammelt den richtigen Endbuchstaben eines Wortes und ruft damit eine riesige Hundepfote. Das Licht wechselt von Abend über Regen-Noir in die Strahlenzone, wo ein Boss-Käfer wartet. Ähnlich einem Endless Runner.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Work+Sans:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Work+Sans:wght@500;700&family=Atkinson+Hyperlegible:wght@700&display=swap" rel="stylesheet">
 <style>
 /* VOICE occasion: a throwaway game prototype, played on an iPhone held sideways
    IDEA the game itself, full screen; the page is the cabinet
@@ -34,7 +34,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);overflow:hi
 <div id="phase" hidden><button data-p="0">Abend</button><button data-p="1">Noir</button><button data-p="2">Strahlung</button></div>
 
 <div class="ov" id="start"><div class="card">
-  <h1>Kieselalarm: <b>Müllstadt</b></h1>
+  <h1>Kieselalarm: <b>Look-Demo</b></h1>
   <p>Lauf durch die Müllstadt. Sammle den <b>richtigen Endbuchstaben</b>, dann zerstampft die Hundepfote alle Gegner. Hinten in der Strahlenzone wartet der Boss: Nur Wortkraft schadet ihm.</p>
   <div class="keys"><span>Linke Hälfte tippen: springen</span><span>Rechte Hälfte tippen: Schwert und Kiesel</span></div>
   <p class="small" id="rot">Am besten quer halten.</p>
@@ -175,10 +175,10 @@ function kill(e,sword,byPaw){e.dead=true;G.kills++;
     splat(e.x,GROUND-50,byPaw?22:36,!byPaw);text("SPLAT!",e.x,GROUND-120,"#ff3b30",byPaw?18:24,.9);}
   else{G.parts.push({x:e.x,y:GROUND-30,vx:rnd(80,200),vy:-420,g:1100,life:1.4,img:"beetle1",rot:Math.PI,vr:6});splat(e.x,GROUND-30,byPaw?16:24,false);if(!byPaw)text("SPLAT!",e.x,GROUND-90,"#ff3b30",18,.8);}}
 function pick(t){const w=WORDS[G.word%WORDS.length];G.tiles=[];
-  if(t.ok){G.words++;G.wordState="done";text(w[0].toUpperCase()+w[1].toUpperCase()+"!",heroX()+40,GROUND-170,"#f2d060",28,1.4);
-    G.paw={t:0,x:VW()*.62,hit:false,word:(w[0]+w[1]).toUpperCase()};
+  if(t.ok){G.words++;G.wordState="done";text(w[0]+w[1]+"!",heroX()+40,GROUND-170,"#f2d060",28,1.4);
+    G.paw={t:0,x:VW()*.62,hit:false,word:w[0]+w[1]};
     setTimeout(()=>{G.word++;G.wordState="wait";G.wordT=G.boss?2.5:5;},1600);}
-  else{G.wrong++;G.lesson={t:2.6,wrong:(w[0]+w[2]).toUpperCase(),right:(w[0]+w[1]).toUpperCase(),hint:w[3]};G.wordState="lesson";G.word++;}}
+  else{G.wrong++;G.lesson={t:2.6,wrong:w[0]+w[2],right:w[0]+w[1],hint:w[3]};G.wordState="lesson";G.word++;}}
 function bossDie(){const b=G.boss;b.dead=true;G.bossDone=true;G.shake=.9;
   for(let i=0;i<4;i++)setTimeout(()=>{splat(b.x+rnd(-80,80),GROUND-60,40,true);G.shake=.4;},i*180);
   text("SPLAAAT!",b.x,GROUND-200,"#ff3b30",34,1.8);setTimeout(()=>finish(true),2200);}
@@ -222,7 +222,7 @@ function frame(){
   // tiles
   for(const t of G.tiles){cx.save();cx.translate(t.x,t.y+Math.sin(G.t*4+t.x)*4);cx.fillStyle="#0e5c5c";cx.strokeStyle="#f2d060";cx.lineWidth=4;
     cx.beginPath();for(let i=0;i<6;i++){const a=Math.PI/3*i+Math.PI/6;cx.lineTo(Math.cos(a)*30,Math.sin(a)*30);}cx.closePath();cx.fill();cx.stroke();
-    cx.fillStyle="#fff";cx.font="700 30px Silkscreen, monospace";cx.textAlign="center";cx.textBaseline="middle";cx.fillText(t.ch.toUpperCase(),0,2);cx.restore();}
+    cx.fillStyle="#fff";cx.font="700 32px 'Atkinson Hyperlegible', sans-serif";cx.textAlign="center";cx.textBaseline="middle";cx.lineWidth=4;cx.strokeStyle="#14101a";cx.strokeText(t.ch,0,1);cx.fillText(t.ch,0,1);cx.restore();}
   // enemies
   for(const e of G.enemies){if(e.k==="beetle")drawImg(e.spitting>0?"beetle-spit":(Math.floor(e.anim*6)%2?"beetle2":"beetle1"),e.x,e.y+2,e.spitting>0?92:76);
     else drawImg(Math.floor(e.anim*6)%2?"saw2":"saw1",e.x,e.y+2,84);}
@@ -253,18 +253,18 @@ function frame(){
   if(G.lesson)lesson(vw);
 }
 function banner(s,x,y){cx.save();cx.translate(x,y);cx.fillStyle="#e7b93a";cx.strokeStyle="#6b4a10";cx.lineWidth=3;cx.beginPath();cx.roundRect(-90,-22,180,44,8);cx.fill();cx.stroke();
-  cx.fillStyle="#3b2606";cx.font="700 26px Silkscreen, monospace";cx.textAlign="center";cx.textBaseline="middle";cx.fillText(s,0,2);cx.restore();}
+  cx.fillStyle="#3b2606";cx.font="700 28px 'Atkinson Hyperlegible', sans-serif";cx.textAlign="center";cx.textBaseline="middle";cx.fillText(s,0,2);cx.restore();}
 function hud(vw){const w=WORDS[G.word%WORDS.length];cx.save();
   cx.fillStyle="rgba(12,11,16,.78)";cx.strokeStyle="#8a6a2a";cx.lineWidth=2;cx.beginPath();cx.roundRect(12,12,170,40,8);cx.fill();cx.stroke();
-  cx.fillStyle="#f4f1ea";cx.font="700 22px Silkscreen, monospace";cx.textAlign="left";cx.textBaseline="middle";
-  const shown=G.wordState==="done"?(w[0]+w[1]).toUpperCase():(w[0].toUpperCase()+"_");cx.fillText(shown,24,33);
+  cx.fillStyle="#f4f1ea";cx.font="700 24px 'Atkinson Hyperlegible', sans-serif";cx.textAlign="left";cx.textBaseline="middle";
+  const shown=G.wordState==="done"?(w[0]+w[1]):(w[0]+"_");cx.fillText(shown,24,33);
   cx.textAlign="right";cx.beginPath();cx.roundRect(vw-150,12,138,40,8);cx.fillStyle="rgba(12,11,16,.78)";cx.fill();cx.stroke();
   const s=Math.floor(G.t),mm=Math.floor(s/60),ss=String(s%60).padStart(2,"0");cx.fillStyle="#f4f1ea";cx.fillText(mm+":"+ss,vw-82,33);
   for(let i=0;i<3;i++){cx.fillStyle=i<G.hearts?"#ff4a3a":"#4a3a40";cx.font="20px sans-serif";cx.fillText("♥",vw-18-i*20,33);}
   cx.restore();}
 function lesson(vw){const L=G.lesson;cx.save();cx.fillStyle="rgba(8,7,12,.72)";cx.fillRect(0,0,vw,390);cx.textAlign="center";cx.textBaseline="middle";
-  cx.font="700 28px Silkscreen, monospace";cx.fillStyle="#b9b3c8";cx.fillText(L.wrong,vw/2,110);cx.strokeStyle="#ff4a3a";cx.lineWidth=4;cx.beginPath();cx.moveTo(vw/2-80,110);cx.lineTo(vw/2+80,110);cx.stroke();
-  cx.font="700 56px Silkscreen, monospace";const r=L.right,stem=r.slice(0,-1);cx.fillStyle="#fff";const tw=cx.measureText(r).width;cx.textAlign="left";
+  cx.font="700 30px 'Atkinson Hyperlegible', sans-serif";cx.fillStyle="#b9b3c8";cx.fillText(L.wrong,vw/2,110);cx.strokeStyle="#ff4a3a";cx.lineWidth=4;cx.beginPath();cx.moveTo(vw/2-80,110);cx.lineTo(vw/2+80,110);cx.stroke();
+  cx.font="700 60px 'Atkinson Hyperlegible', sans-serif";const r=L.right,stem=r.slice(0,-1);cx.fillStyle="#fff";const tw=cx.measureText(r).width;cx.textAlign="left";
   cx.fillText(stem,vw/2-tw/2,185);cx.fillStyle="#f2d060";cx.fillText(r.slice(-1),vw/2-tw/2+cx.measureText(stem).width,185);
   cx.textAlign="center";cx.font="600 20px 'Work Sans', sans-serif";cx.fillStyle="#f4f1ea";cx.fillText("Verlängere: "+L.hint+"  → du hörst es",vw/2,250);cx.restore();}
 

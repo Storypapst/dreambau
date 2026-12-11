@@ -357,3 +357,13 @@ Composite check: 640×288, three zones, plus the boss in each plate state and sa
 | 3 | The boss's red bottle-cap plates broke the "red only for splatter" rule | Recolour deep red to rusty copper |
 
 Cost of drop 2: 5 calls, about 0.46 USD. Project total: 114 calls, about 5.69 USD.
+
+## Map-session review of drop 1, fixed
+
+| # | Finding | Fix |
+|---|---|---|
+| 1 | `manifest.json` pointed to `bg/*.png`, but the 2× backgrounds are `.webp`, so the integrator would get 404s at 2× | Every entry now has `file` (under `1x/`) and `file2x` (under `2x/`); all listed files are verified to exist |
+| 2 | Purple beetles were low-contrast on noir blue-grey; the bullseyes were tiny at 24 px | Enemies get a warm off-white outer rim around the dark outline (cyan stays the player's); the yellow hit-zone rings are thickened by 2 px at 2× |
+| 3 | The scroller camera may zoom 1.3–1.5× | Checked the 2× paw and boss drawn at 1.5× logical size: sharp, no blur |
+
+The look demo (`play/`) is renamed "Kieselalarm Look-Demo"; the scroller keeps "Kieselalarm Müllstadt". Its letters now show their real case ("Hun_", d/t, "Hunt" → "Hund") in Atkinson Hyperlegible Bold, the scroller's font, instead of the ambiguous pixel font.

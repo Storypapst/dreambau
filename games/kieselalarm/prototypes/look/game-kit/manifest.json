@@ -6,7 +6,8 @@
  "antScreenX": "20% of width",
  "resolutions": {
   "1x": "exact logical sizes, draw 1:1 with nearest-neighbour",
-  "2x": "same layout at twice the pixels: draw into the same logical rectangle (smoothing off) for the HD-pixel look"
+  "2x": "same layout at twice the pixels: draw into the same logical rectangle (smoothing off) for the HD-pixel look",
+  "paths": "file = path under 1x/, file2x = path under 2x/ (2x backgrounds are .webp, everything else .png)"
  },
  "zones": {
   "dusk": "words 1-3",
@@ -26,14 +27,16 @@
     "file": "bg/dusk-sky.png",
     "w": 640,
     "h": 288,
-    "parallax": 0.0
+    "parallax": 0.0,
+    "file2x": "bg/dusk-sky.webp"
    },
    "far": {
     "file": "bg/dusk-far.png",
     "w": 1024,
     "h": 288,
     "parallax": 0.2,
-    "tile": true
+    "tile": true,
+    "file2x": "bg/dusk-far.webp"
    },
    "mid": {
     "file": "bg/dusk-mid.png",
@@ -41,7 +44,8 @@
     "h": 288,
     "parallax": 0.5,
     "tile": true,
-    "note": "transparent above the skyline; open lot at the seam"
+    "note": "transparent above the skyline; open lot at the seam",
+    "file2x": "bg/dusk-mid.webp"
    },
    "ground": {
     "file": "bg/dusk-ground.png",
@@ -49,7 +53,8 @@
     "h": 56,
     "y": 232,
     "parallax": 1.0,
-    "tile": true
+    "tile": true,
+    "file2x": "bg/dusk-ground.webp"
    }
   },
   "noir": {
@@ -57,14 +62,16 @@
     "file": "bg/noir-sky.png",
     "w": 640,
     "h": 288,
-    "parallax": 0.0
+    "parallax": 0.0,
+    "file2x": "bg/noir-sky.webp"
    },
    "far": {
     "file": "bg/noir-far.png",
     "w": 1024,
     "h": 288,
     "parallax": 0.2,
-    "tile": true
+    "tile": true,
+    "file2x": "bg/noir-far.webp"
    },
    "mid": {
     "file": "bg/noir-mid.png",
@@ -72,7 +79,8 @@
     "h": 288,
     "parallax": 0.5,
     "tile": true,
-    "note": "transparent above the skyline; open lot at the seam"
+    "note": "transparent above the skyline; open lot at the seam",
+    "file2x": "bg/noir-mid.webp"
    },
    "ground": {
     "file": "bg/noir-ground.png",
@@ -80,7 +88,8 @@
     "h": 56,
     "y": 232,
     "parallax": 1.0,
-    "tile": true
+    "tile": true,
+    "file2x": "bg/noir-ground.webp"
    }
   },
   "rad": {
@@ -88,14 +97,16 @@
     "file": "bg/rad-sky.png",
     "w": 640,
     "h": 288,
-    "parallax": 0.0
+    "parallax": 0.0,
+    "file2x": "bg/rad-sky.webp"
    },
    "far": {
     "file": "bg/rad-far.png",
     "w": 1024,
     "h": 288,
     "parallax": 0.2,
-    "tile": true
+    "tile": true,
+    "file2x": "bg/rad-far.webp"
    },
    "mid": {
     "file": "bg/rad-mid.png",
@@ -103,7 +114,8 @@
     "h": 288,
     "parallax": 0.5,
     "tile": true,
-    "note": "transparent above the skyline; open lot at the seam"
+    "note": "transparent above the skyline; open lot at the seam",
+    "file2x": "bg/rad-mid.webp"
    },
    "ground": {
     "file": "bg/rad-ground.png",
@@ -111,7 +123,8 @@
     "h": 56,
     "y": 232,
     "parallax": 1.0,
-    "tile": true
+    "tile": true,
+    "file2x": "bg/rad-ground.webp"
    }
   }
  },
@@ -134,7 +147,8 @@
      14,
      22
     ]
-   }
+   },
+   "file2x": "ant/ant-idle.png"
   },
   "ant-run": {
    "file": "ant/ant-run.png",
@@ -154,7 +168,8 @@
      14,
      22
     ]
-   }
+   },
+   "file2x": "ant/ant-run.png"
   },
   "ant-jump": {
    "file": "ant/ant-jump.png",
@@ -174,7 +189,8 @@
      14,
      22
     ]
-   }
+   },
+   "file2x": "ant/ant-jump.png"
   },
   "ant-slide": {
    "file": "ant/ant-slide.png",
@@ -194,7 +210,8 @@
      14,
      10
     ]
-   }
+   },
+   "file2x": "ant/ant-slide.png"
   },
   "ant-throw": {
    "file": "ant/ant-throw.png",
@@ -214,7 +231,8 @@
      14,
      22
     ]
-   }
+   },
+   "file2x": "ant/ant-throw.png"
   },
   "ant-slash": {
    "file": "ant/ant-slash.png",
@@ -234,7 +252,8 @@
      14,
      22
     ]
-   }
+   },
+   "file2x": "ant/ant-slash.png"
   },
   "ant-hurt": {
    "file": "ant/ant-hurt.png",
@@ -254,7 +273,8 @@
      14,
      22
     ]
-   }
+   },
+   "file2x": "ant/ant-hurt.png"
   },
   "ant-death": {
    "file": "ant/ant-death.png",
@@ -274,7 +294,8 @@
      14,
      22
     ]
-   }
+   },
+   "file2x": "ant/ant-death.png"
   },
   "beetle-walk": {
    "file": "enemies/beetle-walk.png",
@@ -293,7 +314,8 @@
      9
     ]
    },
-   "loop": true
+   "loop": true,
+   "file2x": "enemies/beetle-walk.png"
   },
   "spitter-idle": {
    "file": "enemies/spitter-idle.png",
@@ -312,7 +334,8 @@
      9
     ]
    },
-   "loop": true
+   "loop": true,
+   "file2x": "enemies/spitter-idle.png"
   },
   "spitter-telegraph": {
    "file": "enemies/spitter-telegraph.png",
@@ -331,7 +354,8 @@
      9
     ]
    },
-   "loop": false
+   "loop": false,
+   "file2x": "enemies/spitter-telegraph.png"
   },
   "spitter-shoot": {
    "file": "enemies/spitter-shoot.png",
@@ -350,7 +374,8 @@
      9
     ]
    },
-   "loop": false
+   "loop": false,
+   "file2x": "enemies/spitter-shoot.png"
   },
   "chainsaw-walk": {
    "file": "enemies/chainsaw-walk.png",
@@ -369,7 +394,8 @@
      11
     ]
    },
-   "loop": true
+   "loop": true,
+   "file2x": "enemies/chainsaw-walk.png"
   },
   "chainsaw-rev": {
    "file": "enemies/chainsaw-rev.png",
@@ -388,7 +414,8 @@
      11
     ]
    },
-   "loop": true
+   "loop": true,
+   "file2x": "enemies/chainsaw-rev.png"
   },
   "chainsaw-charge": {
    "file": "enemies/chainsaw-charge.png",
@@ -407,7 +434,8 @@
      11
     ]
    },
-   "loop": true
+   "loop": true,
+   "file2x": "enemies/chainsaw-charge.png"
   },
   "chainsaw-top": {
    "file": "enemies/chainsaw-top.png",
@@ -420,7 +448,8 @@
     17
    ],
    "hitbox": null,
-   "loop": false
+   "loop": false,
+   "file2x": "enemies/chainsaw-top.png"
   },
   "chainsaw-bottom": {
    "file": "enemies/chainsaw-bottom.png",
@@ -433,7 +462,8 @@
     17
    ],
    "hitbox": null,
-   "loop": false
+   "loop": false,
+   "file2x": "enemies/chainsaw-bottom.png"
   },
   "bee-fly": {
    "file": "enemies/bee-fly.png",
@@ -453,7 +483,8 @@
     ]
    },
    "loop": true,
-   "note": "anchor is the centre (flyer)"
+   "note": "anchor is the centre (flyer)",
+   "file2x": "enemies/bee-fly.png"
   },
   "glob": {
    "file": "enemies/glob.png",
@@ -472,7 +503,8 @@
      4
     ]
    },
-   "loop": false
+   "loop": false,
+   "file2x": "enemies/glob.png"
   },
   "power-hund": {
    "file": "powers/power-hund.png",
@@ -494,7 +526,8 @@
    },
    "loop": false,
    "word": "Hund",
-   "note": "drop from above, frame 2 = contact, frame 3 = dust impact; add the golden word banner in code"
+   "note": "drop from above, frame 2 = contact, frame 3 = dust impact; add the golden word banner in code",
+   "file2x": "powers/power-hund.png"
   },
   "boss-idle": {
    "file": "boss/boss-idle.png",
@@ -514,7 +547,8 @@
      130,
      80
     ]
-   }
+   },
+   "file2x": "boss/boss-idle.png"
   },
   "boss-telegraph": {
    "file": "boss/boss-telegraph.png",
@@ -534,7 +568,8 @@
      130,
      80
     ]
-   }
+   },
+   "file2x": "boss/boss-telegraph.png"
   },
   "boss-slam": {
    "file": "boss/boss-slam.png",
@@ -554,7 +589,8 @@
      130,
      80
     ]
-   }
+   },
+   "file2x": "boss/boss-slam.png"
   },
   "boss-stunned": {
    "file": "boss/boss-stunned.png",
@@ -575,7 +611,8 @@
      80
     ]
    },
-   "note": "open / stunned: weak spots exposed"
+   "note": "open / stunned: weak spots exposed",
+   "file2x": "boss/boss-stunned.png"
   },
   "boss-plates": {
    "file": "boss/boss-plates.png",
@@ -596,7 +633,8 @@
      80
     ]
    },
-   "note": "state index = plates broken (0 intact, 1, 2, 3 all broken); use as idle pose for that state"
+   "note": "state index = plates broken (0 intact, 1, 2, 3 all broken); use as idle pose for that state",
+   "file2x": "boss/boss-plates.png"
   },
   "boss-defeated": {
    "file": "boss/boss-defeated.png",
@@ -608,7 +646,8 @@
     80,
     119
    ],
-   "loop": false
+   "loop": false,
+   "file2x": "boss/boss-defeated.png"
   },
   "bottlecap": {
    "file": "obstacles/bottlecap.png",
@@ -628,7 +667,8 @@
      14,
      11
     ]
-   }
+   },
+   "file2x": "obstacles/bottlecap.png"
   },
   "thornwire": {
    "file": "obstacles/thornwire.png",
@@ -649,7 +689,8 @@
      40
     ]
    },
-   "note": "hangs from above: anchor is the top centre; slide under it"
+   "note": "hangs from above: anchor is the top centre; slide under it",
+   "file2x": "obstacles/thornwire.png"
   },
   "campfire": {
    "file": "obstacles/campfire.png",
@@ -661,7 +702,8 @@
     32,
     47
    ],
-   "loop": true
+   "loop": true,
+   "file2x": "obstacles/campfire.png"
   },
   "power-rad": {
    "file": "powers/power-rad.png",
@@ -684,7 +726,8 @@
    },
    "word": "Rad",
    "motion": "roll",
-   "note": "rotate in code while rolling left to right"
+   "note": "rotate in code while rolling left to right",
+   "file2x": "powers/power-rad.png"
   },
   "power-baeume": {
    "file": "powers/power-baeume.png",
@@ -706,7 +749,8 @@
     ]
    },
    "word": "B\u00e4ume",
-   "motion": "grow"
+   "motion": "grow",
+   "file2x": "powers/power-baeume.png"
   },
   "power-vogel": {
    "file": "powers/power-vogel.png",
@@ -728,7 +772,8 @@
     ]
    },
    "word": "Vogel",
-   "motion": "swoop"
+   "motion": "swoop",
+   "file2x": "powers/power-vogel.png"
   },
   "power-fuss": {
    "file": "powers/power-fuss.png",
@@ -750,7 +795,8 @@
     ]
    },
    "word": "Fu\u00df",
-   "motion": "stomp"
+   "motion": "stomp",
+   "file2x": "powers/power-fuss.png"
   },
   "power-maeuse": {
    "file": "powers/power-maeuse.png",
@@ -772,7 +818,8 @@
     ]
    },
    "word": "M\u00e4use",
-   "motion": "roll"
+   "motion": "roll",
+   "file2x": "powers/power-maeuse.png"
   },
   "power-haende": {
    "file": "powers/power-haende.png",
@@ -794,7 +841,8 @@
     ]
    },
    "word": "H\u00e4nde",
-   "motion": "swoop"
+   "motion": "swoop",
+   "file2x": "powers/power-haende.png"
   },
   "power-hand": {
    "file": "powers/power-hand.png",
@@ -816,7 +864,8 @@
     ]
    },
    "word": "Hand",
-   "motion": "swoop"
+   "motion": "swoop",
+   "file2x": "powers/power-hand.png"
   },
   "power-wald": {
    "file": "powers/power-wald.png",
@@ -838,7 +887,8 @@
     ]
    },
    "word": "Wald",
-   "motion": "grow"
+   "motion": "grow",
+   "file2x": "powers/power-wald.png"
   },
   "power-kind": {
    "file": "powers/power-kind.png",
@@ -861,7 +911,8 @@
    },
    "word": "Kind",
    "motion": "flash",
-   "note": "soap bubbles: kind, never a person hurting someone"
+   "note": "soap bubbles: kind, never a person hurting someone",
+   "file2x": "powers/power-kind.png"
   },
   "power-brot": {
    "file": "powers/power-brot.png",
@@ -883,7 +934,8 @@
     ]
    },
    "word": "Brot",
-   "motion": "stomp"
+   "motion": "stomp",
+   "file2x": "powers/power-brot.png"
   },
   "power-berg": {
    "file": "powers/power-berg.png",
@@ -905,7 +957,8 @@
     ]
    },
    "word": "Berg",
-   "motion": "roll"
+   "motion": "roll",
+   "file2x": "powers/power-berg.png"
   },
   "power-tag": {
    "file": "powers/power-tag.png",
@@ -927,7 +980,8 @@
     ]
    },
    "word": "Tag",
-   "motion": "flash"
+   "motion": "flash",
+   "file2x": "powers/power-tag.png"
   },
   "power-weg": {
    "file": "powers/power-weg.png",
@@ -949,7 +1003,8 @@
     ]
    },
    "word": "Weg",
-   "motion": "roll"
+   "motion": "roll",
+   "file2x": "powers/power-weg.png"
   },
   "power-korb": {
    "file": "powers/power-korb.png",
@@ -971,7 +1026,8 @@
     ]
    },
    "word": "Korb",
-   "motion": "stomp"
+   "motion": "stomp",
+   "file2x": "powers/power-korb.png"
   },
   "power-gelb": {
    "file": "powers/power-gelb.png",
@@ -993,7 +1049,8 @@
     ]
    },
    "word": "gelb",
-   "motion": "flash"
+   "motion": "flash",
+   "file2x": "powers/power-gelb.png"
   },
   "power-vater": {
    "file": "powers/power-vater.png",
@@ -1016,7 +1073,8 @@
    },
    "word": "Vater",
    "motion": "stomp",
-   "note": "comic slipper, never cruel"
+   "note": "comic slipper, never cruel",
+   "file2x": "powers/power-vater.png"
   },
   "power-gruss": {
    "file": "powers/power-gruss.png",
@@ -1038,7 +1096,8 @@
     ]
    },
    "word": "Gru\u00df",
-   "motion": "flash"
+   "motion": "flash",
+   "file2x": "powers/power-gruss.png"
   },
   "fx-splat-decal": {
    "file": "fx/fx-splat-decal.png",
@@ -1051,7 +1110,8 @@
     9
    ],
    "loop": false,
-   "note": "default: 6 variants, pick one at random; stays on the road"
+   "note": "default: 6 variants, pick one at random; stays on the road",
+   "file2x": "fx/fx-splat-decal.png"
   },
   "fx-splat-burst": {
    "file": "fx/fx-splat-burst.png",
@@ -1064,7 +1124,8 @@
     16
    ],
    "loop": false,
-   "note": "default: hit burst, centre anchor"
+   "note": "default: hit burst, centre anchor",
+   "file2x": "fx/fx-splat-burst.png"
   },
   "fx-goo-decal": {
    "file": "fx/fx-goo-decal.png",
@@ -1077,7 +1138,8 @@
     9
    ],
    "loop": false,
-   "note": "green mode (no blood): 6 variants, pick one at random; stays on the road"
+   "note": "green mode (no blood): 6 variants, pick one at random; stays on the road",
+   "file2x": "fx/fx-goo-decal.png"
   },
   "fx-goo-burst": {
    "file": "fx/fx-goo-burst.png",
@@ -1090,7 +1152,8 @@
     16
    ],
    "loop": false,
-   "note": "green mode (no blood): hit burst, centre anchor"
+   "note": "green mode (no blood): hit burst, centre anchor",
+   "file2x": "fx/fx-goo-burst.png"
   },
   "fx-dust-decal": {
    "file": "fx/fx-dust-decal.png",
@@ -1103,7 +1166,8 @@
     9
    ],
    "loop": false,
-   "note": "blood off: 6 variants, pick one at random; stays on the road"
+   "note": "blood off: 6 variants, pick one at random; stays on the road",
+   "file2x": "fx/fx-dust-decal.png"
   },
   "fx-dust-burst": {
    "file": "fx/fx-dust-burst.png",
@@ -1116,7 +1180,8 @@
     16
    ],
    "loop": false,
-   "note": "blood off: hit burst, centre anchor"
+   "note": "blood off: hit burst, centre anchor",
+   "file2x": "fx/fx-dust-burst.png"
   },
   "fx-hitflash": {
    "file": "fx/fx-hitflash.png",
@@ -1128,7 +1193,8 @@
     8,
     8
    ],
-   "loop": false
+   "loop": false,
+   "file2x": "fx/fx-hitflash.png"
   },
   "letter-pebble": {
    "file": "fx/letter-pebble.png",
@@ -1148,7 +1214,8 @@
      9
     ]
    },
-   "note": "grey stone with gold rim and dark outline; draw the letter in white with a dark 1px outline on top"
+   "note": "grey stone with gold rim and dark outline; draw the letter in white with a dark 1px outline on top",
+   "file2x": "fx/letter-pebble.png"
   },
   "letter-tile": {
    "file": "fx/letter-tile.png",
@@ -1168,7 +1235,8 @@
      13
     ]
    },
-   "note": "teal hex with gold rim; white letter with dark outline on top"
+   "note": "teal hex with gold rim; white letter with dark outline on top",
+   "file2x": "fx/letter-tile.png"
   }
  },
  "notes": [
@@ -1179,6 +1247,7 @@
   "Boss: boss-plates frame index = plates broken (0..3). Armour plates are rusty copper, not red.",
   "Obstacles carry a pale outer rim so they read on brown ground and busy houses.",
   "Word powers: rect hitbox = whole frame; 'motion' says how the prototype archetype moves it (stomp, roll, swoop, grow, flash).",
-  "FX: splat (default), goo (green mode), dust (blood off) as decals and bursts; letter-pebble and letter-tile are bases, the game draws the letter."
+  "FX: splat (default), goo (green mode), dust (blood off) as decals and bursts; letter-pebble and letter-tile are bases, the game draws the letter.",
+  "Enemies carry a dark outline plus a warm off-white rim; beetle hit zones are thickened. The power-hund paw itself has no rim."
  ]
 }
