@@ -1,0 +1,20 @@
+[
+ ["Hund",3,"t","Sprich die Mehrzahl „Hunde“. Jetzt hörst du das d."],
+ ["Hand",3,"t","Sprich die Mehrzahl „Hände“. Jetzt hörst du das d."],
+ ["Wald",3,"t","Viele „Wälder“: da hörst du das d."],
+ ["Kind",3,"t","In „Kinder“ hörst du das d."],
+ ["Rad",2,"t","Bei „Räder“ hörst du das d."],
+ ["Brot",3,"d","Bei „Brote“ hörst du das t."],
+ ["Berg",3,"k","Viele „Berge“: dort hörst du das g."],
+ ["Tag",2,"k","Häng ein e an. In „Tage“ hörst du das g."],
+ ["Weg",2,"k","Sag „viele Wege“. So findest du das g."],
+ ["Korb",3,"p","Bei „Körbe“ hörst du das b."],
+ ["gelb",3,"p","Sprich „die gelbe Sonne“. Da hörst du das b."],
+ ["Vogel",0,"F","Vogel schreibt man vorne mit V, wie Vater."],
+ ["Vater",0,"F","Vater beginnt mit V, wie Vogel."],
+ ["Hände",1,"e","Eine Hand, viele Hände: aus a wird ä."],
+ ["Bäume",1,"e","Ein Baum, viele Bäume: aus au wird äu."],
+ ["Mäuse",1,"e","Eine Maus, viele Mäuse: aus au wird äu."],
+ ["Fuß",2,"s","Nach dem langen u schreibst du ß."],
+ ["Gruß",3,"s","Nach dem langen u schreibst du ß."]
+]
