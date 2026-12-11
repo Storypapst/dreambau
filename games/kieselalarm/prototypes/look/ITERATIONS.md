@@ -229,3 +229,14 @@ Verdict:
 - Recommendation: the rig for locomotion and weapons; AI single poses for expressive moments (hit, victory, the paw).
 
 Cost: 91 calls in total, about 3.99 USD. Round 3 cost 1.33 USD of the extra 5 USD allowed.
+
+## Rule: no real brands (added 11 Dec 2026)
+
+The first dusk frame showed a readable real cola logo on a can. That is an App Store and trademark risk. Rule for every further frame and asset:
+
+- No real brand names, logos or trademark lettering anywhere.
+- Cans and boxes carry invented labels ("KIESEL-KOLA", "SPRITZ") or are plain rust.
+
+The rule is now part of `prompts/v3/scene.txt` and `prompts/v3/cast.txt`. The dusk frame was fixed with one NB3 edit (`prompts/v3/nobrand.txt` → `v3-r5-a-nobrand-nb3e`, 0.06 USD); `frames/round3/trash-dusk.png` is the fixed version. The noir and radiation frames were checked and show no legible brand.
+
+Cost: 92 calls, about 4.05 USD in total.

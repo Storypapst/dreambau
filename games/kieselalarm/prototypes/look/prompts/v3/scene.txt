@@ -10,3 +10,5 @@ SCENE, left to right:
 - Along the ground: a trail of small golden bread crumbs and two floating letter tiles "D" and "T" in teal hexagons with gold rims.
 - HUD: thin bar on top: left a word slot "HUN_" , right a timer "0:54" and three small hearts. No other text.
 Colour rule: bright cyan only on the ant and its shots, hot pink only on enemy shots, red only for splatter, gold and teal for crumbs and letters.
+
+NO REAL BRANDS: no real brand names, logos or trademark lettering anywhere; cans and boxes carry invented labels ("KIESEL-KOLA", "SPRITZ") or plain rust.

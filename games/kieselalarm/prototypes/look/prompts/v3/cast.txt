@@ -9,3 +9,5 @@ Game character reference sheet for a SIDE-SCROLLING pixel-art action game (side 
 7. DEFEATED BEETLE: flipped on its back with X-eyes and tongue out in a big cartoon splat of bright ketchup-red comic ink with droplets, slapstick, never gory.
 
 STYLE: hi-bit HD pixel art, crisp visible pixels, 1-pixel dark outlines, limited palette. Cartoonish and funny, for children and teens.
+
+NO REAL BRANDS: no real brand names, logos or trademark lettering anywhere; cans and boxes carry invented labels ("KIESEL-KOLA", "SPRITZ") or plain rust.
