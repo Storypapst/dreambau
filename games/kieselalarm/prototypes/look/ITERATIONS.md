@@ -240,3 +240,34 @@ The first dusk frame showed a readable real cola logo on a can. That is an App S
 The rule is now part of `prompts/v3/scene.txt` and `prompts/v3/cast.txt`. The dusk frame was fixed with one NB3 edit (`prompts/v3/nobrand.txt` → `v3-r5-a-nobrand-nb3e`, 0.06 USD); `frames/round3/trash-dusk.png` is the fixed version. The noir and radiation frames were checked and show no legible brand.
 
 Cost: 92 calls, about 4.05 USD in total.
+
+---
+
+# Round 4: playable look prototype (11 Dec 2026)
+
+Frank accepted the proposal (dusk → rainy noir → radiation zone with the boss; the rig for locomotion and weapons, AI single poses for expressive moments). He asked for something he can run, because he "could not find an executable file".
+
+**Play it:** https://claude.ai/artifact/6qHFCdmTZNK73nNg5sLfed. The source is `play/index.html` with `play/assets/`; it is one HTML canvas file.
+
+Assets, 4 calls for 0.32 USD:
+
+- `v4-bg-dusk`: a 4:1 panorama with no characters and a flat running path. `v4-bg-noir` and `v4-bg-rad` are single-ref NB3 edits of it. They stay pixel-aligned, so the game crossfades between the three lighting states.
+- `v4-enemies`: a 4 × 3 sprite sheet on magenta, with the cast sheet as the reference.
+  - NB3 drew the enemies facing right; `tools/cut_assets.py` flips them.
+  - It also drew the chainsaw ants red again; the script recolours them to copper-brown (hue shift on reddish pixels only).
+- The hero comes from the round 3 parts sheet. In the browser rig, each leg is split at 48% into a thigh and a shin, which gives two-bone legs with a knee. The far legs are pre-darkened, and a front leg serves as the arm that holds the sword.
+
+What the slice shows:
+
+- auto-run; tap the left half to jump, tap the right half to swing the sword, or throw a pebble when nothing is in reach;
+- beetles spit pink globs (jump over them or deflect them with the sword); chainsaw ants split in two halves with an ink fountain;
+- red decals stay on the road; the police bee follows with a flashing siren;
+- the lighting goes dusk (0–40 s) → rainy noir with rain (40–80 s) → radiation zone with green motes (from 80 s) and the boss; the phase pills jump straight to a light;
+- the word mechanic: two tiles carry the missing final letter.
+  - The right one calls the dog paw, which flattens every enemy on screen; the banner shows the word.
+  - The wrong one pauses the game: the wrong form small and crossed out, the right form large with the letter in gold, and the Verlängern hint ("Hun·de"). This follows the #149 research.
+- The boss takes "tink" from the sword and pebbles; only the paw hurts it. Three words win the round. Hearts run out → "Erwischt!" and a restart.
+
+This is a look-and-feel slice, not the wave design (#132), the weapon crate (#133) or the word bombs (#136).
+
+Total cost: 96 calls, about 4.38 USD.
