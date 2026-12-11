@@ -26,6 +26,7 @@ async function play(kind, cap, opt = {}) {
   const shots = {}; const shot = async (k, c = true) => { if (!opt.perf && c && !shots[k]) { shots[k] = 1; await page.screenshot({ path: path.join(OUT, kind + '-' + k + '.png') }); } };
   await tapEl('#startBtn');
   if (opt.perf) await page.evaluate(() => { window.__inPlay = true; window.__slow = {}; for (const n of ['beginWord', 'renderLock', 'say', 'pumpVoices', 'spawnLetters', 'startGame', 'unlock', 'decodeVoices', 'update', 'render', 'startPower', 'bossPlate', 'finishWord', 'wordRight', 'showFix', 'startBreather', 'restStep', 'killEnemy', 'splat', 'startBoss']) { const f = window[n]; if (typeof f !== 'function') continue; window[n] = function () { const t = performance.now(); const r = f.apply(this, arguments); const d = performance.now() - t; if (d > 12) { const o = window.__slow[n] = window.__slow[n] || []; if (o.length < 8) o.push(Math.round(d)); } return r; }; } });
+  const ov = { checks: 0, bad: 0, min: 1 }; const chk = { bannerOverlap: 0, lettersInFix: 0, redMax: 0, redOver: 0, redSamples: 0, lastRed: 0 };
   const t0 = Date.now(); let decided = {}; let lastAct = 0, lastLetter = 0, wordSeen = {}; let s;
   while (Date.now() - t0 < cap * 1000) {
     s = await page.evaluate(() => window.__kw.snap());
@@ -56,6 +57,9 @@ async function play(kind, cap, opt = {}) {
     if (s.state === 'boss') await shot('boss', s.en.some(e => e.t === 'boss' && e.st !== 'enter'));
     if (s.en.length >= 5) await shot('action');
     if (s.cur && s.lt.length) await shot(s.cur.k === 'q' ? 'quick' : 'whole');
+    { const L = s.lt; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const d = Math.hypot(L[i].x - L[j].x, L[i].y - L[j].y) * s.K, tile = 2 * 13 * s.K * Math.max(L[i].sz || 1, L[j].sz || 1) + 2; ov.checks++; if (d < tile - 0.5) { ov.bad++; ov.min = Math.min(ov.min, d / tile); if ((ov.ex = ov.ex || []).length < 5) ov.ex.push({ st: s.state, k: s.cur && s.cur.k, w: s.cur && s.cur.w, L: L.map(l => [l.ch, Math.round(l.x - s.camX), Math.round(l.y), l.sz]) }); } } }
+    { const B = s.chk.boxes; for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) { const a = B[i], b = B[j]; if (a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3]) { chk.bannerOverlap++; if ((chk.ex = chk.ex || []).length < 3) chk.ex.push(B); } } chk.lettersInFix = s.chk.lettersInFix; }
+    if (Date.now() - chk.lastRed > 900) { chk.lastRed = Date.now(); const f = await page.evaluate(() => { const c = document.getElementById('cv'), x = c.getContext('2d'), d = x.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 110 && d[i] > d[i + 1] + 60 && d[i] > d[i + 2] + 60) n++; return n / (d.length / 4); }); chk.redMax = Math.max(chk.redMax, f); chk.redSamples++; if (f > 0.4) chk.redOver++; }
     const now = Date.now(), A = s.A;
     // ---- words
     if (s.cur && kind !== 'ignorer') {
@@ -66,7 +70,7 @@ async function play(kind, cap, opt = {}) {
       if (now - wordSeen[key] > 700 && now - lastLetter > 300 && vis.length) {
         let pick = null;
         if (s.cur.k === 'q') pick = vis.find(l => decided[key] ? l.ok : !l.ok);
-        else pick = decided[key] ? vis.find(l => l.ch === s.cur.next && !l.dist) : (s.cur.pos >= 1 ? vis.find(l => l.dist) : vis.find(l => l.ch === s.cur.next && !l.dist));
+        else pick = decided[key] ? vis.find(l => l.ch === s.cur.next && !l.dist) : ((s.cur.pos >= 1 && vis.find(l => l.dist)) || vis.find(l => l.ch === s.cur.next && !l.dist));
         if (pick) { lastLetter = now; await tapXY(cx(pick.x), cy(pick.y)); await sleep(30); continue; }
       }
     }
@@ -89,7 +93,7 @@ async function play(kind, cap, opt = {}) {
   s = await page.evaluate(() => window.__kw.snap()); const fr = await page.evaluate(() => window.__kw.frames()); const longs = opt.perf ? await page.evaluate(() => ({ L: window.__long, ev: window.__ev || [], slow: window.__slow })) : null;
   await browser.close();
   const M = s.M;
-  return { kind, state: s.state, result: M.result || (s.state === 'boss' ? 'boss not beaten' : s.state), time: +M.wall.toFixed(1), active: +M.t.toFixed(1), deathsBeforeBoss: M.deathsBeforeBoss, bossTTK: M.bossTTK ? +M.bossTTK.toFixed(1) : null, plates: s.plates, deaths: M.deaths, words: M.words, firstTry: M.firstTry, wrong: M.wrong, skipped: M.skipped, returns: M.returns, powers: M.powers, kills: M.kills, hits: M.dmg, hitBy: M.hitBy, breathers: M.breathers, frames: fr, loadMs, longTasks: longs, errors };
+  return { kind, state: s.state, result: M.result || (s.state === 'boss' ? 'boss not beaten' : s.state), time: +M.wall.toFixed(1), active: +M.t.toFixed(1), deathsBeforeBoss: M.deathsBeforeBoss, bossTTK: M.bossTTK ? +M.bossTTK.toFixed(1) : null, plates: s.plates, deaths: M.deaths, words: M.words, firstTry: M.firstTry, wrong: M.wrong, skipped: M.skipped, returns: M.returns, powers: M.powers, kills: M.kills, hits: M.dmg, hitBy: M.hitBy, breathers: M.breathers, frames: fr, loadMs, longTasks: longs, letterOverlap: ov, checks: { ...chk, redMax: +chk.redMax.toFixed(3) }, errors };
 }
 (async () => {
   if (process.argv.includes('perf')) { const r = await play('speller', 260, { perf: true }); fs.writeFileSync(path.join(OUT, 'perf.json'), JSON.stringify(r, null, 1)); console.log(JSON.stringify({ result: r.result, time: r.time, loadMs: r.loadMs, frames: r.frames, longTasks: r.longTasks, errors: r.errors })); return; }

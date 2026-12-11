@@ -128,3 +128,45 @@ Returns (last two bot runs): 36 after 2 words, none after 1. No console errors. 
 
 Still open: one long task of 54–60 ms per throttled run, at the start tap (the "no long task
 > 50 ms" point is not strictly met).
+
+## Round 4: stronger zoom and the map session's review (35f537c)
+
+Map session decision: the long task at the start tap is accepted; performance work stops here.
+Measured from the map session's screenshots, the ant was still only ~9 % of the screen height at 288
+and the action a thin strip at the bottom. Target: ant ≥ 16–18 %, beetles ≥ 10 %, boss ≥ 35 %,
+ground near 85 % of the height, at least 1.5 s of visible run-ahead.
+
+Changes:
+- Logical height 180 (was 210; 288 originally), ground line at 85 % of the screen, ant at 14 %
+  from the left edge (run-ahead about 5 s at run speed). Kit 1x drawn nearest-neighbour.
+- Boss stands partly off the right edge on narrow screens; boss-fight letters use a grid of free
+  cells (left of and above the boss, under the word lock) with room for their bobbing, shrinking
+  the tiles until all fit; on very narrow screens they may cover the boss but never each other.
+  Boss-fight letters no longer drift. A boss-fight word now times out after 25 s (it is skipped and
+  comes back), because without drift a stuck child would otherwise never get past it.
+- Hurt flash is an edge vignette on the outer 15 % bands only; the inner 70 % stays untinted
+  (measured: centre colour unchanged), plus the ant's white blink.
+- All floating words and banners ("DER MÜLLKÖNIG!", "WISCH HOCH: SPRINGEN!", "AUA", comic words)
+  are drawn crisp in Atkinson Hyperlegible on the overlay. Banners share one slot under the word
+  lock and wait while a word-power title is shown.
+- World letters are not drawn while the correction screen is open.
+
+New bot assertions (every poll): pairwise distance of live letter tiles ≥ tile size; banner and
+power-title boxes never overlap; no world letter drawn during the correction; red-tinted pixels
+≤ 40 % of the frame (sampled about once a second from the game canvas).
+
+The first run with the assertions found 1–2 % of polls with touching boss-fight tiles (bobbing
+inside cells of exactly tile size) and 30–50 banner overlaps (a banner already showing when a power
+started). Both fixed; then the guessers got stuck at the boss because a word without drift never
+timed out, hence the 25 s timeout.
+
+| Bot | Result | Time | Boss | Deaths (before boss) | Tile overlaps | Banner overlaps | Letters in correction | Red max |
+|---|---|---|---|---|---|---|---|---|
+| speller | won | 2:38 | 24 s | 0 | 0 / 4208 | 0 | 0 | 15 % |
+| ignorer | boss not beaten (7:00) | – | – | 2 (0) | 0 / 61484 | 0 | 0 | 17 % |
+| guesser | won | 3:08 | 65 s | 0 | 0 / 5113 | 0 | 0 | 14 % |
+| guesser | won | 5:12 | 94 s | 1 (1) | 0 / 3731 | 0 | 0 | 16 % |
+
+Returns: 24 after 2 words, 1 after 1. No console errors. Perf (iPhone 15 landscape, CPU ×4):
+load 1.9 s, page 2.5 MB, frame work p50 2.3 ms, p95 4.7 ms; long tasks 50 and 69 ms (accepted).
+Contact sheets: `shots/contact-iphone15.png`, `shots/contact-iphoneSE.png`, `shots/contact-ipad.png`.

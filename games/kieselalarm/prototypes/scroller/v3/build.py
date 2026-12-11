@@ -33,7 +33,7 @@ if os.path.exists(os.path.join(kd,'manifest.json')):
     for z,ls in man['backgrounds'].items():
         for k,m in ls.items():L[z+'_'+k]={'src':uri2(m),'w':m['w'],'h':m['h'],'y':m.get('y',0),'par':m.get('parallax',0)}
     kit=json.dumps({'res':RES,'groundY':man.get('groundY',248),'assets':A,'layers':L})
-LHV=os.environ.get('LH','210')
+LHV=os.environ.get('LH','180')
 out=src.replace('/*ART*/','const KIT_LH='+LHV+';\n'+rd('art.js').replace('/*KIT*/null',kit)).replace('/*RENDER*/',rd('render.js')).replace('/*FONT*/',font).replace('/*HELPERS*/',helpers).replace('/*BOSSDRAW*/',boss).replace('/*AUDIO*/',audio).replace('/*VOICE*/{}',json.dumps(voice,ensure_ascii=False))
 open(os.path.join(here,'index.html'),'w',encoding='utf-8').write(out)
 print('index.html',len(out)//1024,'KB, kit',('look '+str(RES)+'x' if kit!='null' else 'placeholders'))

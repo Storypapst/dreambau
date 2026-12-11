@@ -3,17 +3,19 @@
 // ======================================================================
 const K=1.26;let RES=1;const LH=+(new URLSearchParams(location.search).get('lh')||(typeof KIT_LH!=='undefined'?KIT_LH:288));// canvas pixels per logical pixel (2 with the HD kit)
 const tx=document.getElementById('tx');let D=null;const DB={x:0,y:0,w:0,h:0},DN={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};function mark(x,y,w,h){if(x<DN.x0)DN.x0=x;if(y<DN.y0)DN.y0=y;if(x+w>DN.x1)DN.x1=x+w;if(y+h>DN.y1)DN.y1=y+h}
-let low,g,W=480,H=230,WS=600,HS=288,S=4,DPR=1,SAFE={t:0,r:0,b:0,l:0},stageRect={left:0,top:0,width:1,height:1},GY=196,GYS=248,vign=null;
+let hurtV=null;let low,g,W=480,H=230,WS=600,HS=288,S=4,DPR=1,SAFE={t:0,r:0,b:0,l:0},stageRect={left:0,top:0,width:1,height:1},GY=196,GYS=248,vign=null;
 function resize(){
   DPR=Math.min(3,window.devicePixelRatio||1);stageRect=stage.getBoundingClientRect();
   const devW=Math.round(stageRect.width*DPR),devH=Math.round(stageRect.height*DPR);
   S=Math.max(1,Math.round(devH/LH));HS=Math.ceil(devH/S);WS=Math.ceil(devW/S);
   cv.width=(WS+2)*RES;cv.height=(HS+2)*RES;cv.style.width=((WS+2)*S/DPR)+'px';cv.style.height=((HS+2)*S/DPR)+'px';low=cv;g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.setTransform(RES,0,0,RES,0,0);
   tx.width=devW;tx.height=devH;D=tx.getContext('2d');DB.x=0;DB.y=0;DB.w=devW;DB.h=devH;
-  GYS=HS-40;W=WS/K;H=HS/K;GY=GYS/K;
+  GYS=Math.round(HS*.85);W=WS/K;H=HS/K;GY=GYS/K;
   const cs=getComputedStyle(document.getElementById('safe')),k=DPR/S;
   SAFE={t:(parseFloat(cs.paddingTop)||0)*k,r:(parseFloat(cs.paddingRight)||0)*k,b:(parseFloat(cs.paddingBottom)||0)*k,l:(parseFloat(cs.paddingLeft)||0)*k};
   let vx;const vw=WS+2,vh=HS+2;[vign,vx]=mk(vw,vh);const vg=vx.createRadialGradient(vw*.32,vh*.72,vh*.3,vw*.5,vh*.5,vw*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,8,.5)');vx.fillStyle=vg;vx.fillRect(0,0,vw,vh);
+  let hx;[hurtV,hx]=mk(vw,vh);// red only on the outer 15 % edge bands; the inner 70 % stays untinted
+  for(const[x0,y0,x1,y1,w,h,x,y]of[[0,0,vw*.15,0,vw*.15,vh,0,0],[vw,0,vw*.85,0,vw*.15,vh,vw*.85,0],[0,0,0,vh*.15,vw,vh*.15,0,0],[0,vh,0,vh*.85,vw,vh*.15,0,vh*.85]]){const gr=hx.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,'rgba(232,32,44,.85)');gr.addColorStop(1,'rgba(232,32,44,0)');hx.fillStyle=gr;hx.fillRect(x,y,w,h)}
   if(typeof A!=='undefined'&&!A.air)A.y=GY;
 }
 const sx=wx=>Math.round((wx-camX)*K), sy=wy=>Math.round(wy*K);

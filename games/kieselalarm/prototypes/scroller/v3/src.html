@@ -193,7 +193,7 @@ const EN=poolOf(80,()=>({t:'',x:0,y:0,vx:0,vy:0,hp:0,max:0,r:8,face:-1,a:0,st:''
 const PB=poolOf(60,()=>({x:0,y:0,vx:0,vy:0,life:0}));
 const EB=poolOf(60,()=>({x:0,y:0,vx:0,vy:0,life:0}));
 const PT=poolOf(700,()=>({k:0,x:0,y:0,vx:0,vy:0,life:0,max:0,col:'',s:1,b:0}));
-const FL=poolOf(40,()=>({x:0,y:0,vy:0,life:0,max:0,str:'',col:'',sc:1}));
+const FL=poolOf(40,()=>({x:0,y:0,vy:0,life:0,max:0,str:'',col:'',sc:1,ban:false}));
 const LT=poolOf(12,()=>({sz:1,ch:'',x:0,y:0,base:0,vx:0,ph:0,ok:false,taken:false,fly:0,fx:0,fy:0,dist:false}));
 const OB=poolOf(20,()=>({k:'',x:0,w:0,hit:false}));
 const SW=poolOf(4,()=>({x:0,v:0,life:0,hit:false}));
@@ -251,7 +251,8 @@ function spawnLetters(){
     const letters=[...w].map(ch=>({ch,dist:false}));const help=(M.streakWrong||0)>=2;if(!help)letters.push({ch:info.wrong,dist:true});
     if(w.length>3&&!help){let r=ALPH[Math.random()*ALPH.length|0];while(w.toLowerCase().includes(r))r=ALPH[Math.random()*ALPH.length|0];letters.push({ch:r,dist:true})}
     for(let i=letters.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[letters[i],letters[j]]=[letters[j],letters[i]]}
-    letters.forEach((o,i)=>{const l=take(LT);if(!l)return;l.sz=1;l.ch=o.ch;l.dist=o.dist;l.ok=false;if(boss){l.sz=.82;const av=Math.max(60,bossLeft()-x0-6),topW=(lockBottom()+14)/K,rowsFit=Math.max(1,Math.floor((GY-30-topW)/25)+1),cols=Math.max(2,Math.min(letters.length,Math.max(Math.ceil(letters.length/rowsFit),Math.floor(av/26))));l.x=x0+(i%cols)*(av/cols);l.base=Math.max(topW,GY-30-Math.floor(i/cols)*25)}else{l.x=x0+i*36+rnd(-4,4);l.base=Math.max((lockBottom()+16)/K,GY-34-(i%3)*22-rnd(0,6))}l.y=l.base;l.vx=0;l.ph=Math.random()*6;l.taken=false;l.fly=0});
+    if(boss)bossSlots(letters.length);
+    letters.forEach((o,i)=>{const l=take(LT);if(!l)return;l.sz=1;l.ch=o.ch;l.dist=o.dist;l.ok=false;if(boss){const sl=SLOTS[i]||SLOTS[SLOTS.length-1];l.sz=SLOTS.sz;l.x=sl.x;l.base=sl.y}else{l.x=x0+i*36+rnd(-4,4);l.base=Math.max((lockBottom()+16)/K,GY-34-(i%3)*22-rnd(0,6))}l.y=l.base;l.vx=0;l.ph=Math.random()*6;l.taken=false;l.fly=0});
   }
 }
 function renderLock(){
@@ -411,7 +412,12 @@ function drawPower(){
 // ======================================================================
 // Effects
 // ======================================================================
-function floater(x,y,str,col,sc,life){if(sc>1&&col==='#ffffff'){let n=0;for(const o of FL)if(o.on&&o.sc>1)n++;if(n>=2)return}const f=take(FL);if(!f)return;f.x=x;f.y=y;f.vy=-18;f.life=f.max=life||.8;f.str=str;f.col=col;f.sc=sc||1}
+const BANQ=[];
+function floater(x,y,str,col,sc,life){const ban=sc>1&&str.length>9||str.length>14;
+  if(ban){BANQ.push([str,col,life||1.4]);return}
+  if(sc>1&&col==='#ffffff'){let n=0;for(const o of FL)if(o.on&&o.sc>1)n++;if(n>=2)return}const f=take(FL);if(!f)return;f.x=x;f.y=y;f.vy=-18;f.life=f.max=life||.8;f.str=str;f.col=col;f.sc=sc||1;f.ban=false}
+function pumpBanners(){if(!BANQ.length||power)return;for(const o of FL)if(o.on&&o.ban)return;const[str,col,life]=BANQ.shift();const f=take(FL);if(!f)return;f.x=0;f.y=0;f.vy=0;f.life=f.max=Math.max(1.2,life);f.str=str;f.col=col;f.sc=2;f.ban=true}
+const CHK={boxes:[],lettersInFix:0};
 function particle(k,x,y,vx,vy,life,col,s){const p=take(PT);if(!p)return;p.k=k;p.x=x;p.y=y;p.vx=vx;p.vy=vy;p.life=p.max=life;p.col=col;p.s=s||1;p.b=0}
 function addShake(a){trauma=Math.min(1,trauma+a)}
 function flash(col,t){flashCol=col;flashT=t}
@@ -458,6 +464,16 @@ function respawn(){
   if(cur){queue.unshift({w:cur.w,k:cur.k,ret:cur.ret,missedAt:cur.missedAt});cur=null;renderLock()}
   state=boss?'boss':'run';nextWordAt=runT+3;floater(A.x,A.y-36,deaths>1?'WENIGER KÄFER':'NOCHMAL!','#ffcf5a',1,1.6);
 }
+const SLOTS=[];SLOTS.sz=.82;
+// grid of free cells left of and above the boss, under the word lock; shrink tiles until n fit
+function bossSlots(n){
+  const bl=bossLeft(),a=ART['boss-plates']||ART.boss_idle,bTop=GY-(a?(a.ay-20)/K:60),top=(lockBottom()+6)/K,bot=GY-22,x0=camX+(W*.14)+4,x1=camX+W-10;
+  for(let sz=.95;sz>=.6;sz-=.05){const T=(2*13*K*sz+4)/K+5;SLOTS.length=0;SLOTS.sz=sz;
+    for(let y=bot-T/2;y-T/2>=top-.01;y-=T){for(let x=x0+T/2;x+T/2<=x1;x+=T){const onBoss=x+T/2>bl&&y+T/2>bTop;if(!onBoss)SLOTS.push({x,y})}}
+    if(SLOTS.length>=n){SLOTS.sort((p,q)=>(p.x-q.x)*.4+(q.y-p.y));SLOTS.length=n;return}}
+  // last resort on very narrow screens: allow cells over the boss, never over each other
+  const T=(2*13*K*.6+4)/K+5;SLOTS.length=0;SLOTS.sz=.6;for(let y=bot-T/2;y-T/2>=top-.01;y-=T)for(let x=x0+T/2;x+T/2<=x1;x+=T)SLOTS.push({x,y});SLOTS.sort((p,q)=>(p.x-q.x)*.4+(q.y-p.y));SLOTS.length=Math.min(n,SLOTS.length);
+}
 function lockBottom(){const r=document.getElementById('lock').getBoundingClientRect();return r.bottom>0?(r.bottom-stageRect.top)*DPR/S:40}
 function bossLeft(){if(!boss)return camX+W;const a=ART.boss_idle;return boss.x-(a?(a.w-a.ax)/K:70)}
 function startBoss(){ev('boss');
@@ -471,7 +487,7 @@ let wonT=0;
 function updateBoss(e,dt){
   e.sT-=dt;e.a+=dt;
   if(e.st==='enter'){e.z=Math.max(0,e.z-200*dt);if(e.z<=0){e.st='idle';e.sT=1.5;addShake(.9);sfx('slam');shockwave(e.x-30)}return}
-  e.x=camX+W-70;
+  e.x=camX+W-Math.min(70,W*.2);
   if(e.st==='idle'&&e.sT<=0){const r=(M.ba=(M.ba||0)+1)%3;if(r===0){e.st='slamTell';e.sT=.9}else if(r===1){e.st='spitTell';e.sT=.7}else{e.st='summon';e.sT=.6}}
   if(e.st==='slamTell'&&e.sT<=0){shockwave(e.x-34);addShake(.5);sfx('slam');e.st='open';e.sT=1.6}
   if(e.st==='spitTell'&&e.sT<=0){for(let k=0;k<3;k++)lob(e.x-40,GY-50,A.x+k*22-10,GY-4,.9+k*.1);sfx('spit');e.st='idle';e.sT=1.8}
@@ -547,13 +563,13 @@ function update(dt){
   if(A.air){A.vy+=600*dt;A.y+=A.vy*dt;if(A.y>=GY){A.y=GY;A.air=false;sfx('land')}}
   if(A.slide>0)A.slide-=dt;if(A.inv>0)A.inv-=dt;if(A.swordCd>0)A.swordCd-=dt;if(A.slashT>0)A.slashT-=dt;if(A.throwT>0)A.throwT-=dt;
   A.pebT+=dt;if(A.pebT>1.4){A.pebT=0;if(A.peb<12)A.peb++}
-  camX+=((A.x-90)-camX)*Math.min(1,dt*8);
+  camX+=((A.x-W*.14)-camX)*Math.min(1,dt*8);
   director(dt);
   // words
   if(!cur&&runT>=nextWordAt&&(state==='run'||state==='boss')&&!power){if(state==='boss'||queue.length)beginWord()}
-  if(cur){let live=0;for(const l of LT){if(!l.on)continue;if(l.fly){l.fly-=dt*3;if(l.fly<=0)l.on=false;continue}l.ph+=dt*2;if(cur.k==='w'){l.y=l.base+Math.sin(l.ph)*4;if(!boss)l.x-=6*dt}if(!l.taken)live++;
-      if(l.x<camX-20&&!l.taken){l.x=boss?camX+22+rnd(0,Math.max(10,bossLeft()-camX-40)):camX+W+20+rnd(0,40);if(l===firstLive())cur.passes++}}
-    if(cur&&cur.passes>=2)skipWord();}
+  if(cur){let live=0;for(const l of LT){if(!l.on)continue;if(l.fly){l.fly-=dt*3;if(l.fly<=0)l.on=false;continue}l.ph+=dt*2;if(cur.k==='w'){l.y=l.base+Math.sin(l.ph)*(boss?2:4);if(!boss)l.x-=6*dt}if(!l.taken)live++;
+      if(l.x<camX-20&&!l.taken){let mx=camX+W+20;for(const o of LT)if(o.on&&o!==l&&!o.taken&&o.x+40>mx)mx=o.x+40;l.x=mx;if(l===firstLive())cur.passes++}}
+    if(cur&&(cur.passes>=2||boss&&runT-cur.start>25))skipWord();}
   updatePower(dt);
   // enemies
   for(const e of EN){if(!e.on)continue;if(e.flash>0)e.flash-=dt;e.a+=dt;if(e.shotT>0)e.shotT-=dt;
@@ -583,7 +599,7 @@ function update(dt){
 function firstLive(){for(const l of LT)if(l.on&&!l.taken)return l;return null}
 function updateFx(dt){
   for(const p of PT){if(!p.on)continue;p.life-=dt;if(p.life<=0){p.on=false;continue}p.vy+=(p.k===3?200:500)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.y>GY+4&&p.k!==3){p.y=GY+rnd(0,6);if(p.k===0&&Math.random()<.5){const d=take(DECAL);if(d){d.x=p.x;d.y=p.y;d.r=1+p.s;d.col=p.col;d.s=1}}if(p.b<1&&p.k===1){p.vy*=-.35;p.vx*=.5;p.b++}else{p.vx=0;p.vy=0;if(p.k!==1)p.on=false}}}
-  for(const f of FL){if(!f.on)continue;f.life-=dt;f.y+=f.vy*dt;f.vy*=Math.exp(-dt*3);if(f.life<=0)f.on=false}
+  for(const f of FL){if(!f.on)continue;if(f.ban&&power)continue;f.life-=dt;f.y+=f.vy*dt;f.vy*=Math.exp(-dt*3);if(f.life<=0)f.on=false}pumpBanners();
   for(const d of DECAL){if(d.on&&d.x<camX-60)d.on=false}
   for(const b of BURST){if(!b.on)continue;b.t+=dt;if(b.t>.17)b.on=false}
   if(flashT>0)flashT-=dt;if(zoneT<1)zoneT=Math.min(1,zoneT+dt/2.5);
@@ -613,10 +629,10 @@ function startGame(toBoss){
   unlock();decodeVoices();
   for(const a of[EN,PB,EB,PT,FL,LT,OB,SW,DECAL,BURST])for(const o of a)o.on=false;
   Object.assign(A,{x:90,y:GY,vy:0,air:false,slide:0,hearts:5,max:5,inv:0,peb:12,run:0});camX=0;
-  Object.assign(M,{wall:0,deathsBeforeBoss:0,t:0,deaths:0,words:0,firstTry:0,wrong:0,skipped:0,returns:[],bossStart:0,bossTTK:0,powers:0,dmg:0,result:'',breathers:0,missLog:{},kills:0});
+  BANQ.length=0;Object.assign(M,{wall:0,deathsBeforeBoss:0,t:0,deaths:0,words:0,firstTry:0,wrong:0,skipped:0,returns:[],bossStart:0,bossTTK:0,powers:0,dmg:0,result:'',breathers:0,missLog:{},kills:0});
   zone=0;zoneFrom=0;zoneT=1;for(const h of HALF)h.on=false;deaths=0;breathers=0;boss=null;power=null;cur=null;history=[];blockWords=[];resolvedCount=0;runT=0;nextWordAt=4;spawnT=2;obT=8;startWords();
   $('title').classList.add('hidden');$('end').classList.add('hidden');$('pauseBtn').classList.remove('hidden');
-  state='run';if(toBoss){breathers=3;A.x=900;camX=A.x-90;queue=[];startBoss()}
+  state='run';if(toBoss){breathers=3;A.x=900;camX=A.x-W*.14;queue=[];startBoss()}
 }
 function showEnd(){
   $('pauseBtn').classList.add('hidden');$('lock').classList.add('hidden');
@@ -634,11 +650,11 @@ function syncSet(){for(const seg of document.querySelectorAll('#setp .seg'))for(
 $('earBtn').onclick=()=>{unlock();decodeVoices();if(cur)say(cur.w,true)};
 window.__kw={snap(){
   const en=[];for(const e of EN)if(e.on)en.push({t:e.t,x:e.x,y:enemyY(e),st:e.st,hp:e.hp});
-  const lt=[];for(const l of LT)if(l.on&&!l.taken&&!l.fly)lt.push({ch:l.ch,x:l.x,y:l.y,ok:l.ok,dist:l.dist});
+  const lt=[];for(const l of LT)if(l.on&&!l.taken&&!l.fly)lt.push({ch:l.ch,x:l.x,y:l.y,ok:l.ok,dist:l.dist,sz:l.sz});
   const eb=[];for(const b of EB)if(b.on)eb.push({x:b.x,y:b.y,vx:b.vx,vy:b.vy});
   const ob=[];for(const o of OB)if(o.on)ob.push({k:o.k,x:o.x,w:o.w});const sw=[];for(const s of SW)if(s.on)sw.push({x:s.x});
   return{state,paused,camX,S,K,DPR,GY,W,H,zone,kit:kitInfo,rect:{l:stageRect.left,t:stageRect.top},A:{x:A.x,y:A.y,air:A.air,slide:A.slide,hearts:A.hearts,peb:A.peb},en,lt,eb,ob,sw,
-    cur:cur?{w:cur.w,k:cur.k,pos:cur.pos,next:cur.w[cur.pos]}:null,fix:fixState?{w:cur&&cur.w,k:cur&&cur.k}:null,rest:rest?{phase:rest.phase,i:rest.i,won:rest.won,missed:rest.missed,pos:rest.pos}:null,M:JSON.parse(JSON.stringify(M)),plates:bossPlates}},
+    chk:{boxes:CHK.boxes.map(b=>b.map(Math.round)),lettersInFix:CHK.lettersInFix},cur:cur?{w:cur.w,k:cur.k,pos:cur.pos,next:cur.w[cur.pos]}:null,fix:fixState?{w:cur&&cur.w,k:cur&&cur.k}:null,rest:rest?{phase:rest.phase,i:rest.i,won:rest.won,missed:rest.missed,pos:rest.pos}:null,M:JSON.parse(JSON.stringify(M)),plates:bossPlates}},
   power(w){startPower(w)},
   stage(z){// debug: a posed moment in zone z for screenshots
     zone=z;zoneFrom=z;zoneT=1;for(const e of EN)e.on=false;for(const b of EB)b.on=false;

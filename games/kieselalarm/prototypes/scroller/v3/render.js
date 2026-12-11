@@ -29,7 +29,8 @@ function render(rdt){
   if(state==='rest'&&ART.campfire){art('campfire',clock*8,sx(A.x+64),G,true,false,1.2)}
   // letter pebbles: base in pixels, letter drawn crisp after the blit
   const whole=cur&&cur.k==='w';
-  for(const l of LT){if(!l.on||l.fly)continue;const x=sx(l.x),y=sy(l.y),r=Math.round(13*K*l.sz);
+  const hideL=state==='fix';
+  for(const l of LT){if(!l.on||l.fly||hideL)continue;const x=sx(l.x),y=sy(l.y),r=Math.round(13*K*l.sz);
     if(whole){for(let rr=8;rr>0;rr-=2){g.fillStyle=`rgba(230,255,140,${.05+(8-rr)*.025})`;g.beginPath();g.arc(x,y,rr*3,0,TAU);g.fill()}}
     const base=whole?'letter-tile':'letter-pebble';
     if(ART[base]){art(base,0,x,y,true,false,(2*r+2)/ART[base].w)}else{disc(g,x,y+3,r,r*.92,'#00000070');disc(g,x,y,r,r*.92,INK);disc(g,x,y,r-1,r*.92-1,'#ece3c6');disc(g,x-5,y-5,6,3,'#fffaea')}
@@ -40,17 +41,16 @@ function render(rdt){
   for(const p of PT){if(!p.on)continue;g.fillStyle=p.col;const sz=Math.max(1,Math.round(p.s*K));g.fillRect(sx(p.x),sy(p.y),sz,sz)}
   drawPower();
   if(!kitBG){g.fillStyle=P.tint;g.fillRect(0,0,WS+2,HS+2)}
-  for(const f of FL){if(!f.on)continue;const a=f.life/f.max;if(a<.2&&((clock*20)|0)%2)continue;const hw=textW(f.str,f.sc)/2;text(g,f.str,clamp(sx(f.x),hw+2,WS-hw-2),clamp(sy(f.y),50,HS-24),f.col,f.sc,'c')}
   camX=cam;
   g.drawImage(vign,0,0);
-  if(flashT>0){g.globalAlpha=Math.min(.55,flashT*3);g.fillStyle=flashCol;g.fillRect(0,0,WS+2,HS+2);g.globalAlpha=1}
+  if(flashT>0){if(flashCol==='#ff2a3a'){g.globalAlpha=Math.min(.6,flashT*3);g.drawImage(hurtV,0,0)}else{g.globalAlpha=Math.min(.45,flashT*3);g.fillStyle=flashCol;g.fillRect(0,0,WS+2,HS+2)}g.globalAlpha=1}
   const sh=trauma*trauma*4*S;const sxo=sh?Math.sin(clock*91)*sh:0,syo=sh?Math.cos(clock*79)*sh:0;
   cv.style.transform='translate('+((-fxs*S+sxo)/DPR).toFixed(2)+'px,'+(syo/DPR).toFixed(2)+'px)';
   trauma=Math.max(0,trauma-rdt*1.8);
   // crisp overlay: clear only what was drawn last frame
   if(DB.w>0)D.clearRect(DB.x,DB.y,DB.w,DB.h);DN.x0=1e9;DN.y0=1e9;DN.x1=-1e9;DN.y1=-1e9;
   D.textAlign='center';D.textBaseline='middle';const LF='700 '+Math.round(21*S)+'px Kiesel,sans-serif';D.font=LF;
-  for(const l of LT){if(!l.on)continue;let x,y;
+  for(const l of LT){if(!l.on||hideL)continue;CHK.lettersInFix+=state==='fix'?1:0;let x,y;
     if(l.fly){const t=1-l.fly,lk=lockRect();const tx=(lk.left+lk.width/2-stageRect.left)*DPR,ty=(lk.top+lk.height/2-stageRect.top)*DPR;x=((l.fx-camX)*K*S)*(1-t)+tx*t;y=(l.fy*K*S)*(1-t)+ty*t-Math.sin(t*Math.PI)*60*DPR;D.fillStyle='#ece3c6';D.beginPath();D.arc(x,y,15*S,0,TAU);D.fill()}
     else{x=(l.x-camX)*K*S;y=l.y*K*S}
     D.font=l.sz<1?'700 '+Math.round(17*S)+'px Kiesel,sans-serif':LF;
@@ -58,6 +58,13 @@ function render(rdt){
   if(power){const a=Math.min(1,power.t*4)*(power.t>power.dur-.3?(power.dur-power.t)/.3:1);D.globalAlpha=Math.max(0,a);
     D.font='700 '+Math.round(32*S)+'px Kiesel,sans-serif';D.lineWidth=4*DPR;D.strokeStyle='#07080f';D.strokeText(power.w+'!',tx.width*.62,tx.height*.36);D.fillStyle='#ffcf5a';D.fillText(power.w+'!',tx.width*.62,tx.height*.36);
     D.font='700 '+Math.round(10*S)+'px Kiesel,sans-serif';D.strokeText(power.name,tx.width*.62,tx.height*.36+25*S);D.fillStyle='#f1ecdc';D.fillText(power.name,tx.width*.62,tx.height*.36+25*S);D.globalAlpha=1;mark(0,tx.height*.36-30*S,tx.width,70*S)}
+  // floating words: small ones near the action, banners in one shared slot (never two at once)
+  CHK.boxes.length=0;
+  if(power){CHK.boxes.push([tx.width*.62-tx.width*.3,tx.height*.36-32*S,tx.width*.6,58*S])}
+  for(const f of FL){if(!f.on||f.ban&&power)continue;const a=f.life/f.max;if(a<.15&&((clock*20)|0)%2)continue;
+    const ban=f.ban,px=Math.round((ban?14:10)*S*(f.str.length>18?.85:1));D.font='700 '+px+'px Kiesel,sans-serif';const tw=D.measureText(f.str).width;
+    const x=ban?tx.width/2:clamp((sx(f.x)-fxs)*S,tw/2+8,tx.width-tw/2-8),y=ban?(lockBottom()+22)*S:clamp(sy(f.y)*S,lockBottom()*S+px,tx.height-px);
+    D.lineWidth=Math.max(3,px*.16);D.strokeStyle='#0a0a12';D.strokeText(f.str,x,y);D.fillStyle=f.col;D.fillText(f.str,x,y);mark(x-tw/2-8,y-px,tw+16,px*2);if(ban)CHK.boxes.push([x-tw/2,y-px/2,tw,px])}
   drawHUD();
   if(DN.x1>DN.x0){DB.x=Math.max(0,Math.floor(DN.x0)-2);DB.y=Math.max(0,Math.floor(DN.y0)-2);DB.w=Math.min(tx.width,Math.ceil(DN.x1)+2)-DB.x;DB.h=Math.min(tx.height,Math.ceil(DN.y1)+2)-DB.y}else DB.w=0;
 }

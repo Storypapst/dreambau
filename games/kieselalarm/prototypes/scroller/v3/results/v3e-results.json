@@ -1,0 +1,289 @@
+[
+ {
+  "kind": "speller",
+  "state": "end",
+  "result": "sieg",
+  "time": 158.2,
+  "active": 120.7,
+  "deathsBeforeBoss": 0,
+  "bossTTK": 24,
+  "plates": 0,
+  "deaths": 0,
+  "words": 12,
+  "firstTry": 12,
+  "wrong": 0,
+  "skipped": 0,
+  "returns": [],
+  "powers": 6,
+  "kills": 51,
+  "hits": 6,
+  "hitBy": {
+   "spit": 6
+  },
+  "breathers": 3,
+  "frames": {
+   "n": 6000,
+   "p50": 0.5,
+   "p95": 2.699999999254942,
+   "max": 12
+  },
+  "loadMs": 436,
+  "longTasks": null,
+  "letterOverlap": {
+   "checks": 4208,
+   "bad": 0,
+   "min": 1
+  },
+  "checks": {
+   "bannerOverlap": 0,
+   "lettersInFix": 0,
+   "redMax": 0.149,
+   "redOver": 0,
+   "redSamples": 133,
+   "lastRed": 1796968780314
+  },
+  "errors": []
+ },
+ {
+  "kind": "ignorer",
+  "state": "boss",
+  "result": "boss not beaten",
+  "time": 417.6,
+  "active": 406,
+  "deathsBeforeBoss": 0,
+  "bossTTK": null,
+  "plates": 3,
+  "deaths": 2,
+  "words": 0,
+  "firstTry": 0,
+  "wrong": 0,
+  "skipped": 14,
+  "returns": [
+   {
+    "word": "Tag",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Tag",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Tag",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Tag",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   }
+  ],
+  "powers": 0,
+  "kills": 136,
+  "hits": 25,
+  "hitBy": {
+   "spit": 23,
+   "cap": 1,
+   "fly": 1
+  },
+  "breathers": 3,
+  "frames": {
+   "n": 6000,
+   "p50": 0.599999999627471,
+   "p95": 1,
+   "max": 4.900000000372529
+  },
+  "loadMs": 426,
+  "longTasks": null,
+  "letterOverlap": {
+   "checks": 61484,
+   "bad": 0,
+   "min": 1
+  },
+  "checks": {
+   "bannerOverlap": 0,
+   "lettersInFix": 0,
+   "redMax": 0.165,
+   "redOver": 0,
+   "redSamples": 441,
+   "lastRed": 1796969041051
+  },
+  "errors": []
+ },
+ {
+  "kind": "guesser",
+  "state": "end",
+  "result": "sieg",
+  "time": 188.2,
+  "active": 145.3,
+  "deathsBeforeBoss": 0,
+  "bossTTK": 64.5,
+  "plates": 0,
+  "deaths": 0,
+  "words": 7,
+  "firstTry": 3,
+  "wrong": 6,
+  "skipped": 1,
+  "returns": [
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Vater",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Korb",
+    "after": 2
+   },
+   {
+    "word": "Korb",
+    "after": 1
+   },
+   {
+    "word": "Rad",
+    "after": 2
+   },
+   {
+    "word": "Korb",
+    "after": 2
+   }
+  ],
+  "powers": 4,
+  "kills": 53,
+  "hits": 4,
+  "hitBy": {
+   "spit": 4
+  },
+  "breathers": 3,
+  "frames": {
+   "n": 6000,
+   "p50": 0.5,
+   "p95": 2.400000000372529,
+   "max": 12.100000001490116
+  },
+  "loadMs": 448,
+  "longTasks": null,
+  "letterOverlap": {
+   "checks": 5113,
+   "bad": 0,
+   "min": 1
+  },
+  "checks": {
+   "bannerOverlap": 0,
+   "lettersInFix": 0,
+   "redMax": 0.141,
+   "redOver": 0,
+   "redSamples": 160,
+   "lastRed": 1796968810491
+  },
+  "errors": []
+ },
+ {
+  "kind": "guesser",
+  "state": "end",
+  "result": "sieg",
+  "time": 311.6,
+  "active": 255.4,
+  "deathsBeforeBoss": 1,
+  "bossTTK": 94,
+  "plates": 0,
+  "deaths": 1,
+  "words": 10,
+  "firstTry": 7,
+  "wrong": 5,
+  "skipped": 1,
+  "returns": [
+   {
+    "word": "Tag",
+    "after": 2
+   },
+   {
+    "word": "Gruß",
+    "after": 2
+   },
+   {
+    "word": "Mäuse",
+    "after": 2
+   },
+   {
+    "word": "Vogel",
+    "after": 2
+   }
+  ],
+  "powers": 5,
+  "kills": 97,
+  "hits": 15,
+  "hitBy": {
+   "saw": 2,
+   "spit": 11,
+   "fly": 2
+  },
+  "breathers": 3,
+  "frames": {
+   "n": 6000,
+   "p50": 0.5,
+   "p95": 1.099999999627471,
+   "max": 7.099999999627471
+  },
+  "loadMs": 517,
+  "longTasks": null,
+  "letterOverlap": {
+   "checks": 3731,
+   "bad": 0,
+   "min": 1
+  },
+  "checks": {
+   "bannerOverlap": 0,
+   "lettersInFix": 0,
+   "redMax": 0.161,
+   "redOver": 0,
+   "redSamples": 282,
+   "lastRed": 1796968935337
+  },
+  "errors": []
+ }
+]

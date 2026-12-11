@@ -1,0 +1,172 @@
+{
+ "kind": "speller",
+ "state": "end",
+ "result": "sieg",
+ "time": 162.8,
+ "active": 119.7,
+ "deathsBeforeBoss": 0,
+ "bossTTK": 24.5,
+ "plates": 0,
+ "deaths": 0,
+ "words": 12,
+ "firstTry": 12,
+ "wrong": 0,
+ "skipped": 0,
+ "returns": [],
+ "powers": 6,
+ "kills": 53,
+ "hits": 6,
+ "hitBy": {
+  "wire": 1,
+  "saw": 1,
+  "spit": 4
+ },
+ "breathers": 3,
+ "frames": {
+  "n": 6000,
+  "p50": 2.300000000745058,
+  "p95": 4.700000001117587,
+  "max": 15.800000000745058
+ },
+ "loadMs": 1854,
+ "longTasks": {
+  "L": [
+   [
+    50,
+    2693
+   ],
+   [
+    69,
+    92874
+   ]
+  ],
+  "ev": [
+   [
+    6451,
+    "word"
+   ],
+   [
+    18853,
+    "word"
+   ],
+   [
+    30104,
+    "word"
+   ],
+   [
+    34110,
+    "power Hund"
+   ],
+   [
+    34114,
+    "zone 1"
+   ],
+   [
+    35039,
+    "rest"
+   ],
+   [
+    52528,
+    "word"
+   ],
+   [
+    65231,
+    "word"
+   ],
+   [
+    76516,
+    "word"
+   ],
+   [
+    79961,
+    "power Rad"
+   ],
+   [
+    79961,
+    "zone 2"
+   ],
+   [
+    80888,
+    "rest"
+   ],
+   [
+    98051,
+    "word"
+   ],
+   [
+    110584,
+    "word"
+   ],
+   [
+    122073,
+    "word"
+   ],
+   [
+    126298,
+    "power Mäuse"
+   ],
+   [
+    127203,
+    "rest"
+   ],
+   [
+    141702,
+    "boss"
+   ],
+   [
+    145203,
+    "word"
+   ],
+   [
+    147785,
+    "power Vogel"
+   ],
+   [
+    155006,
+    "word"
+   ],
+   [
+    156868,
+    "power Brot"
+   ],
+   [
+    163999,
+    "word"
+   ],
+   [
+    165893,
+    "power Berg"
+   ]
+  ],
+  "slow": {
+   "render": [
+    16,
+    14,
+    15,
+    14,
+    14,
+    14
+   ],
+   "splat": [
+    12
+   ],
+   "startBreather": [
+    13
+   ]
+  }
+ },
+ "letterOverlap": {
+  "checks": 2592,
+  "bad": 0,
+  "min": 1
+ },
+ "checks": {
+  "bannerOverlap": 0,
+  "lettersInFix": 0,
+  "redMax": 0.136,
+  "redOver": 0,
+  "redSamples": 131,
+  "lastRed": 1796969215740
+ },
+ "errors": []
+}
