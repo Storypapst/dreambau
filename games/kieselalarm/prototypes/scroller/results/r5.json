@@ -1,0 +1,168 @@
+[
+ {
+  "kind": "speller",
+  "state": "end",
+  "result": "sieg",
+  "time": 160.5,
+  "active": 122.6,
+  "deathsBeforeBoss": 0,
+  "bossTTK": 24.4,
+  "plates": 0,
+  "deaths": 0,
+  "words": 12,
+  "firstTry": 12,
+  "wrong": 0,
+  "skipped": 0,
+  "returns": [],
+  "powers": 6,
+  "kills": 56,
+  "hits": 2,
+  "hitBy": {
+   "spit": 2
+  },
+  "breathers": 3,
+  "frames": {
+   "n": 6000,
+   "p50": 1.3000000002793968,
+   "p95": 2.5,
+   "max": 7.2999999998137355
+  },
+  "errors": []
+ },
+ {
+  "kind": "ignorer",
+  "state": "boss",
+  "result": "boss not beaten",
+  "time": 418.5,
+  "active": 408.3,
+  "deathsBeforeBoss": 1,
+  "bossTTK": null,
+  "plates": 3,
+  "deaths": 1,
+  "words": 0,
+  "firstTry": 0,
+  "wrong": 0,
+  "skipped": 9,
+  "returns": [
+   {
+    "word": "Tag",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Tag",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Tag",
+    "after": 2
+   }
+  ],
+  "powers": 0,
+  "kills": 166,
+  "hits": 9,
+  "hitBy": {
+   "spit": 5,
+   "fly": 1,
+   "saw": 3
+  },
+  "breathers": 3,
+  "frames": {
+   "n": 6000,
+   "p50": 1.2000000001862645,
+   "p95": 1.6999999997206032,
+   "max": 5.600000000093132
+  },
+  "errors": []
+ },
+ {
+  "kind": "guesser",
+  "state": "boss",
+  "result": "boss not beaten",
+  "time": 418.8,
+  "active": 351.3,
+  "deathsBeforeBoss": 0,
+  "bossTTK": null,
+  "plates": 1,
+  "deaths": 1,
+  "words": 4,
+  "firstTry": 2,
+  "wrong": 11,
+  "skipped": 0,
+  "returns": [
+   {
+    "word": "Tag",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Tag",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Tag",
+    "after": 2
+   },
+   {
+    "word": "Tag",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 1
+   },
+   {
+    "word": "Tag",
+    "after": 2
+   },
+   {
+    "word": "Vogel",
+    "after": 2
+   }
+  ],
+  "powers": 2,
+  "kills": 92,
+  "hits": 8,
+  "hitBy": {
+   "spit": 8
+  },
+  "breathers": 3,
+  "frames": {
+   "n": 6000,
+   "p50": 1.2000000001862645,
+   "p95": 1.8999999999068677,
+   "max": 5
+  },
+  "errors": []
+ }
+]

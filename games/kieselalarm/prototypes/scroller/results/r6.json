@@ -1,0 +1,129 @@
+[
+ {
+  "kind": "guesser",
+  "state": "end",
+  "result": "sieg",
+  "time": 194.8,
+  "active": 150.1,
+  "deathsBeforeBoss": 0,
+  "bossTTK": 51.7,
+  "plates": 0,
+  "deaths": 0,
+  "words": 7,
+  "firstTry": 2,
+  "wrong": 6,
+  "skipped": 1,
+  "returns": [
+   {
+    "word": "Tag",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Vater",
+    "after": 2
+   },
+   {
+    "word": "Korb",
+    "after": 2
+   },
+   {
+    "word": "Vater",
+    "after": 2
+   },
+   {
+    "word": "Korb",
+    "after": 2
+   }
+  ],
+  "powers": 5,
+  "kills": 59,
+  "hits": 1,
+  "hitBy": {
+   "spit": 1
+  },
+  "breathers": 3,
+  "frames": {
+   "n": 6000,
+   "p50": 1.1999999997206032,
+   "p95": 1.8000000002793968,
+   "max": 6.5
+  },
+  "errors": []
+ },
+ {
+  "kind": "guesser",
+  "state": "end",
+  "result": "sieg",
+  "time": 381.8,
+  "active": 317.4,
+  "deathsBeforeBoss": 0,
+  "bossTTK": 241.2,
+  "plates": 0,
+  "deaths": 1,
+  "words": 6,
+  "firstTry": 2,
+  "wrong": 9,
+  "skipped": 1,
+  "returns": [
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Vater",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 1
+   },
+   {
+    "word": "Korb",
+    "after": 2
+   },
+   {
+    "word": "Vogel",
+    "after": 2
+   },
+   {
+    "word": "Korb",
+    "after": 2
+   }
+  ],
+  "powers": 3,
+  "kills": 93,
+  "hits": 8,
+  "hitBy": {
+   "beetle": 1,
+   "spit": 7
+  },
+  "breathers": 3,
+  "frames": {
+   "n": 6000,
+   "p50": 1.1000000000931323,
+   "p95": 1.6000000000931323,
+   "max": 11.600000000093132
+  },
+  "errors": []
+ }
+]

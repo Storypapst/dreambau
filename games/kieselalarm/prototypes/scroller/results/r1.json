@@ -1,0 +1,123 @@
+[
+ {
+  "kind": "speller",
+  "state": "end",
+  "result": "sieg",
+  "time": 67.9,
+  "bossTTK": 15.1,
+  "plates": 0,
+  "deaths": 0,
+  "words": 9,
+  "firstTry": 9,
+  "wrong": 0,
+  "skipped": 0,
+  "returns": [],
+  "powers": 5,
+  "kills": 31,
+  "hits": 5,
+  "breathers": 2,
+  "frames": {
+   "n": 4131,
+   "p50": 1.099999999976717,
+   "p95": 2,
+   "max": 8.5
+  },
+  "errors": []
+ },
+ {
+  "kind": "ignorer",
+  "state": "boss",
+  "result": "boss not beaten",
+  "time": 390.7,
+  "bossTTK": null,
+  "plates": 3,
+  "deaths": 5,
+  "words": 2,
+  "firstTry": 2,
+  "wrong": 1,
+  "skipped": 3,
+  "returns": [
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Vater",
+    "after": 2
+   },
+   {
+    "word": "Vater",
+    "after": 2
+   },
+   {
+    "word": "Vater",
+    "after": 2
+   },
+   {
+    "word": "Vater",
+    "after": 2
+   }
+  ],
+  "powers": 0,
+  "kills": 120,
+  "hits": 40,
+  "breathers": 2,
+  "frames": {
+   "n": 6000,
+   "p50": 1.2000000000698492,
+   "p95": 1.7000000000698492,
+   "max": 7.5
+  },
+  "errors": []
+ },
+ {
+  "kind": "guesser",
+  "state": "end",
+  "result": "sieg",
+  "time": 127.1,
+  "bossTTK": 82.6,
+  "plates": 0,
+  "deaths": 1,
+  "words": 7,
+  "firstTry": 4,
+  "wrong": 5,
+  "skipped": 0,
+  "returns": [
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Rad",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Gruß",
+    "after": 2
+   },
+   {
+    "word": "Gruß",
+    "after": 0
+   }
+  ],
+  "powers": 3,
+  "kills": 34,
+  "hits": 11,
+  "breathers": 2,
+  "frames": {
+   "n": 6000,
+   "p50": 1.099999999976717,
+   "p95": 1.7999999999301508,
+   "max": 5.699999999953434
+  },
+  "errors": []
+ }
+]

@@ -1,0 +1,185 @@
+[
+ {
+  "kind": "speller",
+  "state": "end",
+  "result": "sieg",
+  "time": 139.4,
+  "active": 101.7,
+  "deathsBeforeBoss": 0,
+  "bossTTK": 16.8,
+  "plates": 0,
+  "deaths": 0,
+  "words": 12,
+  "firstTry": 12,
+  "wrong": 0,
+  "skipped": 0,
+  "returns": [],
+  "powers": 6,
+  "kills": 50,
+  "hits": 9,
+  "breathers": 3,
+  "frames": {
+   "n": 6000,
+   "p50": 1.2999999998137355,
+   "p95": 2.4000000001396984,
+   "max": 43.89999999990687
+  },
+  "errors": []
+ },
+ {
+  "kind": "ignorer",
+  "state": "boss",
+  "result": "boss not beaten",
+  "time": 416,
+  "active": 399.3,
+  "deathsBeforeBoss": 4,
+  "bossTTK": null,
+  "plates": 3,
+  "deaths": 5,
+  "words": 0,
+  "firstTry": 0,
+  "wrong": 0,
+  "skipped": 9,
+  "returns": [
+   {
+    "word": "Tag",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Tag",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Tag",
+    "after": 2
+   },
+   {
+    "word": "Tag",
+    "after": 2
+   }
+  ],
+  "powers": 0,
+  "kills": 150,
+  "hits": 41,
+  "breathers": 3,
+  "frames": {
+   "n": 6000,
+   "p50": 1.2000000001862645,
+   "p95": 1.9000000001396984,
+   "max": 5.300000000046566
+  },
+  "errors": []
+ },
+ {
+  "kind": "guesser",
+  "state": "end",
+  "result": "sieg",
+  "time": 246,
+  "active": 175.1,
+  "deathsBeforeBoss": 0,
+  "bossTTK": 130.1,
+  "plates": 0,
+  "deaths": 1,
+  "words": 5,
+  "firstTry": 1,
+  "wrong": 12,
+  "skipped": 0,
+  "returns": [
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Vater",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Vater",
+    "after": 2
+   },
+   {
+    "word": "Vater",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Korb",
+    "after": 2
+   },
+   {
+    "word": "Vater",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Korb",
+    "after": 2
+   },
+   {
+    "word": "Vater",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   }
+  ],
+  "powers": 4,
+  "kills": 59,
+  "hits": 15,
+  "breathers": 3,
+  "frames": {
+   "n": 6000,
+   "p50": 1.1999999999534339,
+   "p95": 2,
+   "max": 9.799999999813735
+  },
+  "errors": []
+ }
+]

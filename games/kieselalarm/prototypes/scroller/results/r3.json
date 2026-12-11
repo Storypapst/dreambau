@@ -1,0 +1,180 @@
+[
+ {
+  "kind": "speller",
+  "state": "end",
+  "result": "sieg",
+  "time": 160.5,
+  "active": 123.2,
+  "deathsBeforeBoss": 0,
+  "bossTTK": 23.8,
+  "plates": 0,
+  "deaths": 0,
+  "words": 12,
+  "firstTry": 12,
+  "wrong": 0,
+  "skipped": 0,
+  "returns": [],
+  "powers": 6,
+  "kills": 50,
+  "hits": 10,
+  "hitBy": {
+   "cap": 5,
+   "wire": 1,
+   "spit": 4
+  },
+  "breathers": 3,
+  "frames": {
+   "n": 6000,
+   "p50": 1.1000000000931323,
+   "p95": 2,
+   "max": 9
+  },
+  "errors": []
+ },
+ {
+  "kind": "ignorer",
+  "state": "boss",
+  "result": "boss not beaten",
+  "time": 416.7,
+  "active": 401.6,
+  "deathsBeforeBoss": 3,
+  "bossTTK": null,
+  "plates": 3,
+  "deaths": 4,
+  "words": 0,
+  "firstTry": 0,
+  "wrong": 0,
+  "skipped": 9,
+  "returns": [
+   {
+    "word": "Tag",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Tag",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Tag",
+    "after": 2
+   },
+   {
+    "word": "Tag",
+    "after": 2
+   }
+  ],
+  "powers": 0,
+  "kills": 130,
+  "hits": 36,
+  "hitBy": {
+   "cap": 9,
+   "wire": 10,
+   "spit": 17
+  },
+  "breathers": 3,
+  "frames": {
+   "n": 6000,
+   "p50": 1.2999999998137355,
+   "p95": 1.900000000372529,
+   "max": 7.7000000001862645
+  },
+  "errors": []
+ },
+ {
+  "kind": "guesser",
+  "state": "end",
+  "result": "sieg",
+  "time": 247.5,
+  "active": 190.4,
+  "deathsBeforeBoss": 0,
+  "bossTTK": 111.7,
+  "plates": 0,
+  "deaths": 1,
+  "words": 5,
+  "firstTry": 2,
+  "wrong": 9,
+  "skipped": 0,
+  "returns": [
+   {
+    "word": "Tag",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 2
+   },
+   {
+    "word": "Hund",
+    "after": 2
+   },
+   {
+    "word": "Hände",
+    "after": 1
+   },
+   {
+    "word": "Hände",
+    "after": 0
+   }
+  ],
+  "powers": 3,
+  "kills": 66,
+  "hits": 17,
+  "hitBy": {
+   "wire": 3,
+   "cap": 3,
+   "spit": 11
+  },
+  "breathers": 3,
+  "frames": {
+   "n": 6000,
+   "p50": 1.1000000000931323,
+   "p95": 1.8000000000465661,
+   "max": 6.100000000093132
+  },
+  "errors": []
+ }
+]
