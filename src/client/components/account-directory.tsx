@@ -296,6 +296,7 @@ export function AccountDirectory({ initialAccounts, initialTaxonomies, locale, o
             <Popover>
               <PopoverTrigger asChild><Button type="button" variant="outline" size="icon" data-testid="more-toggle" title={de ? "Mehr" : "More"} aria-label={de ? "Mehr" : "More"}><MoreHorizontalIcon /></Button></PopoverTrigger>
               <PopoverContent align="end" className="flex max-h-[70vh] w-60 max-w-[calc(100vw-2rem)] flex-col gap-1.5 overflow-y-auto bg-card p-2">
+                <Button variant="ghost" className="justify-start" asChild><a href="/testmails/context"><RouteIcon />{de ? "Kontextstudio" : "Context studio"}</a></Button>
                 <Button variant="ghost" className="justify-start sm:hidden" disabled={!selectedProject} onClick={() => openRuns()}><FlaskConicalIcon />{runsLabel}</Button>
                 <Button variant="ghost" className="justify-start sm:hidden" onClick={() => setShowCoordination(true)}><RouteIcon />{coordinationLabel}</Button>
                 <Button variant="ghost" className="justify-start sm:hidden" asChild><a href={WEBMAIL_URL} target="_blank" rel="noreferrer"><MailIcon />{t(locale, "page.webmail")}</a></Button>
