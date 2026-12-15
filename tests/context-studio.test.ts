@@ -127,7 +127,7 @@ describe("context studio", () => {
     const post = {
       kind: "prompt",
       version: 0,
-      title: "Example",
+      title: "Fix login? / Test, v2",
       text: "private prompt",
     };
     await request(app)

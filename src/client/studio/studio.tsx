@@ -1,4 +1,4 @@
-import { onDemandGroups } from "./selection";
+import { onDemandGroups, isActive } from "./selection";
 import { useEffect, useState } from "react";
 import {
   Archive,
@@ -216,7 +216,7 @@ function Board({
   const info = ws?.inventory,
     all = info?.skills ?? [],
     active = all.filter(
-      (x) => x.mode === "always" || selected.includes(key(x)),
+      (x) => isActive(x.mode, selected.includes(key(x))),
     );
   const inactive = all.filter((x) => !active.includes(x));
   const choices = [
@@ -642,7 +642,7 @@ function Board({
                             variant="outline"
                             aria-label={tr("Sitzung ", "Session ") + x.name}
                             disabled={
-                              x.mode === "always" || x.mode === "archive"
+                              busy || x.mode === "always" || x.mode === "archive"
                             }
                             onClick={() =>
                               A(

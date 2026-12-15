@@ -55,7 +55,7 @@ const edit = z.discriminatedUnion("kind", [
     .object({
       kind: z.literal("prompt"),
       version,
-      title: label,
+      title: z.string().trim().min(1).max(100).regex(/^[^\r\n]+$/),
       text: z
         .string()
         .max(8000)

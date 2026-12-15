@@ -11,3 +11,7 @@ export function onDemandGroups(rows: Entry[], active: Entry[]) {
   }
   return Array.from(groups, ([group, names]) => group + " / " + names.join(", "));
 }
+
+export function isActive(mode: string, selected: boolean) {
+  return mode === "always" || (selected && (mode === "auto" || mode === "manual"));
+}
