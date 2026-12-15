@@ -74,6 +74,52 @@ async function authenticatedAgent(
 }
 
 describe("context studio", () => {
+  it("keeps email OTP admins in the personal team view", async () => {
+    const store = createPasskeyStore(":memory:");
+    const admin = store.createUser({
+      name: "Demo",
+      email: "demo@example.com",
+      role: "admin",
+      projects: ["oriso"],
+    });
+    const target = store.createUser({
+      name: "Member",
+      email: "member@example.com",
+      role: "member",
+      projects: ["oriso"],
+    });
+    let issued = "";
+    const app = createApp({
+      secureCookies: false,
+      loadAccounts: () => [],
+      passkeyStore: store,
+      emailOtpSender: {
+        send: async ({ code }) => {
+          issued = code;
+        },
+      },
+      emailOtpHmacKey: "local-test-signing-key-with-sufficient-length",
+    });
+    const agent = request.agent(app);
+    await agent
+      .post("/testmails/api/auth/email-otp/request")
+      .send({ email: admin.email });
+    expect(issued.length).toBe(6);
+    await agent
+      .post("/testmails/api/auth/email-otp/verify")
+      .send({ email: admin.email, code: issued })
+      .expect(200);
+    const route = "/testmails/api/context-studio/oriso/team";
+    expect(
+      (await agent.get(route)).body.map((m: { id: string }) => m.id),
+    ).toEqual([admin.id]);
+    await agent
+      .put(route)
+      .set("X-Testmails-Viewer", admin.id)
+      .send({ member: target.id, version: 0, skills: ["tdd"] })
+      .expect(403);
+    store.close();
+  });
   it("binds private history to viewer, project and scope and rejects stale versions", async () => {
     const { app, user, database, passkeyStore } = setup();
     const base = "/testmails/api/context-studio/oriso/";

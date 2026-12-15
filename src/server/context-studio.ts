@@ -141,7 +141,7 @@ export function studioRouter(store: ContextStore, users: () => HumanUser[]) {
     const u: HumanUser = res.locals.humanUser,
       p = req.params.project;
     const visible =
-      u.role === "admin"
+      u.role === "admin" && res.locals.session.method === "passkey"
         ? users().filter(
             (x) => x.status === "active" && x.projects.some((v) => v === p),
           )
@@ -153,7 +153,8 @@ export function studioRouter(store: ContextStore, users: () => HumanUser[]) {
   router.put("/:project/team", (req, res) => {
     const u: HumanUser = res.locals.humanUser,
       p = req.params.project;
-    if (u.role !== "admin") return res.sendStatus(403);
+    if (u.role !== "admin" || res.locals.session.method !== "passkey")
+      return res.sendStatus(403);
     const a = assign.safeParse(req.body);
     if (!a.success) return res.sendStatus(400);
     const { member, skills, version } = a.data;

@@ -61,7 +61,7 @@ type Member = {
   version: number;
   confirmed: string | null;
 };
-type Props = { user: HumanUser; locale: string };
+type Props = { user: HumanUser; locale: string; passkey: boolean };
 const key = (s: Skill) => s.group + "/" + s.name;
 const fmt = (n: number | null | undefined) =>
   n == null ? "—" : n.toLocaleString("de-DE");
@@ -75,7 +75,7 @@ function download(name: string, content: string) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
-export default function Studio({ user, locale }: Props) {
+export default function Studio({ user, locale, passkey }: Props) {
   const [p, P] = useState(
       user.projects.find(
         (id) => id === new URLSearchParams(location.search).get("project"),
@@ -122,6 +122,7 @@ export default function Studio({ user, locale }: Props) {
       {p ? (
         <Board
           key={p + scope}
+          passkey={passkey}
           user={user}
           locale={locale}
           p={p}
@@ -134,6 +135,7 @@ export default function Studio({ user, locale }: Props) {
   );
 }
 function Board({
+  passkey,
   user,
   locale,
   p,
@@ -236,7 +238,7 @@ function Board({
       <main>
         <h1>
           <Users />
-          {user.role === "admin"
+          {passkey && user.role === "admin"
             ? tr("Skill-Sets im Team", "Team skill sets")
             : tr("Meine Arbeitsskills", "My work skills")}
         </h1>
@@ -247,6 +249,14 @@ function Board({
           )}
         </p>
         {status}
+        {!passkey && user.role === "admin" && (
+          <p>
+            {tr(
+              "Für die Teamverwaltung bitte mit Passkey anmelden.",
+              "Sign in with a passkey to manage team assignments.",
+            )}
+          </p>
+        )}
         {team?.map((m) => (
           <article key={m.id + m.version}>
             <div className="line">
@@ -260,7 +270,7 @@ function Board({
                   : tr("Unbestätigt", "Unconfirmed")}
               </small>
             </div>
-            {user.role === "admin" ? (
+            {passkey && user.role === "admin" ? (
               <form
                 onSubmit={(e) => {
                   e.preventDefault();

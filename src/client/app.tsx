@@ -75,7 +75,7 @@ export function App() {
   if (window.location.pathname.replace(/\/$/, "") === "/testmails/context" && session?.authenticated && !needsEnrollment && currentUser) {
     return <TooltipProvider>
       <Suspense fallback={<Skeleton className="h-20" />}>
-        <Studio key={currentUser.id} user={currentUser} locale={locale} />
+        <Studio passkey={session.method === "passkey"} key={currentUser.id} user={currentUser} locale={locale} />
       </Suspense>
       <Toaster />
     </TooltipProvider>;

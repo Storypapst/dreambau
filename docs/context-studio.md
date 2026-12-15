@@ -12,7 +12,7 @@ In Testmails über **Mehr → Kontextstudio** öffnen. Das Projekt oben rechts b
 
 ## Team
 
-Projektberechtigte Testmails-Administratoren können Arbeitsskills zuweisen. Mitglieder bestätigen den Erhalt ihrer eigenen Zuweisung. Die Bestätigung sagt nichts über Installation oder tatsächliche Aufrufe aus. Die Teamansicht liefert keine persönlichen Inventare, Prompts oder Chats. Die Anwendung speichert die Inhalte in der bestehenden SQLite-Datenbank. Sie sind nicht Ende-zu-Ende verschlüsselt.
+Projektberechtigte Testmails-Administratoren können nach Passkey-Anmeldung Arbeitsskills zuweisen. Mitglieder bestätigen den Erhalt ihrer eigenen Zuweisung. Die Bestätigung sagt nichts über Installation oder tatsächliche Aufrufe aus. Die Teamansicht liefert keine persönlichen Inventare, Prompts oder Chats. Die Anwendung speichert die Inhalte in der bestehenden SQLite-Datenbank. Sie sind nicht Ende-zu-Ende verschlüsselt.
 
 ## Betrieb
 
