@@ -1,3 +1,4 @@
+import { onDemandGroups } from "./selection";
 import { useEffect, useState } from "react";
 import {
   Archive,
@@ -409,12 +410,10 @@ function Board({
       "Nur bei Bedarf aus dieser Auswahl automatisch laden",
       "Allow on demand from this selection",
     ),
-    ...all
-      .filter((x) => x.mode === "auto" && !!x.start && !active.includes(x))
-      .map((x) => x.name),
+    ...onDemandGroups(all, active),
     tr(
-      "Alle anderen optionalen Skills erst nach ausdrücklichem Auftrag. Geltende Regeln bleiben verbindlich.",
-      "Other optional skills require an explicit request. Respect applicable instructions.",
+      "Alle anderen optionalen Skills erst nach ausdrücklichem Auftrag. Keine archivierten Skills aktivieren. Geltende Regeln bleiben verbindlich.",
+      "Other optional skills require an explicit request. Do not activate archived skills. Respect applicable instructions.",
     ),
   ].join("\n");
   const cli =

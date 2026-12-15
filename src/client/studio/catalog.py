@@ -1,4 +1,4 @@
-"""Build a private metadata snapshot. No network, prompts, paths or source text in output."""
+"""Build a private metadata snapshot. No prompts, paths or source text in output."""
 import argparse
 import collections
 import datetime
@@ -28,13 +28,21 @@ def size(path):
     return len(enc.encode_ordinary(text(path))) if path.is_file() else None
 
 
+def events(stream, marker):
+    for line in stream:
+        if marker not in line:
+            continue
+        try:
+            yield json.loads(line)
+        except json.JSONDecodeError:
+            continue  # The most recent record can still be in flight.
+
+
 def catalog(log):
     if log:
         with log.open() as stream:
-            for line in stream:
-                if "### Available skills" not in line:
-                    continue
-                payload = json.loads(line).get("payload", {})
+            for event in events(stream, "### Available skills"):
+                payload = event.get("payload", {})
                 if payload.get("role") != "developer":
                     continue
                 for chunk in payload.get("content", []):
@@ -63,10 +71,7 @@ if args.usage_days:
             continue
         hits = set()
         with log.open() as stream:
-            for line in stream:
-                if "SKILL.md" not in line:
-                    continue
-                event = json.loads(line)
+            for event in events(stream, "SKILL.md"):
                 obj = event.get("payload", {})
                 if obj.get("type") not in ("function_call", "custom_tool_call"):
                     continue
