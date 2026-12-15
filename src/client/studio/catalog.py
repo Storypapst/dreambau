@@ -61,7 +61,7 @@ def catalog(log):
     return None, {}
 
 
-logs = sorted((home / ".codex/sessions").glob("*/*/*/*.jsonl"), reverse=True)
+logs = sorted((home / ".codex/sessions").glob("*/*/*/*.jsonl"), key=lambda f: f.stat().st_mtime, reverse=True)
 total, prices = catalog(args.session or next(iter(logs), None))
 usage = collections.Counter()
 if args.usage_days:
@@ -75,7 +75,11 @@ if args.usage_days:
                 obj = event.get("payload", {})
                 if obj.get("type") not in ("function_call", "custom_tool_call"):
                     continue
-                if datetime.datetime.fromisoformat(event["timestamp"].replace("Z", "+00:00")).timestamp() < cutoff:
+                try:
+                    time = datetime.datetime.fromisoformat(event["timestamp"].replace("Z", "+00:00"))
+                except (KeyError, ValueError, AttributeError):
+                    continue
+                if time.timestamp() < cutoff:
                     continue
                 cmd = obj.get("input", obj.get("arguments", ""))
                 if re.search(r"\b(cat|head|sed|tail)\b", cmd):
@@ -83,7 +87,8 @@ if args.usage_days:
         usage.update(hits)
 
 skills = []
-seen = set()
+seen = {}
+counted_paths = set()
 lock = json.loads(text(home / ".agents/.skill-lock.json") or "{}").get("skills", {})
 for root, pattern, group, mode in [
     (".agents/skills", "*/SKILL.md", "Local", "auto"),
@@ -111,15 +116,24 @@ for root, pattern, group, mode in [
             source = "Understand Anything"
         body = text(path)
         key = (name, hashlib.sha256(body.encode()).digest())
-        if key in seen or not re.fullmatch(r"[\w. ·:@()+-]{1,100}", name):
+        if not re.fullmatch(r"[\w. ·:@()+-]{1,100}", name):
             continue
-        seen.add(key)
+        # A skill can have independent copies and aliases to the same file.
+        # Count each catalog line once, regardless of inventory traversal order.
+        resolved = path.resolve()
+        measured = 0 if resolved in counted_paths else prices.get(resolved, 0)
+        counted_paths.add(resolved)
+        if key in seen:
+            if total is not None:
+                seen[key]["start"] += measured
+            continue
         if any(s["name"] == name and s["group"] == source for s in skills):
             source += " " + key[1].hex()[:8]
         call = "manual" if mode != "archive" and ("disable-model-invocation: true" in body[:1500] or "superpowers" in source) else mode
         skills.append(dict(name=name, group=source, mode=call, tokens=size(path),
-                           start=prices.get(path.resolve(), 0) if total else None,
+                           start=measured if total is not None else None,
                            uses=usage[name] if args.usage_days else None))
+        seen[key] = skills[-1]
 
 repos = []
 if args.oriso:
