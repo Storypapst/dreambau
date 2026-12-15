@@ -1,3 +1,4 @@
+import { studioRouter } from "./context-studio.js";
 import { createOrisoIdentityObserver, type OrisoIdentityObserver } from "./oriso-identity-observation.js";
 import { loadProgrammeGuide } from "./teamwork-guides.js";
 import { installOrisoAdminDeletionRoutes } from "./oriso-admin-deletion-router.js";
@@ -100,6 +101,10 @@ export function createApp(options: AppOptions = {}) {
   const app = express();
   app.disable("x-powered-by");
   app.set("trust proxy", 1);
+  app.use("/testmails/api/context-studio", (_req, res, next) => {
+    res.set("Cache-Control", "private, no-store");
+    next();
+  }, express.json({ limit: "256kb" }));
   app.use(express.json({ limit: "64kb" }));
   app.use(cookieParser());
   app.get("/testmails/health/live", (_req, res) => res.json({ status: "ok" }));
@@ -1292,6 +1297,7 @@ export function createApp(options: AppOptions = {}) {
       return hostname === "github.com" || hostname.endsWith(".slack.com") || hostname === "matrix.dreambau.com";
     }, "discussion host is not allowed")
   });
+  api.use("/context-studio", requireActiveHumanSession, studioRouter(database.contextStudio, () => passkeyStore.listUsers()));
   api.get("/coordination", requireActiveHumanSession, (_req, res) => {
     res.json(scopedCoordination(res.locals.humanUser));
   });

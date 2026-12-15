@@ -1,3 +1,4 @@
+import { ContextStore } from "./context-studio.js";
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { metadataPatchSchema, workspaceMetadataSchema, emptyMetadata, type AccountMetadata, type MetadataPatch } from "./metadata.js";
@@ -47,6 +48,7 @@ export interface RegistryDatabase {
   fixturePlans: TestFixturePlanStore;
   testResources: TestResourceStore;
   headlessRegistrations: HeadlessRegistrationStore;
+  contextStudio: ContextStore;
   releaseLists: ReleaseListStore;
   tableNames(): string[]; getMetadata(email: string): AccountMetadata; getAllMetadata(): AccountMetadata[];
   upsertMetadata(email: string, patch: MetadataPatch): AccountMetadata; bulkStatus(emails: string[], status: string): number;
@@ -359,6 +361,7 @@ export function createDatabase(path: string): RegistryDatabase {
     fixturePlans,
     testResources,
     headlessRegistrations: new HeadlessRegistrationStore(sqlite, testRuns, fixturePlans, testResources),
+    contextStudio: new ContextStore(sqlite),
     releaseLists: new ReleaseListStore(sqlite),
     tableNames: () => (sqlite.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as any[]).map((row) => row.name),
     getMetadata(email) { const row = sqlite.prepare("SELECT * FROM account_metadata WHERE email=?").get(email); return row ? rowToMetadata(row) : emptyMetadata(email); },

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { api, onUnauthorized, setActiveViewer } from "@/api";
 import { ProgrammeGuide } from "@/components/programme-guide";
@@ -17,6 +17,7 @@ import { clearPrivateSearchPersistence } from "@/filter-state";
 
 type Session = { authenticated: false } | { authenticated: true; method: "password-bootstrap" | "passkey" | "recovery" | "email-otp"; userId: string | null };
 
+const Studio = lazy(() => import("./studio/studio"));
 export function App() {
   const [guideId] = useState(() => /^\/testmails\/teamwork\/guide\/([a-z][a-z0-9-]{0,47})\/?$/.exec(window.location.pathname)?.[1] ?? null);
   useEffect(() => {
@@ -71,6 +72,14 @@ export function App() {
   function setLocale(locale: Locale) { localStorage.setItem("testmails-locale", locale); document.documentElement.lang = locale; setLocaleState(locale); }
   function loggedOut() { clearPrivateSearchPersistence(); clearRememberedLoginEmail(); setSession({ authenticated: false }); setAccounts([]); setCurrentUser(null); setAccountsLoaded(false); }
   const needsEnrollment = session?.authenticated && session.method !== "passkey" && session.method !== "email-otp";
+  if (window.location.pathname.replace(/\/$/, "") === "/testmails/context" && session?.authenticated && !needsEnrollment && currentUser) {
+    return <TooltipProvider>
+      <Suspense fallback={<Skeleton className="h-20" />}>
+        <Studio passkey={session.method === "passkey"} key={currentUser.id} user={currentUser} locale={locale} />
+      </Suspense>
+      <Toaster />
+    </TooltipProvider>;
+  }
   if (guideId) return <TooltipProvider>
     <div className="teamwork-guide-theme">
       {needsEnrollment ? <PasskeyEnrollment locale={locale} onComplete={refreshSession} />
