@@ -296,3 +296,28 @@ it("edits internal tickets with optimistic locking and preserves unrelated field
   });
   await agent.patch(url).send({ expectedVersion: 3, state: "done" }).expect(403);
 });
+
+it("rejects malformed checkpoint URLs and explicit empty keys without consuming the version", async () => {
+  const { configure, login } = setup();
+  configure();
+  const agent = await login();
+  const created = await agent
+    .post(`${prefix}/items`)
+    .send({ goal: "One", links: [linkA] })
+    .expect(201);
+  const path = `${prefix}/items/${created.body.id}/checkpoint`;
+  for (const invalid of [{ optionalSessionUrl: "bad" }, { evidenceLinks: ["bad"] }]) {
+    await agent
+      .put(path)
+      .send({ ...checkpoint, ...invalid })
+      .expect(400);
+    await agent
+      .put(path)
+      .set("Idempotency-Key", "retry")
+      .send({ ...checkpoint, ...invalid })
+      .expect(400);
+  }
+  await agent.put(path).set("Idempotency-Key", "").send(checkpoint).expect(400);
+  const result = await agent.put(path).send(checkpoint).expect(200);
+  expect(result.body.version).toBe(2);
+});

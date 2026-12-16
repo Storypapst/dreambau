@@ -180,3 +180,13 @@ it("does not choose a winner from contradictory same-time reruns", () => {
   pr.facets.checks = facet([check(1, "failure"), check(2, "success")]);
   expect(codes(pr)).toContain("checks_unknown");
 });
+
+it("accepts a confirmed null review decision while keeping errors and invalid values incomplete", () => {
+  const pr = pull();
+  pr.facets.reviewDecision = facet(null);
+  expect(codes(pr)).not.toContain("data_incomplete");
+  pr.facets.reviewDecision.errorCode = "graphql_partial";
+  expect(codes(pr)).toContain("data_incomplete");
+  pr.facets.reviewDecision = facet("INVALID");
+  expect(codes(pr)).toContain("data_incomplete");
+});

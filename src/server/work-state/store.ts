@@ -1,4 +1,5 @@
 import Database from "better-sqlite3";
+import { GitHubReader } from "./github.js";
 import { createWorkStateSources } from "./sources.js";
 import { z } from "zod";
 import { createHash, randomUUID } from "node:crypto";
@@ -356,6 +357,56 @@ export function createWorkStateStore(path: string, options: { existingOnly?: boo
         })
         .immediate();
     },
+    /** Operator-only rename. Verify remotely before locking and recheck the original identity under lock. */
+    async renameRepository(id: string, fullName: string, token: string, transport: typeof fetch = fetch) {
+      const current = repository(id);
+      if (
+        !current ||
+        !/^[1-9]\d*$/.test(id) ||
+        !/^OpenResilienceInitiative\/(?!\.{1,2}$)[A-Za-z0-9_.-]+$/.test(fullName)
+      )
+        throw new WorkStateError(400, "invalid_rename_target");
+      const reader = new GitHubReader({
+        repositories: [
+          { id, fullName, project: current.project, integrationBranch: current.integration_branch },
+        ],
+        token: async () => token,
+        transport,
+      });
+      await reader.verifyRepository(id);
+      sqlite
+        .transaction(() => {
+          if (
+            repository(id)?.full_name !== current.full_name ||
+            sqlite
+              .prepare("SELECT 1 FROM repositories WHERE full_name=? COLLATE NOCASE AND id<>?")
+              .get(fullName, id)
+          )
+            throw new WorkStateError(409, "repository_identity_changed");
+          sqlite.prepare("UPDATE repositories SET full_name=? WHERE id=?").run(fullName, id);
+          // Only rewrite generated GitHub links. User text and signed delivery receipts are immutable.
+          const oldRoot = `https://github.com/${current.full_name}/`;
+          const newRoot = `https://github.com/${fullName}/`;
+          for (const table of ["pull_requests", "pull_request_history", "observations", "work_state_board"]) {
+            const rows = sqlite
+              .prepare(
+                `SELECT rowid AS key, payload FROM ${table} WHERE repository_id=? AND payload IS NOT NULL`,
+              )
+              .all(id) as Array<JsonRow & { key: number }>;
+            const update = sqlite.prepare(`UPDATE ${table} SET payload=? WHERE rowid=?`);
+            for (const row of rows) {
+              let changed = false;
+              const data = JSON.parse(row.payload, (key, value) => {
+                if (key !== "url" || typeof value !== "string" || !value.startsWith(oldRoot)) return value;
+                changed = true;
+                return newRoot + value.slice(oldRoot.length);
+              });
+              if (changed) update.run(JSON.stringify(data), row.key);
+            }
+          }
+        })
+        .immediate();
+    },
     configureRepository(input: RepositoryInput) {
       const value = repositorySchema.parse(input);
       sqlite
@@ -439,14 +490,14 @@ export function createWorkStateStore(path: string, options: { existingOnly?: boo
     },
     applyRepositorySnapshot(input: RepositorySnapshot) {
       const snapshot = repositorySnapshotSchema.parse(input);
-      sqlite
+      return sqlite
         .transaction(() => {
           const repo = repository(snapshot.repositoryId);
           if (!repo?.active) throw new WorkStateError(400, "repository_not_configured");
           if (repo.full_name !== snapshot.fullName) throw new WorkStateError(400, "repository_name_mismatch");
           // A stale attempt must not overwrite a later observation or its error metadata.
           if (repo.last_attempt_at && Date.parse(snapshot.collectedAt) < Date.parse(repo.last_attempt_at))
-            return;
+            return false;
           for (const pr of snapshot.pullRequests) {
             if (pr.url !== `https://github.com/${repo.full_name}/pull/${pr.number}`)
               throw new WorkStateError(400, "pull_request_url_mismatch");
@@ -497,7 +548,7 @@ export function createWorkStateStore(path: string, options: { existingOnly?: boo
               if (prior?.lastAttemptAt && Date.parse(attemptedAt) < Date.parse(prior.lastAttemptAt)) continue;
               const confirmed = snapshot.complete && incoming.coverage === "complete" && !incoming.errorCode;
               const facet: Facet = confirmed
-                ? incoming
+                ? { ...incoming, lastAttemptAt: attemptedAt }
                 : {
                     source: "github",
                     value: prior?.value ?? null,
@@ -530,6 +581,7 @@ export function createWorkStateStore(path: string, options: { existingOnly?: boo
               snapshot.coveredPages,
               repo.id,
             );
+          return true;
         })
         .immediate();
     },
@@ -541,26 +593,38 @@ export function createWorkStateStore(path: string, options: { existingOnly?: boo
         const repos = listRepositoriesInTransaction(parsedScope).filter(
           (repo) => !query.repositoryId || repo.id === query.repositoryId,
         );
-        const allowed = new Set(repos.map((repo) => repo.id));
         const rows = sqlite
-          .prepare("SELECT repository_id,number,payload FROM pull_requests ORDER BY repository_id,number")
-          .all() as Array<JsonRow & { repository_id: string; number: number }>;
-        const all = rows
-          .filter((row) => allowed.has(row.repository_id))
-          .map((row) => {
-            const core = JSON.parse(row.payload) as Omit<PullRequestSnapshot, "facets">;
-            const facets: PullRequestSnapshot["facets"] = {};
-            for (const facet of sqlite
-              .prepare("SELECT facet,payload FROM observations WHERE repository_id=? AND number=?")
-              .all(row.repository_id, row.number) as Array<JsonRow & { facet: keyof typeof facets }>)
-              facets[facet.facet] = JSON.parse(facet.payload) as Facet;
-            return { ...core, repositoryId: row.repository_id, facets };
-          })
-          .filter((pr) => !query.lifecycle || pr.lifecycle === query.lifecycle);
-        const items = all.slice(query.cursor, query.cursor + query.limit);
+          .prepare(
+            `
+          SELECT repository_id, number, payload
+          FROM pull_requests
+          WHERE repository_id IN (SELECT value FROM json_each(?))
+            AND (? IS NULL OR json_extract(payload,'$.lifecycle') = ?)
+          ORDER BY repository_id, number LIMIT ? OFFSET ?
+        `,
+          )
+          .all(
+            JSON.stringify(repos.map((r) => r.id)),
+            query.lifecycle ?? null,
+            query.lifecycle ?? null,
+            query.limit + 1,
+            query.cursor,
+          ) as Array<JsonRow & { repository_id: string; number: number }>;
+        const observations = sqlite.prepare(
+          "SELECT facet,payload FROM observations WHERE repository_id=? AND number=?",
+        );
+        const items = rows.slice(0, query.limit).map((row) => {
+          const core = JSON.parse(row.payload) as Omit<PullRequestSnapshot, "facets">;
+          const facets: PullRequestSnapshot["facets"] = {};
+          for (const facet of observations.all(row.repository_id, row.number) as Array<
+            JsonRow & { facet: keyof typeof facets }
+          >)
+            facets[facet.facet] = JSON.parse(facet.payload) as Facet;
+          return { ...core, repositoryId: row.repository_id, facets };
+        });
         return {
           items,
-          nextCursor: query.cursor + items.length < all.length ? query.cursor + items.length : null,
+          nextCursor: rows.length > query.limit ? query.cursor + items.length : null,
           coverage:
             !repos.length || repos.some((repo) => repo.coverage === "unknown")
               ? "unknown"

@@ -282,3 +282,87 @@ it("orders mixed ISO timestamp precision by time so later failures stay visible"
     store.close();
   }
 });
+
+it("requires explicit pagination flags and validates only the configured priority field", async () => {
+  const fullName = "OpenResilienceInitiative/repo1";
+  const issue = {
+    url: `https://github.com/${fullName}/issues/9`,
+    issueFieldValues: { nodes: [] as unknown[], pageInfo: {} as { hasNextPage?: unknown } },
+    projectItems: { nodes: [], pageInfo: {} as { hasNextPage?: unknown } },
+  };
+  const read = () =>
+    readIssueBoard({
+      fullName,
+      number: 9,
+      token: async () => "test-only",
+      transport: async () => Response.json({ data: { repository: { issue } } }),
+    });
+  issue.projectItems.pageInfo.hasNextPage = false;
+  await expect(read()).rejects.toThrow("board_source_incomplete");
+  issue.issueFieldValues.pageInfo.hasNextPage = false;
+  issue.projectItems.pageInfo.hasNextPage = "false";
+  await expect(read()).rejects.toThrow("board_source_incomplete");
+  issue.projectItems.pageInfo.hasNextPage = false;
+  await expect(read()).resolves.toMatchObject({ coverage: "complete", priority: null, status: null });
+  const field = { id: "IFSS_kgDOAjh1Eg" };
+  issue.issueFieldValues.nodes = [
+    { __typename: "IssueFieldTextValue", field: { id: "other" } },
+    { __typename: "IssueFieldSingleSelectValue", name: "Urgent", field },
+  ];
+  await expect(read()).resolves.toMatchObject({ coverage: "complete", priority: "P0" });
+  issue.issueFieldValues.nodes = [{ __typename: "IssueFieldTextValue", field }];
+  await expect(read()).rejects.toThrow("board_source_incomplete");
+  issue.issueFieldValues.nodes = [{ __typename: "IssueFieldSingleSelectValue", name: "constructor", field }];
+  await expect(read()).rejects.toThrow("board_source_incomplete");
+});
+
+it("keeps unobserved board entries unknown only for authorized issue links", () => {
+  const store = setup();
+  try {
+    expect(store.sourceFacts(scope, "1", 7, head, now).board).toEqual([]);
+    store.setRepositoryGrant({ ...scope, repositoryId: "2", allowed: true });
+    store.createWorkItem(scope, {
+      goal: "linked",
+      links: [
+        { repositoryId: "1", kind: "pull", number: 7 },
+        { repositoryId: "2", kind: "issue", number: 9 },
+      ],
+    });
+    expect(store.sourceFacts(scope, "1", 7, head, now).board).toMatchObject([
+      {
+        repositoryId: "2",
+        issueNumber: 9,
+        coverage: "unknown",
+        lastAttemptAt: null,
+        observedAt: null,
+        priority: null,
+      },
+    ]);
+    store.recordBoardFailure("2", 9, "github_unavailable", at);
+    expect(store.sourceFacts(scope, "1", 7, head, now).board[0]).toMatchObject({
+      lastAttemptAt: at,
+      observedAt: null,
+      coverage: "unknown",
+    });
+    store.setRepositoryGrant({ ...scope, repositoryId: "2", allowed: false });
+    expect(store.sourceFacts(scope, "1", 7, head, now).board).toEqual([]);
+  } finally {
+    store.close();
+  }
+});
+
+it("retains the original signed deployment on retry and conflicting receipt IDs", () => {
+  const store = setup(),
+    s = signer(store);
+  try {
+    const signed = s.envelope(deployment);
+    expect(store.ingestReceipt(signed, [s.policy], now).duplicate).toBe(false);
+    expect(store.ingestReceipt(signed, [s.policy], now).duplicate).toBe(true);
+    expect(() => store.ingestReceipt(s.envelope({ ...deployment, ready: false }), [s.policy], now)).toThrow(
+      "receipt_id_conflict",
+    );
+    expect(store.sourceFacts(scope, "1", 7, head, now).deployment).toBe("ready");
+  } finally {
+    store.close();
+  }
+});

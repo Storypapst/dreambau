@@ -77,12 +77,13 @@ export function createAttentionService(
         : null;
     const sources = store.sourceFacts(scope, pr.repositoryId, pr.number, pr.headSha, time);
     const reasons = classifyPullRequest({ ...pr, mode }, time);
-    if (sources.board.some((b) => b.coverage !== "complete" || b.stale))
+    const incomplete = sources.board.find((b) => b.coverage !== "complete" || b.stale);
+    if (incomplete)
       reasons.push({
         code: "board_source_incomplete",
         category: "data",
-        url: sources.board[0]?.url ?? pr.url,
-        observedAt: sources.board[0]?.observedAt ?? null,
+        url: incomplete.url,
+        observedAt: incomplete.observedAt,
       });
     if ((sources.deploymentReceipt || sources.acceptanceReceipt) && sources.feed.coverage !== "complete")
       reasons.push({

@@ -145,7 +145,7 @@ export function classifyPullRequest(pr: ClassifiablePullRequest, now: number): A
       add("changes_requested", "action", pr.facets.reviewDecision, `${pr.url}#pullrequestreview`);
     else if (pr.facets.reviewDecision?.value === "REVIEW_REQUIRED")
       add("review_required", "waiting", pr.facets.reviewDecision, `${pr.url}#discussion_bucket`);
-    else if (pr.facets.reviewDecision?.value !== "APPROVED")
+    else if (pr.facets.reviewDecision?.value !== null && pr.facets.reviewDecision?.value !== "APPROVED")
       add("data_incomplete", "data", pr.facets.reviewDecision);
   }
   if (usable(pr.facets.reviewThreads)) {

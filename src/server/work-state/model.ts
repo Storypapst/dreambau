@@ -12,6 +12,7 @@ export const safeUrlSchema = z
   .url()
   .max(2048)
   .refine((value) => {
+    if (!URL.canParse(value)) return false;
     const url = new URL(value);
     return (
       url.protocol === "https:" &&
@@ -96,7 +97,7 @@ export const facetSchema = z
   .object({
     source: z.literal("github").default("github"),
     value: z.json().nullable(),
-    sourceRevision: z.string().max(255).nullable(),
+    sourceRevision: z.string().max(2048).nullable(),
     observedAt: timestamp.nullable(),
     lastAttemptAt: timestamp.nullable(),
     lastSuccessAt: timestamp.nullable(),

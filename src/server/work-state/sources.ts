@@ -108,12 +108,13 @@ export interface SourceFacts {
   feed: ReceiptFeedState;
   verification: { deployment: boolean; acceptance: boolean };
   board: Array<
-    Omit<BoardObservation, "coverage"> & {
+    Omit<BoardObservation, "coverage" | "observedAt"> & {
       repositoryId: string;
       issueNumber: number;
       coverage: "complete" | "partial" | "unknown";
       errorCode: string | null;
-      lastAttemptAt: string;
+      lastAttemptAt: string | null;
+      observedAt: string | null;
       stale: boolean;
     }
   >;
@@ -221,47 +222,51 @@ export function createWorkStateSources(
     ingestReceipt(input: unknown, _policies: ReceiptPolicy[], now = Date.now()) {
       const parsed = envelopeSchema.safeParse(input);
       if (!parsed.success) throw new Error("invalid_receipt");
-      const { payload, signature } = parsed.data,
-        policy = policyFor(payload.producer);
-      if (!policy) throw new Error("invalid_receipt");
-      try {
-        const key = createPublicKey(policy.publicKey);
-        if (
-          key.asymmetricKeyType !== "ed25519" ||
-          !verify(null, Buffer.from(canonicalReceipt(payload)), key, Buffer.from(signature, "base64"))
-        )
-          throw new Error();
-      } catch {
-        throw new Error("invalid_receipt");
-      }
-      if (
-        !policy.repositoryIds.includes(payload.repositoryId) ||
-        !policy.environments.includes(payload.environment) ||
-        !db.prepare("SELECT 1 FROM repositories WHERE id=? AND active=1").get(payload.repositoryId)
-      )
-        throw new Error("receipt_scope_denied");
-      if (Date.parse(payload.observedAt) > now + 60000) throw new Error("invalid_receipt_time");
-      const hash = createHash("sha256").update(canonicalReceipt(payload)).digest("hex");
-      const old = db
-        .prepare("SELECT hash FROM work_state_receipts WHERE receipt_id=?")
-        .get(payload.receiptId) as { hash: string } | undefined;
-      if (old && old.hash !== hash) throw new Error("receipt_id_conflict");
-      db.prepare(
-        "INSERT INTO work_state_receipts(receipt_id,hash,repository_id,pull_number,kind,observed_at,payload,verified_key,signature,environment,observed_epoch) VALUES(?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(receipt_id) DO UPDATE SET verified_key=excluded.verified_key,signature=excluded.signature,environment=excluded.environment,observed_epoch=excluded.observed_epoch",
-      ).run(
-        payload.receiptId,
-        hash,
-        payload.repositoryId,
-        payload.pullNumber,
-        payload.kind,
-        payload.observedAt,
-        JSON.stringify(payload),
-        fingerprint(policy.publicKey),
-        signature,
-        payload.environment,
-        Date.parse(payload.observedAt),
-      );
-      return { receiptId: payload.receiptId, duplicate: !!old };
+      return db
+        .transaction(() => {
+          const { payload, signature } = parsed.data,
+            policy = policyFor(payload.producer);
+          if (!policy) throw new Error("invalid_receipt");
+          try {
+            const key = createPublicKey(policy.publicKey);
+            if (
+              key.asymmetricKeyType !== "ed25519" ||
+              !verify(null, Buffer.from(canonicalReceipt(payload)), key, Buffer.from(signature, "base64"))
+            )
+              throw new Error();
+          } catch {
+            throw new Error("invalid_receipt");
+          }
+          if (
+            !policy.repositoryIds.includes(payload.repositoryId) ||
+            !policy.environments.includes(payload.environment) ||
+            !db.prepare("SELECT 1 FROM repositories WHERE id=? AND active=1").get(payload.repositoryId)
+          )
+            throw new Error("receipt_scope_denied");
+          if (Date.parse(payload.observedAt) > now + 60000) throw new Error("invalid_receipt_time");
+          const hash = createHash("sha256").update(canonicalReceipt(payload)).digest("hex");
+          const old = db
+            .prepare("SELECT hash FROM work_state_receipts WHERE receipt_id=?")
+            .get(payload.receiptId) as { hash: string } | undefined;
+          if (old && old.hash !== hash) throw new Error("receipt_id_conflict");
+          db.prepare(
+            "INSERT INTO work_state_receipts(receipt_id,hash,repository_id,pull_number,kind,observed_at,payload,verified_key,signature,environment,observed_epoch) VALUES(?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(receipt_id) DO UPDATE SET verified_key=excluded.verified_key,signature=excluded.signature,environment=excluded.environment,observed_epoch=excluded.observed_epoch",
+          ).run(
+            payload.receiptId,
+            hash,
+            payload.repositoryId,
+            payload.pullNumber,
+            payload.kind,
+            payload.observedAt,
+            JSON.stringify(payload),
+            fingerprint(policy.publicKey),
+            signature,
+            payload.environment,
+            Date.parse(payload.observedAt),
+          );
+          return { receiptId: payload.receiptId, duplicate: !!old };
+        })
+        .immediate();
     },
     sourceFacts(
       scope: RepoScope,
@@ -288,8 +293,7 @@ export function createWorkStateSources(
           .get(link.repository_id, link.number) as
           | { payload: string | null; last_attempt_at: string; error_code: string | null }
           | undefined;
-        if (!row) continue;
-        const value = row.payload ? boardSchema.parse(JSON.parse(row.payload)) : null;
+        const value = row?.payload ? boardSchema.parse(JSON.parse(row.payload)) : null;
         board.push({
           repositoryId: link.repository_id,
           issueNumber: link.number,
@@ -298,10 +302,10 @@ export function createWorkStateSources(
           url:
             value?.url ??
             `https://github.com/${(db.prepare("SELECT full_name FROM repositories WHERE id=?").get(link.repository_id) as { full_name: string }).full_name}/issues/${link.number}`,
-          observedAt: value?.observedAt ?? row.last_attempt_at,
-          coverage: row.error_code ? (value ? "partial" : "unknown") : "complete",
-          errorCode: row.error_code,
-          lastAttemptAt: row.last_attempt_at,
+          observedAt: value?.observedAt ?? null,
+          coverage: !value ? "unknown" : row?.error_code ? "partial" : "complete",
+          errorCode: row?.error_code ?? null,
+          lastAttemptAt: row?.last_attempt_at ?? null,
           stale: !value || now - Date.parse(value.observedAt) > 75 * 60000,
         });
       }

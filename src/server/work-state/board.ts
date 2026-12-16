@@ -2,7 +2,33 @@ import type { BoardObservation } from "./sources.js";
 const PROJECT = "PVT_kwDODkeBP84BHH8p",
   STATUS = "PVTSSF_lADODkeBP84BHH8pzg3-C9U",
   PRIORITY = "IFSS_kgDOAjh1Eg";
-const QUERY = `query WorkStateIssueBoard($owner:String!,$repo:String!,$number:Int!,$fieldsAfter:String,$projectsAfter:String){repository(owner:$owner,name:$repo){issue(number:$number){url issueFieldValues(first:30,after:$fieldsAfter){nodes{__typename ...on IssueFieldSingleSelectValue{name field{...on IssueFieldSingleSelect{id}}} ...on IssueFieldMultiSelectValue{field{...on IssueFieldMultiSelect{id}}}} pageInfo{hasNextPage endCursor}} projectItems(first:30,after:$projectsAfter,includeArchived:false){nodes{project{id} fieldValueByName(name:"Status"){...on ProjectV2ItemFieldSingleSelectValue{name field{...on ProjectV2SingleSelectField{id}}}}} pageInfo{hasNextPage endCursor}}}}}`;
+const QUERY = `query WorkStateIssueBoard($owner:String!,$repo:String!,$number:Int!,$fieldsAfter:String,$projectsAfter:String) {
+  repository(owner:$owner,name:$repo) {
+    issue(number:$number) {
+      url
+      issueFieldValues(first:30,after:$fieldsAfter) {
+        nodes {
+          __typename
+          ... on IssueFieldSingleSelectValue { name field { ... on Node { id } } }
+          ... on IssueFieldMultiSelectValue { field { ... on Node { id } } }
+          ... on IssueFieldTextValue { field { ... on Node { id } } }
+          ... on IssueFieldNumberValue { field { ... on Node { id } } }
+          ... on IssueFieldDateValue { field { ... on Node { id } } }
+        }
+        pageInfo { hasNextPage endCursor }
+      }
+      projectItems(first:30,after:$projectsAfter,includeArchived:false) {
+        nodes {
+          project { id }
+          fieldValueByName(name:"Status") {
+            ... on ProjectV2ItemFieldSingleSelectValue { name field { ... on ProjectV2SingleSelectField { id } } }
+          }
+        }
+        pageInfo { hasNextPage endCursor }
+      }
+    }
+  }
+}`;
 const mapping: Record<string, "P0" | "P1" | "P2" | "P3"> = {
   Urgent: "P0",
   High: "P1",
@@ -58,26 +84,39 @@ export async function readIssueBoard(options: {
       if (json.errors?.length || !issue || issue.url !== url) throw new Error();
       if (!fieldsDone) {
         const connection = issue.issueFieldValues;
-        if (!connection || !Array.isArray(connection.nodes) || !connection.pageInfo) throw new Error();
+        if (
+          !connection ||
+          !Array.isArray(connection.nodes) ||
+          typeof connection.pageInfo?.hasNextPage !== "boolean"
+        )
+          throw new Error();
         for (const value of connection.nodes) {
-          if (value.field?.id === PRIORITY) {
-            if (value.__typename !== "IssueFieldSingleSelectValue" || !mapping[value.name]) throw new Error();
-            priority = mapping[value.name];
-          } else if (
-            !["IssueFieldSingleSelectValue", "IssueFieldMultiSelectValue"].includes(value.__typename)
+          if (typeof value.field?.id !== "string" || !value.field.id) throw new Error();
+          if (value.field.id !== PRIORITY) continue;
+          if (
+            value.__typename !== "IssueFieldSingleSelectValue" ||
+            typeof value.name !== "string" ||
+            !Object.hasOwn(mapping, value.name)
           )
             throw new Error();
+          priority = mapping[value.name];
         }
         const info = connection.pageInfo;
         if (info.hasNextPage) {
-          if (!info.endCursor || seenFields.has(info.endCursor)) throw new Error();
+          if (typeof info.endCursor !== "string" || !info.endCursor || seenFields.has(info.endCursor))
+            throw new Error();
           seenFields.add(info.endCursor);
           fieldsAfter = info.endCursor;
         } else fieldsDone = true;
       }
       if (!projectsDone) {
         const connection = issue.projectItems;
-        if (!connection || !Array.isArray(connection.nodes) || !connection.pageInfo) throw new Error();
+        if (
+          !connection ||
+          !Array.isArray(connection.nodes) ||
+          typeof connection.pageInfo?.hasNextPage !== "boolean"
+        )
+          throw new Error();
         for (const item of connection.nodes) {
           if (item.project?.id === PROJECT) {
             const value = item.fieldValueByName;
@@ -87,7 +126,8 @@ export async function readIssueBoard(options: {
         }
         const info = connection.pageInfo;
         if (info.hasNextPage) {
-          if (!info.endCursor || seenProjects.has(info.endCursor)) throw new Error();
+          if (typeof info.endCursor !== "string" || !info.endCursor || seenProjects.has(info.endCursor))
+            throw new Error();
           seenProjects.add(info.endCursor);
           projectsAfter = info.endCursor;
         } else projectsDone = true;

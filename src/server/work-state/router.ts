@@ -42,18 +42,14 @@ export function createWorkStateRouter(
   router.patch("/items/:id", (req, res) =>
     res.json(store!.updateWorkItem(scope(res), String(req.params.id), req.body)),
   );
-  router.put("/items/:id/checkpoint", (req, res) =>
+  router.put("/items/:id/checkpoint", (req, res) => {
+    const key = req.header("Idempotency-Key");
     res.json(
-      req.header("Idempotency-Key")
-        ? store!.writeCheckpointOnce(
-            scope(res),
-            String(req.params.id),
-            req.body,
-            req.header("Idempotency-Key")!,
-          )
-        : store!.writeCheckpoint(scope(res), String(req.params.id), req.body),
-    ),
-  );
+      key === undefined
+        ? store!.writeCheckpoint(scope(res), String(req.params.id), req.body)
+        : store!.writeCheckpointOnce(scope(res), String(req.params.id), req.body, key),
+    );
+  });
   router.put("/items/:id/links", (req, res) =>
     res.json(store!.updateWorkItemLinks(scope(res), String(req.params.id), req.body)),
   );

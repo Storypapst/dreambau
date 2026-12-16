@@ -419,3 +419,110 @@ describe("persistent work state", () => {
     expect(() => store.writeCheckpoint(scope, item.id, { ...note, actorId: "bob" })).toThrow();
   });
 });
+
+it("reports superseded inventories and preserves the effective attempt time on complete observations", () => {
+  const { store } = setup();
+  const review = pr.facets.reviewDecision;
+  expect(
+    store.applyRepositorySnapshot({
+      ...snapshot,
+      pullRequests: [{ ...pr, facets: { reviewDecision: { ...review, lastAttemptAt: null } } }],
+    }),
+  ).toBe(true);
+  const old = "2026-10-20T09:00:00Z";
+  expect(store.applyRepositorySnapshot({ ...snapshot, collectedAt: old })).toBe(false);
+  store.applyRepositorySnapshot({
+    ...snapshot,
+    collectedAt: "2026-10-20T11:00:00Z",
+    pullRequests: [
+      { ...pr, facets: { reviewDecision: { ...review, value: "CHANGES_REQUESTED", lastAttemptAt: old } } },
+    ],
+  });
+  expect(store.getPullRequest(scope, "A", 1).facets.reviewDecision).toMatchObject({
+    value: "APPROVED",
+    lastAttemptAt: snapshot.collectedAt,
+  });
+});
+
+it("filters permissions and lifecycle before pagination, loading only the requested facets", () => {
+  const { store, filename } = setup();
+  const pulls = [1, 2, 3].map((number) => ({
+    ...pr,
+    number,
+    url: pr.url.slice(0, -1) + number,
+    lifecycle: number === 1 ? ("closed" as const) : ("open" as const),
+  }));
+  store.applyRepositorySnapshot({ ...snapshot, pullRequests: pulls });
+  store.applyRepositorySnapshot({
+    ...snapshot,
+    repositoryId: "B",
+    fullName: "OpenResilienceInitiative/repoB",
+    pullRequests: [{ ...pr, url: pr.url.replace("repoA", "repoB") }],
+  });
+  // Fail if the implementation tries to hydrate facets from another page or lifecycle.
+  const db = new Database(filename);
+  try {
+    db.prepare("UPDATE observations SET payload='malformed' WHERE number<>2").run();
+    const page = store.listPullRequests(scope, { lifecycle: "open", limit: 1 });
+    expect(page.items.map((row) => row.number)).toEqual([2]);
+    expect(page.nextCursor).toBe(1);
+    expect(page.coverage).toBe("complete");
+    db.prepare("UPDATE observations SET payload='{}' WHERE number=3").run();
+    const last = store.listPullRequests(scope, { lifecycle: "open", limit: 1, cursor: 1 });
+    expect(last.items.map((row) => row.number)).toEqual([3]);
+    expect(last.nextCursor).toBeNull();
+  } finally {
+    db.close();
+  }
+});
+
+it("verifies the GitHub identity before reconciling repository URLs and preserves grants and history", async () => {
+  const { store } = setup();
+  const fullName = "OpenResilienceInitiative/original",
+    newName = "OpenResilienceInitiative/renamed";
+  const config = { id: "123", fullName, project: scope.project, integrationBranch: "dev" };
+  store.configureRepository(config);
+  store.setRepositoryGrant({ ...scope, repositoryId: "123", allowed: true });
+  const item = store.createWorkItem(scope, {
+    goal: fullName,
+    links: [
+      { ...linkA, repositoryId: "123" },
+      { ...linkB, repositoryId: "123" },
+    ],
+  });
+  store.applyRepositorySnapshot({
+    ...snapshot,
+    repositoryId: "123",
+    fullName,
+    pullRequests: [{ ...pr, url: `https://github.com/${fullName}/pull/1` }],
+  });
+  store.recordBoard("123", 2, {
+    status: null,
+    priority: null,
+    url: `https://github.com/${fullName}/issues/2`,
+    observedAt: snapshot.collectedAt,
+    coverage: "complete",
+  });
+  expect(() => store.configureRepository({ ...config, fullName: newName })).toThrow(
+    "repository_identity_changed",
+  );
+  const transport =
+    (id: number): typeof fetch =>
+    async (input, init) => {
+      expect(String(input)).toBe("https://api.github.com/repos/" + newName);
+      expect(init?.method).toBe("GET");
+      return Response.json({ id, full_name: newName });
+    };
+  await expect(store.renameRepository("123", newName, "test", transport(999))).rejects.toThrow(
+    "repository_identity_changed",
+  );
+  expect(store.getPullRequest(scope, "123", 1).url).toContain(fullName);
+  await store.renameRepository("123", newName, "test", transport(123));
+  store.configureRepository({ ...config, fullName: newName });
+  expect(store.getPullRequest(scope, "123", 1).url).toContain(newName);
+  expect(store.listPullRequestHistory(scope, "123", 1)[0].url).toContain(newName);
+  expect(store.getWorkItem(scope, item.id).links[0].url).toContain(newName);
+  expect(store.getWorkItem(scope, item.id).goal).toBe(fullName);
+  expect(store.sourceFacts(scope, "123", 1, pr.headSha).board[0].url).toContain(newName);
+  expect(store.listRepositories(bob)).toEqual([]);
+});
