@@ -114,8 +114,15 @@ test("local scoped dashboard, copy, ticket persistence and PR list", async ({ pa
     await tickets.getByText("Pull Requests").click();
     await expect(page.getByRole("heading", { name: "ORISO Arbeitsstand" })).toBeVisible();
     await expect(page.getByText("Teilweise Daten")).toBeVisible();
+    await page.getByRole("tab", { name: /Datenstand/ }).click();
+    await expect(page).toHaveURL(/wsView=data/);
+    await page.reload();
+    await expect(page.getByRole("tab", { name: /Datenstand/ })).toHaveAttribute("aria-selected", "true");
     if (snap) await page.screenshot({ path: join(snap, "PullRequests.png") });
     await page.getByRole("button", { name: "Zurück", exact: true }).click();
+    await expect(status).toHaveValue("blocked");
+    await expect(page).not.toHaveURL(/wsView=|view=work-state/);
+    await page.reload();
     await expect(status).toHaveValue("blocked");
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))

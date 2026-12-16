@@ -142,7 +142,7 @@ export function AccountDirectory({ initialAccounts, initialTaxonomies, locale, o
   const setConversationFilters = (update: string[] | ((current: string[]) => string[])) => setFilters((current) => ({ ...current, conversations: typeof update === "function" ? update(current.conversations) : update }));
   const activeFilterCount = countActiveFilters({ ...filters, project: "all" }) + (onlyFavorites ? 1 : 0);
   function resetFilters() { clearTimeout(searchTimer.current); setFilters({ ...DEFAULT_FILTERS, project }); setOnlyFavorites(false); }
-  const onSpecialPage = () => directoryRoute(window.location.pathname) !== "accounts";
+  const onSpecialPage = () => window.location.hash === "#coordination" || directoryRoute(window.location.pathname) !== "accounts";
   useEffect(() => { if (onSpecialPage()) return; writeFiltersToLocation(filters); saveLastFilters(filters); }, [filters]);
   useEffect(() => {
     const onPopState = () => { if (!onSpecialPage()) setFilters(readFiltersFromLocation() ?? DEFAULT_FILTERS); };

@@ -72,7 +72,16 @@ export function CoordinationDashboard({
 }) {
   const copy = labels[locale];
   const [catalog, setCatalog] = useState<CoordinationCatalog | null>(initialCatalog ?? null);
-  const [pulls, showPulls] = useState(false);
+  const [pulls, showPulls] = useState(() => typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("view") === "work-state");
+  function leavePulls() {
+    const url = new URL(window.location.href);
+    for (const key of ["view", "wsView", "wsRepo", "wsPerson", "wsPriority", "wsReason", "wsPage"]) {
+      url.searchParams.delete(key);
+    }
+    window.history.replaceState(window.history.state, "", url);
+    showPulls(false);
+  }
   const [error, setError] = useState(false);
   const [project, setProject] = useState<CoordinationProject | null>(initialCatalog?.projects[0]?.id ?? null);
 
@@ -82,6 +91,10 @@ export function CoordinationDashboard({
       .then((next) => { setCatalog(next); setProject(next.projects[0]?.id ?? null); })
       .catch(() => setError(true));
   }, [initialCatalog]);
+
+  useEffect(() => {
+    if (catalog && pulls && !catalog.projects.some(entry => entry.id === "oriso")) leavePulls();
+  }, [catalog, pulls]);
 
   function updateMetadata(itemId: string, tags: string[], discussions: CoordinationItemView["discussions"]) {
     setCatalog((current) => current && ({
@@ -93,7 +106,9 @@ export function CoordinationDashboard({
   if (error) return <main className="grid min-h-screen place-items-center p-6"><Alert variant="destructive" className="max-w-lg"><AlertTitle>Koordinationszentrum nicht erreichbar</AlertTitle><AlertDescription>Bitte Serverstatus und Passkey-Sitzung prüfen.</AlertDescription></Alert></main>;
   if (!catalog || !project) return <main className="min-h-screen animate-pulse bg-muted/40" aria-label="Koordinationszentrum wird geladen" />;
 
-  if (pulls && project==="oriso") return <WorkStateDashboard locale={locale} onBack={()=>showPulls(false)} />;
+  if (pulls && catalog.projects.some(entry => entry.id === "oriso")) {
+    return <WorkStateDashboard locale={locale} onBack={() => {setProject("oriso"); leavePulls();}} />;
+  }
   return <main className="min-h-screen bg-muted/20">
     <header className="border-b bg-card"><div className="mx-auto flex max-w-[1600px] flex-col gap-5 px-4 py-8 lg:px-8">
       <Button variant="ghost" className="w-fit" onClick={onBack}><ArrowLeftIcon data-icon="inline-start" />{copy.back}</Button>
