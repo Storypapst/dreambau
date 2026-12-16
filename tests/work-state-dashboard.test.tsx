@@ -244,6 +244,18 @@ it("renders the PR observation age instead of a newer repository scan", async ()
   ).toContain("744 hours");
 });
 
+async function copyContext(index = 0) {
+  const button = document.querySelectorAll<HTMLButtonElement>('button[aria-label^="More · "]')[index];
+  await act(async () => {
+    button.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+  });
+  const action = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(
+    (item) => item.textContent === "Copy context",
+  );
+  expect(action).toBeDefined();
+  await act(async () => action!.click());
+}
+
 async function openDetails() {
   await act(async () =>
     [...container.querySelectorAll("button")]
@@ -393,17 +405,13 @@ it.each([false, true])(
     );
     await mount();
     await openDetails();
-    const copy = [...document.querySelectorAll("button")].find((b) =>
-      b.textContent?.includes("Copy continuation"),
-    );
-    expect(copy).toBeDefined();
-    await act(async () => copy!.click());
+    await copyContext();
     if (fail) {
       expect(document.body.textContent).toContain("Could not copy");
       expect(copied).toBe("");
     } else {
       expect(JSON.parse(copied).nextAction).toBe("Inspect current PR");
-      expect(document.body.textContent).toContain("Continuation copied");
+      expect(document.body.textContent).toContain("Copied");
     }
   },
 );
@@ -449,11 +457,7 @@ it.each(["close", "revoked"])("does not copy a delayed packet after details are 
   );
   await mount();
   await openDetails();
-  await act(async () =>
-    [...document.querySelectorAll("button")]
-      .find((b) => b.textContent?.includes("Copy continuation"))!
-      .click(),
-  );
+  await copyContext();
   if (invalidation === "close")
     await act(async () =>
       [...document.querySelectorAll("button")].find((b) => b.textContent === "Close")!.click(),
@@ -466,7 +470,7 @@ it.each(["close", "revoked"])("does not copy a delayed packet after details are 
     done(new Response(JSON.stringify({ id: "work", nextAction: "Protected late note" }), { status: 200 })),
   );
   expect(copied).toBe("");
-  expect(document.body.textContent).not.toContain("Continuation copied");
+  expect(document.body.textContent).not.toContain("Copied");
 });
 it("clears protected details when copying learns a direct scope denial", async () => {
   vi.stubGlobal(
@@ -496,11 +500,7 @@ it("clears protected details when copying learns a direct scope denial", async (
   );
   await mount();
   await openDetails();
-  await act(async () =>
-    [...document.querySelectorAll("button")]
-      .find((b) => b.textContent?.includes("Copy continuation"))!
-      .click(),
-  );
+  await copyContext();
   expect(document.querySelector('[role="dialog"]')).toBeNull();
   expect(document.body.textContent).not.toContain("Protected work");
 });
@@ -605,8 +605,8 @@ it("copies only the most recently requested ticket even if the earlier response 
     ),
   );
   const buttons = container.querySelectorAll("button");
-  await act(async () => buttons[0].click());
-  await act(async () => buttons[1].click());
+  await copyContext(0);
+  await copyContext(1);
   await act(async () => finish(Response.json({ id: "A" })));
   expect(writeText).toHaveBeenCalledTimes(1);
   expect(writeText).toHaveBeenCalledWith(JSON.stringify({ id: "B" }));

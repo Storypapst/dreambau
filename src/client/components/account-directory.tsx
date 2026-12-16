@@ -257,7 +257,7 @@ export function AccountDirectory({ initialAccounts, initialTaxonomies, locale, o
   if (route === "releases") return <ReleaseListPage locale={locale} onLocaleChange={onLocaleChange} onBack={() => setShowReleases(false)} />;
   if (showCoordination) return <CoordinationDashboard locale={locale} onBack={() => setShowCoordination(false)} />;
   const de = locale === "de";
-  const coordinationLabel = de ? "Koordinationszentrum" : "Coordination center";
+  const coordinationLabel = de ? "Betrieb & Sicherheit" : "Operations & security";
   const releaseLabel = de ? "Release-Liste" : "Release list";
   const runsLabel = de ? "Testläufe und Belege" : "Test runs and evidence";
   const manageLabel = de ? "Konten verwalten" : "Manage accounts";

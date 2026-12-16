@@ -34,10 +34,10 @@ describe("CoordinationDashboard", () => {
       <CoordinationDashboard locale="de" onBack={vi.fn()} initialCatalog={catalog} />
     );
 
-    expect(html).toContain("Koordinationszentrum");
+    expect(html).toContain("Betrieb &amp; Sicherheit");
     expect(html).toContain("ORISO Delivery");
-    expect(html).toContain("Welches Problem löst das?");
-    expect(html).toContain("quality-gate");
-    expect(html).toContain("Details öffnen");
+    expect(html).not.toContain("Welches Problem löst das?");
+    expect(html).not.toContain("quality-gate");
+    expect(html).toContain("Details · ORISO Delivery");
   });
 });

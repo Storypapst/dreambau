@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { CoordinationActions } from "./coordination-actions";
 import { loadResumeContext } from "@/work-state-client";
 import type { Locale } from "@/i18n";
 // Only the most recent request across rows may write a continuation.
 let activeCopy: AbortController | null = null;
 export function WorkStateResume({
   id,
+  subject = id,
   locale,
   onPermissionDenied,
 }: {
   id: string;
+  subject?: string;
   locale: Locale;
   onPermissionDenied: () => void;
 }) {
@@ -25,6 +27,11 @@ export function WorkStateResume({
       if (current === activeCopy) activeCopy = null;
     };
   }, [id]);
+  useEffect(() => {
+    if (state !== "copied") return;
+    const timer = window.setTimeout(() => setState("idle"), 1800);
+    return () => window.clearTimeout(timer);
+  }, [state]);
   async function copy() {
     activeCopy?.abort();
     const controller = new AbortController();
@@ -60,23 +67,23 @@ export function WorkStateResume({
     }
   }
   return (
-    <div className="flex flex-col gap-2">
-      <Button variant="outline" size="sm" disabled={state === "copying"} onClick={() => void copy()}>
-        {text("Fortsetzung kopieren", "Copy continuation")}
-      </Button>
-      <p className="text-xs text-muted-foreground">
-        {text(
-          "Vor dem Weiterarbeiten Repository, Branch, Commit und ungespeicherte Änderungen prüfen.",
-          "Check repository, branch, commit and uncommitted changes before continuing.",
-        )}
-      </p>
-      {state === "copied" && <p role="status">{text("Fortsetzung kopiert", "Continuation copied")}</p>}
+    <div>
+      <CoordinationActions
+        locale={locale}
+        subject={subject}
+        busy={state === "copying"}
+        copied={state === "copied"}
+        copyLabel={text("Kontext kopieren", "Copy context")}
+        onCopy={copy}
+      />
+      {state === "copied" && (
+        <span className="sr-only" role="status">
+          {text("Kopiert", "Copied")}
+        </span>
+      )}
       {state === "error" && (
-        <p role="alert">
-          {text(
-            "Kopieren fehlgeschlagen. Zugriff und Zwischenablage prüfen.",
-            "Could not copy. Check access and clipboard permissions.",
-          )}
+        <p className="text-xs text-destructive" role="alert">
+          {text("Kopieren fehlgeschlagen", "Could not copy")}
         </p>
       )}
     </div>

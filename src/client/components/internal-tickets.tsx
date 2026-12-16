@@ -5,7 +5,8 @@ import type { WorkStateStore } from "../../server/work-state/store";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Badge } from "./ui/badge";
-import { CopyPrompt } from "./security-panel";
+import { PromptActions } from "./coordination-actions";
+import { PlusIcon } from "lucide-react";
 import { WorkStateResume } from "./work-state-resume";
 
 type Item = ReturnType<WorkStateStore["getWorkItem"]>;
@@ -20,6 +21,7 @@ export function InternalTickets({ locale, onPulls }: { locale: Locale; onPulls: 
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [revision, reload] = useState(0);
+  const [creating, setCreating] = useState(false);
   const [goal, setGoal] = useState("");
   const [repo, setRepo] = useState("");
   const [search, setSearch] = useState("");
@@ -67,6 +69,7 @@ export function InternalTickets({ locale, onPulls }: { locale: Locale; onPulls: 
         ),
       });
       if (!item) {
+        setCreating(false);
         setGoal("");
         setIssue("");
       }
@@ -92,10 +95,18 @@ export function InternalTickets({ locale, onPulls }: { locale: Locale; onPulls: 
         <h2 className="text-xl font-semibold">{t("Interne Tickets", "Internal tickets")}</h2>
         {data && (
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" onClick={onPulls}>
-              Pull Requests
+            <Button
+              variant="outline"
+              size="sm"
+              aria-expanded={creating}
+              onClick={() => setCreating(!creating)}
+            >
+              {!creating && <PlusIcon />}
+              {creating ? t("Abbrechen", "Cancel") : t("Neues Ticket", "New ticket")}
             </Button>
-            <CopyPrompt
+            <PromptActions
+              subject={t("Tickets", "Tickets")}
+              actions={[{ label: "Pull Requests", select: onPulls }]}
               retro
               locale={locale}
               prompt={
@@ -134,75 +145,78 @@ export function InternalTickets({ locale, onPulls }: { locale: Locale; onPulls: 
       )}
       {data && (
         <>
-          <form
-            className="flex flex-wrap items-center gap-2"
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (!busy && goal.trim()) void save();
-            }}
-          >
-            <Input
-              aria-label={t("Ziel", "Goal")}
-              required
-              maxLength={500}
-              placeholder={t("Was soll behoben werden?", "What needs fixing?")}
-              className="min-w-40 flex-1"
-              value={goal}
-              onChange={(e) => setGoal(e.target.value)}
-            />
-            <select
-              className={selectStyle}
-              aria-label="Repository"
-              value={repo}
-              onChange={(e) => {
-                setRepo(e.target.value);
-                setIssue("");
+          {creating && (
+            <form
+              className="flex flex-wrap items-center gap-2"
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (!busy && goal.trim()) void save();
               }}
             >
-              <option value="">{t("Nur intern", "Internal only")}</option>
-              {data.repos.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.fullName}
-                </option>
-              ))}
-            </select>
-            {repo && (
-              <>
-                <select
-                  className={selectStyle}
-                  aria-label={t("Verknüpfung", "Link type")}
-                  value={kind}
-                  onChange={(e) => setKind(e.target.value)}
-                >
-                  <option value="issue">Issue</option>
-                  <option value="pull">Pull Request</option>
-                </select>
-                <Input
-                  className="w-28"
-                  type="number"
-                  min={1}
-                  placeholder={kind === "issue" ? "Issue #" : "PR #"}
-                  aria-label={kind === "issue" ? "Issue" : "PR"}
-                  value={issue}
-                  onChange={(e) => setIssue(e.target.value)}
-                />
-              </>
-            )}
-            <select
-              className={selectStyle}
-              aria-label={t("Priorität", "Priority")}
-              value={priority}
-              onChange={(e) => setPriority(e.target.value)}
-            >
-              {["P0", "P1", "P2", "P3"].map((p) => (
-                <option key={p}>{p}</option>
-              ))}
-            </select>
-            <Button disabled={busy || !goal.trim()}>{t("Ticket anlegen", "Create ticket")}</Button>
-          </form>
+              <Input
+                autoFocus
+                aria-label={t("Ziel", "Goal")}
+                required
+                maxLength={500}
+                placeholder={t("Was soll behoben werden?", "What needs fixing?")}
+                className="min-w-40 flex-1"
+                value={goal}
+                onChange={(e) => setGoal(e.target.value)}
+              />
+              <select
+                className={selectStyle}
+                aria-label="Repository"
+                value={repo}
+                onChange={(e) => {
+                  setRepo(e.target.value);
+                  setIssue("");
+                }}
+              >
+                <option value="">{t("Nur intern", "Internal only")}</option>
+                {data.repos.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.fullName}
+                  </option>
+                ))}
+              </select>
+              {repo && (
+                <>
+                  <select
+                    className={selectStyle}
+                    aria-label={t("Verknüpfung", "Link type")}
+                    value={kind}
+                    onChange={(e) => setKind(e.target.value)}
+                  >
+                    <option value="issue">Issue</option>
+                    <option value="pull">Pull Request</option>
+                  </select>
+                  <Input
+                    className="w-28"
+                    type="number"
+                    min={1}
+                    placeholder={kind === "issue" ? "Issue #" : "PR #"}
+                    aria-label={kind === "issue" ? "Issue" : "PR"}
+                    value={issue}
+                    onChange={(e) => setIssue(e.target.value)}
+                  />
+                </>
+              )}
+              <select
+                className={selectStyle}
+                aria-label={t("Priorität", "Priority")}
+                value={priority}
+                onChange={(e) => setPriority(e.target.value)}
+              >
+                {["P0", "P1", "P2", "P3"].map((p) => (
+                  <option key={p}>{p}</option>
+                ))}
+              </select>
+              <Button disabled={busy || !goal.trim()}>{t("Ticket anlegen", "Create ticket")}</Button>
+            </form>
+          )}
           <Input
             aria-label={t("Tickets filtern", "Filter tickets")}
-            placeholder={t("Tickets filtern, z. B. Kio, Codex oder P1", "Filter tickets by Kio, Codex or P1")}
+            placeholder={t("Tickets filtern", "Filter tickets")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -212,9 +226,12 @@ export function InternalTickets({ locale, onPulls }: { locale: Locale; onPulls: 
             </p>
           )}
           {visible.map((item) => (
-            <article key={item.id} className="flex flex-wrap items-start gap-3 border-t pt-4">
+            <article
+              key={item.id}
+              className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1 border-t pt-3 sm:grid-cols-[auto_1fr_auto_auto]"
+            >
               <Badge variant="secondary">{item.priority ?? "–"}</Badge>
-              <div className="min-w-48 flex-1 break-words">
+              <div className="min-w-0 break-words">
                 <h3 className="font-medium">{item.goal}</h3>
                 <div className="text-sm text-muted-foreground">
                   {item.owner && item.owner + " · "}
@@ -229,7 +246,7 @@ export function InternalTickets({ locale, onPulls }: { locale: Locale; onPulls: 
               </div>
               <select
                 aria-label={"Status · " + item.goal}
-                className={selectStyle}
+                className={selectStyle + " col-start-2 w-fit sm:col-start-3"}
                 disabled={busy}
                 value={item.state}
                 onChange={(e) => void save(item, e.target.value)}
@@ -244,10 +261,11 @@ export function InternalTickets({ locale, onPulls }: { locale: Locale; onPulls: 
                   </option>
                 ))}
               </select>
-              <div className="max-w-60">
+              <div className="col-start-3 row-start-1 sm:col-start-4">
                 <WorkStateResume
                   locale={locale}
                   id={item.id}
+                  subject={item.goal}
                   onPermissionDenied={() => {
                     setData(undefined);
                     setError("denied");

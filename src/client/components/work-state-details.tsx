@@ -6,7 +6,7 @@ import { loadPullDetail, type AttentionDetail } from "@/work-state-client";
 import { safeLink, reasonLabel, reasonNext, relativeAge, absoluteTime } from "@/work-state-presentation";
 import { ExternalLink } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
+import { Card, CardAction, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 export function WorkStateDetails({
@@ -211,12 +211,12 @@ export function WorkStateDetails({
                   <Card key={item.id}>
                     <CardHeader>
                       <CardTitle>{item.goal}</CardTitle>
+                      <CardAction><WorkStateResume subject={item.goal} id={item.id} locale={locale} onPermissionDenied={onPermissionDenied} /></CardAction>
                       <CardDescription>
                         {item.owner ?? unknown} · {item.priority ?? unknown}
                       </CardDescription>
                     </CardHeader>
                     <CardContent className="flex flex-col gap-3">
-                      <WorkStateResume id={item.id} locale={locale} onPermissionDenied={onPermissionDenied} />
                       {item.checkpoint ? (
                         <>
                           <p>

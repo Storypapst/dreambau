@@ -1,60 +1,12 @@
 import { useState } from "react";
-import { CheckIcon, CopyIcon, ShieldCheckIcon } from "lucide-react";
+import { ShieldCheckIcon } from "lucide-react";
 import type { SecurityRegister } from "@/coordination-client";
 import type { Locale } from "@/i18n";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { Input } from "./ui/input";
 
-export function CopyPrompt({
-  locale,
-  prompt,
-  retro = false,
-}: {
-  locale: Locale;
-  prompt: string;
-  retro?: boolean;
-}) {
-  const [result, setResult] = useState<{ value: string; copied: boolean }>();
-  const de = locale === "de";
-  const copied = result?.value === prompt && result.copied;
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(prompt);
-      setResult({ value: prompt, copied: true });
-    } catch {
-      setResult({ value: prompt, copied: false });
-    }
-  }
-  return (
-    <div>
-      <Button size="sm" variant={retro ? "default" : "outline"} onClick={copy} disabled={!prompt}>
-        {copied ? <CheckIcon /> : <CopyIcon />}
-        {copied
-          ? de
-            ? "Kopiert"
-            : "Copied"
-          : retro
-            ? de
-              ? "Retro kopieren"
-              : "Copy retro"
-            : de
-              ? "Prompt kopieren"
-              : "Copy prompt"}
-      </Button>
-      {result?.value === prompt && !copied && (
-        <textarea
-          aria-label="Prompt"
-          className="block w-full border p-2"
-          autoFocus
-          readOnly
-          onFocus={(e) => e.currentTarget.select()}
-          value={prompt}
-        />
-      )}
-    </div>
-  );
-}
+import { PromptActions } from "./coordination-actions";
 
 const repo = "https://github.com/OpenResilienceInitiative/ORISO-Helm";
 export function SecurityPanel({ locale, register }: { locale: Locale; register: SecurityRegister }) {
@@ -92,49 +44,40 @@ export function SecurityPanel({ locale, register }: { locale: Locale; register: 
       className="grid min-w-0 gap-4 rounded-xl border bg-card p-5 shadow-sm"
       aria-label={t("Sicherheit", "Security")}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="flex items-center gap-2 text-xl font-semibold">
-            <ShieldCheckIcon />
-            {t("Sicherheitsübersicht", "Security overview")}
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            ORISO · Trivy ·{" "}
-            {t(
-              "Lokaler Vergleich der Images. Staging ungeprüft.",
-              "Local image comparison. Staging unverified.",
-            )}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-4 text-sm">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1">
+        <h2 className="flex items-center gap-2 text-xl font-semibold">
+          <ShieldCheckIcon />
+          {t("Sicherheit", "Security")}
+        </h2>
+        <p className="col-span-2 row-start-2 text-sm text-muted-foreground">
+          ORISO · Trivy · {t("Lokal geprüft · Staging offen", "Local scan · Staging pending")}
           {register.state === "ready" && register.release && (
-            <a className="underline" href={repo + "/releases/tag/" + register.release}>
+            <a className="ml-2 underline" href={repo + "/releases/tag/" + register.release}>
               Release {register.release}
             </a>
           )}
-          <a className="underline" href={repo + "/security/dependabot"}>
-            Dependabot
-          </a>
-          <a className="underline" href={repo + "/issues/751"}>
-            {t("Sammelticket", "Parent")} #751
-          </a>
-          <CopyPrompt
-            locale={locale}
-            retro
-            prompt={
-              visible.length
-                ? [
-                    t(
-                      "ORISO Retro · Untersuche Ursachen und wiederkehrende Fehler in den ausgewählten lokalen Befunden. Welche Abhängigkeitsupdates, CI-Regeln und E2E-Tests hätten sie verhindert? Ordne Maßnahmen, Nachweise und Verantwortliche zu.",
-                      "ORISO retro · Review recurring causes in the selected local findings. Propose dependency updates, CI rules and E2E tests, evidence and owners.",
-                    ),
-                    instruction,
-                    ...visible.map(context),
-                  ].join("\n")
-                : ""
-            }
-          />
-        </div>
+        </p>
+        <PromptActions
+          subject={t("Sicherheit", "Security")}
+          actions={[
+            { label: t("Sammelticket", "Parent") + " #751", href: repo + "/issues/751" },
+            { label: "Dependabot", href: repo + "/security/dependabot" },
+          ]}
+          locale={locale}
+          retro
+          prompt={
+            visible.length
+              ? [
+                  t(
+                    "ORISO Retro · Untersuche Ursachen und wiederkehrende Fehler in den ausgewählten lokalen Befunden. Welche Abhängigkeitsupdates, CI-Regeln und E2E-Tests hätten sie verhindert? Ordne Maßnahmen, Nachweise und Verantwortliche zu.",
+                    "ORISO retro · Review recurring causes in the selected local findings. Propose dependency updates, CI rules and E2E tests, evidence and owners.",
+                  ),
+                  instruction,
+                  ...visible.map(context),
+                ].join("\n")
+              : ""
+          }
+        />
       </div>
       {register.state !== "ready" ? (
         <p role="status">
@@ -184,7 +127,7 @@ export function SecurityPanel({ locale, register }: { locale: Locale; register: 
             {visible.map((r) => (
               <article
                 key={r.id}
-                className="grid items-center gap-3 py-3 text-sm lg:grid-cols-[1fr_1.7fr_1.2fr_auto]"
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 py-2 text-sm lg:grid-cols-[1fr_2fr_1fr_auto]"
               >
                 <div>
                   <a className="font-semibold underline" href={repo + "/issues/" + r.ticket}>
@@ -192,22 +135,25 @@ export function SecurityPanel({ locale, register }: { locale: Locale; register: 
                   </a>
                   <p className="capitalize text-muted-foreground">{r.image}</p>
                 </div>
-                <div className="break-all">
+                <div className="col-span-2 break-all lg:col-span-1">
                   <strong>{r.package}</strong> · {r.advisory}
                   <p className="text-xs text-muted-foreground">
                     {r.previous === r.current ? r.current : r.previous + " → " + r.current}
                   </p>
                 </div>
-                <div>
+                <div className="col-span-2 lg:col-span-1">
                   <Badge className={r.open ? "bg-amber-100 text-amber-950" : ""} variant="secondary">
                     {r.open ? t("Offen", "Open") : t("Lokal entfallen", "Absent locally")}
                   </Badge>{" "}
                   <time className="text-xs text-muted-foreground">{r.scanned.slice(0, 10)}</time>
                 </div>
-                <CopyPrompt
-                  locale={locale}
-                  prompt={["ORISO · #751 · Trivy", context(r), instruction].join("\n")}
-                />
+                <div className="col-start-2 row-start-1 lg:col-start-4">
+                  <PromptActions
+                    subject={r.id + " · " + r.package}
+                    locale={locale}
+                    prompt={["ORISO · #751 · Trivy", context(r), instruction].join("\n")}
+                  />
+                </div>
               </article>
             ))}
           </div>

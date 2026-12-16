@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { workStateFixture } from "../helpers/work-state-fixture";
 import { loadRuntimeStatuses } from "../../src/server/runtime-status";
 
-test("local scoped dashboard, copy, ticket persistence and PR list", async ({ page, context }) => {
+test("local scoped dashboard, copy, ticket persistence and PR list", async ({ page }) => {
   const dir = mkdtempSync(join(tmpdir(), "coordination-"));
   const file = join(dir, "report.json");
   const old = process.env.ORISO_SECURITY_REGISTER;
@@ -74,11 +74,31 @@ test("local scoped dashboard, copy, ticket persistence and PR list", async ({ pa
       fetcher: async () => new Response(null, { status: 403 }),
     });
     await page.route(base + "api/coordination/runtime", (route) => route.fulfill({ json: statuses }));
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.addInitScript(() => {
+      let value = "";
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          writeText: async (text: string) => {
+            value = text;
+          },
+          readText: async () => value,
+        },
+      });
+    });
     await page.goto(base + "#coordination");
     await expect(page.getByText("SigNoz Pre-Dev", { exact: true })).toBeVisible();
     await expect(page.getByText("Kio Bugfix", { exact: true })).toHaveCount(0);
     await expect(page.getByRole("tab", { name: "ORIMO" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Betrieb & Sicherheit" })).toBeVisible();
+    await expect(page.getByText(/kopieren/i)).toHaveCount(0);
+    await expect(page.getByLabel("Ziel", { exact: true })).toHaveCount(0);
+    await page.getByRole("button", { name: "Mehr · SigNoz Dev", exact: true }).click();
+    await expect(page.getByRole("menuitem", { name: "Öffnen" })).toHaveAttribute(
+      "href",
+      "https://signoz.oriso.org",
+    );
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("menu")).toHaveCount(0);
     const security = page.getByRole("region", { name: "Sicherheit" });
     await expect(security.getByRole("article")).toHaveCount(
       report.security.rows.filter((r: { open: boolean }) => r.open).length,
@@ -86,19 +106,29 @@ test("local scoped dashboard, copy, ticket persistence and PR list", async ({ pa
     await expect(page.getByText("Interne Tickets")).toBeVisible();
     const snap = process.env.LOCAL_COORDINATION_SCREENSHOTS;
     if (snap) {
-      await page.setViewportSize({ width: 1480, height: 1320 });
+      await page.getByRole("heading", { name: "Betrieb & Sicherheit" }).click();
+      if (page.viewportSize()!.width > 800) await page.setViewportSize({ width: 1480, height: 1160 });
       await page.screenshot({ path: join(snap, "Koordination.png") });
     }
+    await page.getByRole("button", { name: /^Details · ORISO Delivery/ }).click();
+    await expect(page.getByRole("dialog").getByText("Welches Problem löst das?")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
     await security.getByRole("button", { name: /^Alle / }).click();
     await expect(security.getByRole("article")).toHaveCount(report.security.rows.length);
     await page.getByLabel("Befunde filtern").fill("S01");
     await expect(security.getByRole("article")).toHaveCount(1);
-    await security.getByText("Prompt kopieren").click();
+    const trigger = security.getByRole("button", { name: /Mehr · S01/ });
+    await trigger.press("Enter");
+    await page.getByRole("menuitem", { name: "Prompt kopieren" }).click();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("S01");
-    await security.getByText("Retro kopieren").click();
+    await security.getByRole("button", { name: "Mehr · Sicherheit" }).click();
+    if (snap) await page.screenshot({ path: join(snap, "Menue.png") });
+    await page.getByRole("menuitem", { name: "Retro kopieren" }).click();
     const retro = await page.evaluate(() => navigator.clipboard.readText());
     expect(retro).toContain("S01");
     expect(retro).not.toContain("I02");
+    await page.getByRole("button", { name: "Neues Ticket" }).click();
     await page.getByLabel("Ziel", { exact: true }).fill("Kio · Pre-Dev nach dem Rollout prüfen");
     await page.getByText("Ticket anlegen").click();
     const status = page.getByLabel(/^Status · Kio/);
@@ -109,9 +139,11 @@ test("local scoped dashboard, copy, ticket persistence and PR list", async ({ pa
     await expect(status).toHaveValue("blocked");
     const tickets = page.getByRole("heading", { name: "Interne Tickets" }).locator("../..");
     if (snap) await tickets.screenshot({ path: join(snap, "Tickets.png") });
-    await tickets.getByText("Fortsetzung kopieren").first().click();
+    await tickets.getByRole("button", { name: /Mehr · Codex/ }).click();
+    await page.getByRole("menuitem", { name: "Kontext kopieren" }).click();
     await expect(tickets.getByRole("status").first()).toBeVisible();
-    await tickets.getByText("Pull Requests").click();
+    await tickets.getByRole("button", { name: "Mehr · Tickets", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Pull Requests" }).click();
     await expect(page.getByRole("heading", { name: "ORISO Arbeitsstand" })).toBeVisible();
     await expect(page.getByText("Teilweise Daten")).toBeVisible();
     await page.getByRole("tab", { name: /Datenstand/ }).click();
