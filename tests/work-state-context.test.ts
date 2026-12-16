@@ -233,6 +233,9 @@ it("requires opt-in machine actions and separate durable repository grants", asy
   close.push(f.close);
   seedPulls(f.store, [fixturePull()]);
   const get = () => request(f.app).get("/work-state/api/v1/attention").auth(token, { type: "bearer" });
+  for (const path of ["/understand/api/v1/cli/manifest", "/understand/api/v1/kit/manifest", "/testmails/api/v1/accounts"]) {
+    await request(f.app).get(path).auth(token, {type:"bearer"}).expect(401);
+  }
   expect((await get()).status).toBe(200);
   expect((await get()).body.items).toEqual([]);
   f.store.setRepositoryGrant({

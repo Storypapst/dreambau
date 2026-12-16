@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { loadResumeContext } from "@/work-state-client";
 import type { Locale } from "@/i18n";
+// Only the most recent request across rows may write a continuation.
+let activeCopy: AbortController | null = null;
 export function WorkStateResume({
   id,
   locale,
@@ -14,11 +16,26 @@ export function WorkStateResume({
   const [state, setState] = useState<"idle" | "copying" | "copied" | "error">("idle");
   const text = (de: string, en: string) => (locale === "de" ? de : en);
   const pending = useRef<AbortController | null>(null);
-  useEffect(() => () => pending.current?.abort(), [id]);
+  useEffect(() => {
+    setState("idle");
+    return () => {
+      const current = pending.current;
+      pending.current = null;
+      current?.abort();
+      if (current === activeCopy) activeCopy = null;
+    };
+  }, [id]);
   async function copy() {
-    pending.current?.abort();
+    activeCopy?.abort();
     const controller = new AbortController();
-    pending.current = controller;
+    activeCopy = pending.current = controller;
+    controller.signal.addEventListener(
+      "abort",
+      () => {
+        if (pending.current === controller) setState("idle");
+      },
+      { once: true },
+    );
     setState("copying");
     try {
       const context = await loadResumeContext(id, controller.signal);

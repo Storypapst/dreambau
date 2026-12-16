@@ -33,13 +33,13 @@ export WORK_STATE_GITHUB_TOKEN_FILE=/run/private/work-state-github.token
 node dist/server/work-state/import-cli.js
 ```
 
-The source equivalent is `npm run work-state:import`. A scheduler can invoke the same command with the two variables set and overlapping runs disabled. Size the interval to the repository count and API budget. Each run reads open PRs and confirms the current state of previously open PRs, including merges. It does not backfill older closed PRs. The only GraphQL operation is a fixed read query. No GitHub writes, webhook or new API privileges are needed.
+The source equivalent is `npm run work-state:import`. A scheduler can invoke the same command with the two variables set and overlapping runs disabled. Size the interval to the repository count and API budget. Each repository gets up to six five-minute slices in the same process. A deadline resumes the in-memory checkpoint after the repository identity is rechecked. Restarting the process starts a fresh scan. Multi-page open inventories require two matching passes. A superseded snapshot counts as zero imports. Each run reads open PRs and confirms the current state of previously open PRs, including merges. It does not backfill older closed PRs. A complete null review decision can mean no required reviews. It does not imply approval. The only GraphQL operation is a fixed read query. No GitHub writes, webhook or new API privileges are needed.
 
 Verify the JSON report and the repository timestamps. An empty registry, incomplete inventory, partial checks or missing review data produce a nonzero exit. Failed inventories preserve the previous confirmed PR data. Rate limiting stops the run. Review the data view before retrying. Checks, reviews and merges are separate from deployment and acceptance. No board, release, deployment or acceptance feed is activated by this import.
 
 ## Query as a machine
 
-Provision a dedicated expiring Testmails identity via `TEST_ACCESS_IDENTITIES_PATH`, with project `oriso`, action `work-state:read` and a matching `machine:<id>` grant. Only checkpoint writers additionally need `work-state:checkpoint`. Keep the machine token separate from GitHub. Use macOS Keychain service `dreambau-work-state` or `~/.config/dreambau-work-state/identities/oriso-reader.token` owned by the user, mode 0600.
+Provision a dedicated expiring identity in a separate file at `WORK_STATE_IDENTITIES_PATH` (the `work-state-identities.json` key of the coordination Secret), with project `oriso`, action `work-state:read` and a matching `machine:<id>` grant. Only checkpoint writers additionally need `work-state:checkpoint`. Keep the machine token separate from GitHub and from the shared Test Access registry. Use only work-state actions in the dedicated file. Never add those identities to the shared registry. The previous server version cannot parse the new actions. A rollback leaves the shared registry and its revocations intact. Use macOS Keychain service `dreambau-work-state` or `~/.config/dreambau-work-state/identities/oriso-reader.token` owned by the user, mode 0600.
 
 ```sh
 export WORK_STATE_IDENTITY=oriso-reader
@@ -84,3 +84,5 @@ The dashboard reads a bounded JSON snapshot at `ORISO_SECURITY_REGISTER` for ORI
 ```
 
 Replace the report after each verified scan. The server rereads it on page load. Invalid or missing reports never produce a clean result. The release field is specific to the Helm maintenance PR for issue 751. A candidate is displayed only after the GitHub release and ancestry checks confirm that the tag contains the merged change. A release does not establish a running digest. A missing candidate needs no GitHub request. The Dependabot link requires the viewer's own GitHub permissions. Platform metrics stay in Dreambau. Kio and Codex items need an authorized ticket or PR import to appear in retro prompts.
+
+For a changed GitHub repository name, follow the [verified rename procedure](work-state-rename.md) before restarting the service.

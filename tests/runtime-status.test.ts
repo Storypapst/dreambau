@@ -1,5 +1,8 @@
-import { describe, expect, it, vi } from "vitest";
-import { loadRuntimeStatuses, runtimeTargets } from "../src/server/runtime-status.js";
+import { afterAll, describe, expect, it, vi } from "vitest";
+vi.stubEnv("SIGNOZ_DEV_HEALTH_URL", undefined);
+vi.stubEnv("SIGNOZ_PREDEV_HEALTH_URL", undefined);
+afterAll(() => vi.unstubAllEnvs());
+const { loadRuntimeStatuses, runtimeTargets } = await import("../src/server/runtime-status.js");
 
 describe("runtime status probes", () => {
   it("probes only current ORISO Dev targets and returns the graph publication date", async () => {

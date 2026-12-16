@@ -40,7 +40,8 @@ export function workStateFixture(
     });
   const app = createApp({
     expectedOrigin: options.expectedOrigin,
-    machineIdentities: options.machineIdentities,
+    workStateIdentities: options.machineIdentities,
+    machineIdentities: [],
     runtimeStatusLoader: async () => [],
     passwordHash: "unused",
     sessionSecret: "local-work-state-fixture-session-only",

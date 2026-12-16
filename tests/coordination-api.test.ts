@@ -8,7 +8,7 @@ import { createDatabase } from "../src/server/db.js";
 import { createPasskeyStore } from "../src/server/passkey-store.js";
 import type { WebAuthnAdapter } from "../src/server/passkey-auth.js";
 
-function setup(projects: ("oriso"|"dreambau")[] = ["oriso","dreambau"]) {
+function setup(projects: ("oriso"|"dreambau")[] = ["oriso","dreambau"], humanAccessProvider?: import("../src/server/infisical-human-access.js").HumanAccessProvider) {
   const passkeyStore = createPasskeyStore(
     path.join(mkdtempSync(path.join(tmpdir(), "coordination-auth-")), "auth.sqlite")
   );
@@ -39,6 +39,7 @@ function setup(projects: ("oriso"|"dreambau")[] = ["oriso","dreambau"]) {
   };
   return {
     app: createApp({
+      humanAccessProvider,
       passwordHash: "unused",
       sessionSecret: "coordination-session-secret-32-bytes",
       secureCookies: false,
@@ -65,6 +66,23 @@ async function authenticatedAgent(app: ReturnType<typeof createApp>, email: stri
 }
 
 describe("coordination API", () => {
+  it("refreshes membership for every coordination and ticket request while respecting local grants",async()=>{
+    let enabled=true;
+    const projectsFor=vi.fn(async (_email:string,options?:{force?:boolean}) =>
+      enabled || !options?.force ? ["oriso" as const] : []);
+    const {app,passkeyStore,database,user}=setup(["dreambau"],{projectsFor});
+    try {
+      const agent=await authenticatedAgent(app,user.email);
+      expect((await agent.get("/testmails/api/coordination")).body).toHaveProperty("security");
+      enabled=false;
+      await agent.get("/testmails/api/work-state/items").expect(403);
+      const response=await agent.get("/testmails/api/coordination").expect(200);
+      expect(response.body).not.toHaveProperty("security");
+      expect(response.body.projects.map((p:{id:string})=>p.id)).toEqual(["dreambau"]);
+      expect(projectsFor.mock.calls.slice(-3).every(([,opts])=>opts?.force)).toBe(true);
+    } finally {passkeyStore.close(); database.close();}
+  });
+
   it("omits ORISO evidence and denies its tickets for Dreambau-only members", async () => {
     const { app, passkeyStore, database, user } = setup(["dreambau"]);
     try {

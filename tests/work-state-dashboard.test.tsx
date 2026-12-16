@@ -512,10 +512,103 @@ it.each([
   ["not_recorded", "Not recorded", "en"],
 ] as const)("shows %s deployment evidence for a merged PR", async (deployment, label, locale) => {
   window.history.replaceState(null, "", "/testmails/?view=work-state&wsView=merged#coordination");
-  vi.stubGlobal("fetch", async () => Response.json({
-    ...payload, counts: {...payload.counts, merged: 1, action: 0},
-    items: [{...row, pr: {...row.pr, lifecycle: "merged"}, deployment, reasons: []}]
-  }));
+  vi.stubGlobal("fetch", async () =>
+    Response.json({
+      ...payload,
+      counts: { ...payload.counts, merged: 1, action: 0 },
+      items: [{ ...row, pr: { ...row.pr, lifecycle: "merged" }, deployment, reasons: [] }],
+    }),
+  );
   await mount(locale);
   expect(container.textContent).toContain("Deployment: " + label);
+});
+
+it("can clear a denied repository filter from a shared URL", async () => {
+  window.history.replaceState(null, "", "/testmails/?view=work-state&wsRepo=denied#coordination");
+  vi.stubGlobal("fetch", async (input: RequestInfo | URL) =>
+    String(input).includes("repositoryId=denied")
+      ? Response.json({ error: "scope_denied" }, { status: 403 })
+      : Response.json(payload),
+  );
+  await mount();
+  expect(container.textContent).toContain("Access not granted");
+  const button = Array.from(container.querySelectorAll("button")).find(
+    (el) => el.textContent === "Reset filters",
+  );
+  await act(async () => button!.click());
+  expect(window.location.search).not.toContain("wsRepo");
+  expect(container.textContent).toContain("Failing build");
+});
+
+it("does not restore a pending list after the detail view loses its grant", async () => {
+  let completeList!: (response: Response) => void;
+  let denyDetail!: (response: Response) => void;
+  let first = true;
+  vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
+    if (String(input).includes("/pulls/7"))
+      return new Promise<Response>((resolve) => {
+        denyDetail = resolve;
+      });
+    if (first) {
+      first = false;
+      return Response.json(payload);
+    }
+    return new Promise<Response>((resolve) => {
+      completeList = resolve;
+    });
+  });
+  const interval = vi.spyOn(window, "setInterval");
+  await mount();
+  await openDetails();
+  await act(async () => pollCallback(interval)());
+  await act(async () => denyDetail(Response.json({ error: "scope_denied" }, { status: 403 })));
+  await act(async () => completeList(Response.json(payload)));
+  expect(container.textContent).toContain("Access not granted");
+  expect(container.textContent).not.toContain("Failing build");
+});
+
+it("does not mark a future observation as current evidence", async () => {
+  const facet = {
+    coverage: "complete",
+    sourceRevision: [row.pr.headSha, row.pr.baseSha, row.pr.head, row.pr.base].join(":"),
+    observedAt: new Date(Date.now() + 120000).toISOString(),
+    value: [],
+  };
+  const detail = { ...row, workItems: [], pr: { ...row.pr, facets: { checks: facet } } };
+  vi.stubGlobal("fetch", async (input: RequestInfo | URL) =>
+    Response.json(String(input).includes("/pulls/7") ? detail : payload),
+  );
+  await mount();
+  await openDetails();
+  expect(document.body.textContent).toContain("Checks: Not current");
+});
+
+it("copies only the most recently requested ticket even if the earlier response arrives last", async () => {
+  const { WorkStateResume } = await import("../src/client/components/work-state-resume.js");
+  let finish!: (response: Response) => void;
+  const writeText = vi.fn(async () => {});
+  vi.stubGlobal("navigator", { clipboard: { writeText } });
+  vi.stubGlobal("fetch", async (input: RequestInfo | URL) =>
+    String(input).includes("/items/A/")
+      ? new Promise<Response>((resolve) => {
+          finish = resolve;
+        })
+      : Response.json({ id: "B" }),
+  );
+  await act(async () =>
+    root.render(
+      <>
+        {["A", "B"].map((id) => (
+          <WorkStateResume key={id} id={id} locale="en" onPermissionDenied={() => {}} />
+        ))}
+      </>,
+    ),
+  );
+  const buttons = container.querySelectorAll("button");
+  await act(async () => buttons[0].click());
+  await act(async () => buttons[1].click());
+  await act(async () => finish(Response.json({ id: "A" })));
+  expect(writeText).toHaveBeenCalledTimes(1);
+  expect(writeText).toHaveBeenCalledWith(JSON.stringify({ id: "B" }));
+  expect(buttons[0].disabled).toBe(false);
 });

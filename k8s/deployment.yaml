@@ -31,6 +31,8 @@ spec:
           env:
             - { name: NODE_ENV, value: production }
             # Optional, independently provisioned. No credentials in the dashboard payload.
+            - name: WORK_STATE_IDENTITIES_PATH
+              value: /run/coordination/work-state-identities.json
             - name: WORK_STATE_CONFIG_PATH
               valueFrom:
                 configMapKeyRef: { name: testmails-coordination, key: work-state-path, optional: true }

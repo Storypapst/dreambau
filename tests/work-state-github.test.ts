@@ -258,10 +258,10 @@ describe("GitHub source", () => {
     };
     const first = reader({
       now: () => clock,
-      deadline: () => 10,
+      deadline: () => 30_000,
       saveCheckpoint: (c) => {
         checkpoint = JSON.parse(JSON.stringify(c));
-        if (c.index === 1) clock = 11;
+        if (c.index === 1) clock = 30_001;
       },
     });
     await expect(first.collectRepository(repo)).rejects.toMatchObject({
@@ -405,15 +405,15 @@ describe("GitHub source", () => {
             : defaults(path);
       await reader({
         now: () => clock,
-        deadline: () => started + 100,
+        deadline: () => started + 30_000,
         saveCheckpoint: (c) => {
           checkpoint = JSON.parse(JSON.stringify(c));
-          if (c.index === 1) clock = started + 101;
+          if (c.index === 1) clock = started + 30_001;
         },
       })
         .collectRepository(repo)
         .catch(() => undefined);
-      clock = started + 1000;
+      clock = started + 31_000;
       const result = await reader({ now: () => clock }).collectRepository(repo, checkpoint);
       expect(result.complete).toBe(true);
       if (metric === "coverage") expect(result.coveredPages).toBe(2);
@@ -518,4 +518,31 @@ it("does not let completion-time source filtering hide a newer pending rerun", a
   const reasons = classifyPullRequest(pr, Date.now()).map((reason) => reason.code);
   expect(reasons).toContain("checks_pending");
   expect(reasons).not.toContain("checks_failed");
+});
+
+it("stops on GitHub secondary rate limiting even without retry headers", async () => {
+  handler = () => ({
+    status: 403,
+    headers: { "x-ratelimit-remaining": "999" },
+    body: { message: "You have exceeded a secondary rate limit." },
+  });
+  await expect(reader().verifyRepository("1")).rejects.toMatchObject({ code: "rate_limited" });
+  expect(requests).toHaveLength(1);
+});
+
+it("does not claim complete coverage when the open inventory shifts between pages", async () => {
+  let pass = 0;
+  const entry = (number: number) => ({ number, updated_at: new Date().toISOString() });
+  handler = (path) => {
+    if (path.includes("state=open"))
+      return {
+        body: [entry(++pass)],
+        headers: { link: `<${url}/next>; rel="next"` },
+      };
+    if (path === "/next") return { body: [entry(3)] };
+    return defaults(path);
+  };
+  const result = await reader({ openOnly: true }).collectRepository(repo);
+  expect(requests[0]).toContain("sort=created&direction=asc");
+  expect(result).toMatchObject({ complete: false, errorCode: "inventory_changed" });
 });

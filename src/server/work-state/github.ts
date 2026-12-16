@@ -58,6 +58,7 @@ export interface CollectionCheckpoint {
   collectedAt?: string;
   coveredPages?: number;
   currentPull?: PullReadProgress;
+  firstOpenPass?: number[];
   extraNumbers?: number[];
   stage?: "open" | "closed" | "reads";
   next?: string;
@@ -191,7 +192,11 @@ export class GitHubReader {
             if (!old) throw new GitHubError("cache_missing");
             return old;
           }
+          const secondaryLimit =
+            response.status === 403 &&
+            /secondary rate limit|abuse detection/i.test(await abortable(response.text(), signal));
           if (
+            secondaryLimit ||
             response.status === 429 ||
             (response.status === 403 &&
               (response.headers.get("x-ratelimit-remaining") === "0" || response.headers.has("retry-after")))
@@ -206,7 +211,7 @@ export class GitHubReader {
                   ? Number.isFinite(Number(retry))
                     ? this.now() + Number(retry) * 1000
                     : Date.parse(retry)
-                  : reset
+                  : reset && !secondaryLimit
                     ? Number(reset) * 1000
                     : this.now() + 60_000,
               ),
@@ -568,7 +573,7 @@ export class GitHubReader {
         const stage = state.stage ?? "open";
         let next: string | undefined =
           state.next ??
-          `/repos/${repo.fullName}/pulls?state=${stage}&sort=updated&direction=desc&per_page=100`;
+          `/repos/${repo.fullName}/pulls?state=${stage}&${stage === "open" ? "sort=created&direction=asc" : "sort=updated&direction=desc"}&per_page=100`;
         const seen = new Set<string>();
         while (next) {
           if (seen.has(next)) throw new GitHubError("pagination_loop");
@@ -596,6 +601,24 @@ export class GitHubReader {
           next = cutoff ? undefined : page.next;
           state.next = next;
           save();
+        }
+        // Edits must not move open PRs across pages. Reconcile membership changes
+        // (e.g. a closure on the first page) before reporting complete coverage.
+        if (stage === "open" && state.coveredPages > 1) {
+          if (!state.firstOpenPass) {
+            state.firstOpenPass = state.open;
+            state.open = [];
+            state.numbers = [];
+            save();
+            continue;
+          }
+          if (
+            state.open!.length !== state.firstOpenPass.length ||
+            state.open!.some((n, i) => n !== state.firstOpenPass![i]) ||
+            new Set(state.open).size !== state.open!.length
+          ) {
+            throw new GitHubError("inventory_changed");
+          }
         }
         state.stage = stage === "open" && !this.options.openOnly ? "closed" : "reads";
         state.next = undefined;

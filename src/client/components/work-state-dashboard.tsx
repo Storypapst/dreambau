@@ -54,6 +54,7 @@ export function WorkStateDashboard({ locale, onBack }: { locale: Locale; onBack:
   const [detailRevision, refreshDetails] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const activeList = useRef<AbortController | null>(null);
   const detailOrigin = useRef<HTMLElement | null>(null);
   const [selected, setSelected] = useState<{
     repositoryId: string;
@@ -70,6 +71,7 @@ export function WorkStateDashboard({ locale, onBack }: { locale: Locale; onBack:
   }, []);
   useEffect(() => {
     const controller = new AbortController();
+    activeList.current = controller;
     setLoading(true);
     setError(null);
     const url = new URL(window.location.href);
@@ -194,7 +196,9 @@ export function WorkStateDashboard({ locale, onBack }: { locale: Locale; onBack:
         ) : null}
         <p className="text-sm text-muted-foreground" title={absolute(row.observedAt)}>
           {text("Quelle geprüft", "Source observed")}: {age(row.observedAt)}
-          {row.pr.lifecycle === "merged" ? ` · ${text("Deployment", "Deployment")}: ${sourceStateLabel(locale, row.deployment)}` : ""}
+          {row.pr.lifecycle === "merged"
+            ? ` · ${text("Deployment", "Deployment")}: ${sourceStateLabel(locale, row.deployment)}`
+            : ""}
         </p>
       </CardContent>
       <CardFooter className="flex flex-wrap justify-between gap-3">
@@ -300,12 +304,14 @@ export function WorkStateDashboard({ locale, onBack }: { locale: Locale; onBack:
               })),
             )}
           </FieldGroup>
-          <div>
-            <Button variant="ghost" size="sm" onClick={() => setQuery({ view: query.view })}>
-              {text("Filter zurücksetzen", "Reset filters")}
-            </Button>
-          </div>
         </>
+      )}
+      {(data || error) && (
+        <div>
+          <Button variant="ghost" size="sm" onClick={() => setQuery({ view: query.view })}>
+            {text("Filter zurücksetzen", "Reset filters")}
+          </Button>
+        </div>
       )}
       {data?.repositories.some((repo) => repo.coverage !== "complete" || repo.errorCode) && (
         <Alert>
@@ -441,6 +447,8 @@ export function WorkStateDashboard({ locale, onBack }: { locale: Locale; onBack:
         mode={data?.mode ?? "normal"}
         onClose={() => setSelected(null)}
         onPermissionDenied={() => {
+          activeList.current?.abort();
+          setLoading(false);
           setData(null);
           setError("scope_denied");
           setSelected(null);

@@ -12,11 +12,12 @@ export async function importPulls(store: WorkStateStore, token: string, transpor
       throw new Error("invalid_import_registry");
     }
     const start = Date.now();
+    let deadline = start + 5 * 60_000;
     const reader = new GitHubReader({
       transport,
       repositories: [repository],
       token: async () => token,
-      deadline: () => start + 5 * 60_000,
+      deadline: () => deadline,
       openOnly: true,
       // Re-read formerly open PRs explicitly. Absence from the list does not prove a merge.
       links: () => openNumbers,
@@ -24,7 +25,23 @@ export async function importPulls(store: WorkStateStore, token: string, transpor
     let snapshot;
     try {
       await reader.verifyRepository(repository.id);
-      snapshot = await reader.collectRepository(repository);
+      // Resume at the last verified page within this process. No raw PR data is written to checkpoint files.
+      for (let slice = 1; ; slice++) {
+        try {
+          snapshot = await reader.collectRepository(repository, reader.checkpoint);
+          break;
+        } catch (error) {
+          if (
+            !(error instanceof GitHubError) ||
+            error.code !== "slice_deadline" ||
+            !reader.checkpoint ||
+            slice >= 6
+          )
+            throw error;
+          deadline = Date.now() + 5 * 60_000;
+          await reader.verifyRepository(repository.id);
+        }
+      }
     } catch (error) {
       snapshot = {
         repositoryId: repository.id,
@@ -37,16 +54,16 @@ export async function importPulls(store: WorkStateStore, token: string, transpor
         errorCode: error instanceof GitHubError ? error.code : "invalid_response",
       };
     }
-    store.applyRepositorySnapshot(snapshot);
+    const applied = store.applyRepositorySnapshot(snapshot);
     const partial = snapshot.pullRequests.filter((pr) =>
       Object.values(pr.facets).some((f) => f.coverage !== "complete"),
     ).length;
     results.push({
       repositoryId: repository.id,
-      complete: snapshot.complete,
+      complete: applied && snapshot.complete,
       partial,
-      errorCode: snapshot.errorCode ?? null,
-      imported: snapshot.complete ? snapshot.pullRequests.length : 0,
+      errorCode: applied ? (snapshot.errorCode ?? null) : "superseded",
+      imported: applied && snapshot.complete ? snapshot.pullRequests.length : 0,
       requests: reader.requests,
     });
     if (snapshot.errorCode === "rate_limited") break;
@@ -54,7 +71,7 @@ export async function importPulls(store: WorkStateStore, token: string, transpor
   return results;
 }
 
-async function main() {
+export function openImportStore(): { store: WorkStateStore; token: string } {
   const db = process.env.WORK_STATE_DATABASE_PATH,
     path = process.env.WORK_STATE_GITHUB_TOKEN_FILE;
   if (!db || !isAbsolute(db) || !lstatSync(db).isFile() || !path || !isAbsolute(path)) throw new Error();
@@ -69,6 +86,11 @@ async function main() {
   const token = readFileSync(path, "utf8").trim();
   if (!/^[\x21-\x7e]+$/.test(token)) throw new Error();
   const store = createWorkStateStore(db, { existingOnly: true });
+  return { store, token };
+}
+
+async function main() {
+  const { store, token } = openImportStore();
   try {
     const reports = await importPulls(store, token);
     console.log(JSON.stringify(reports));

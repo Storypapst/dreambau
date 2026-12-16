@@ -168,6 +168,7 @@ export function WorkStateDetails({
                     facet.sourceRevision ===
                       `${detail.pr.headSha}:${detail.pr.baseSha}:${detail.pr.head}:${detail.pr.base}` &&
                     facet.observedAt &&
+                    Date.parse(facet.observedAt) <= Date.now() + 60_000 &&
                     Date.now() - Date.parse(facet.observedAt) <= (mode === "polling_pilot" ? 15 : 75) * 60000
                       ? text("Beobachtet", "Observed")
                       : text("Nicht aktuell belegt", "Not current")}{" "}
