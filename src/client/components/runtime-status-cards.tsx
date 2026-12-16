@@ -1,3 +1,4 @@
+import { CopyPrompt } from "./security-panel";
 import { useEffect, useState } from "react";
 import { ActivityIcon, ExternalLinkIcon, RefreshCwIcon } from "lucide-react";
 import { loadRuntimeStatuses, type RuntimeState, type RuntimeStatusView } from "@/coordination-client";
@@ -8,11 +9,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 
 const stateLabels: Record<Locale, Record<RuntimeState, string>> = {
-  de: { healthy: "Gesund", degraded: "Beeinträchtigt", offline: "Offline", unavailable: "Noch nicht verbunden" },
-  en: { healthy: "Healthy", degraded: "Degraded", offline: "Offline", unavailable: "Not connected yet" }
+  de: { healthy: "Gesund", degraded: "Beeinträchtigt", offline: "Nicht erreichbar", unavailable: "Nicht geprüft" },
+  en: { healthy: "Healthy", degraded: "Degraded", offline: "Unreachable", unavailable: "Not checked" }
 };
 
-export function RuntimeStatusCards({ locale, initialStatuses }: { locale: Locale; initialStatuses?: RuntimeStatusView[] }) {
+export function RuntimeStatusCards({ locale, initialStatuses, project }: { locale: Locale; project?: RuntimeStatusView["project"]; initialStatuses?: RuntimeStatusView[] }) {
   const [statuses, setStatuses] = useState<RuntimeStatusView[] | null>(initialStatuses ?? null);
   const [failed, setFailed] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -30,9 +31,11 @@ export function RuntimeStatusCards({ locale, initialStatuses }: { locale: Locale
   if (failed) return <Alert variant="destructive"><AlertTitle>{locale === "de" ? "Live-Status nicht erreichbar" : "Live status unavailable"}</AlertTitle><AlertDescription>{locale === "de" ? "Die Wissensansicht bleibt nutzbar. Bitte später erneut laden." : "The knowledge view remains available. Try again later."}</AlertDescription></Alert>;
   if (!statuses) return <div className="h-40 animate-pulse rounded-xl bg-muted" aria-label={locale === "de" ? "Live-Systeme werden geprüft" : "Checking live systems"} />;
 
+  const scoped = statuses.filter(status => !project || project === status.project);
+  if (!scoped.length) return <p className="text-muted-foreground">{locale === "de" ? "Keine Systemprüfungen eingerichtet." : "No system checks configured."}</p>;
   return <section className="flex flex-col gap-4" aria-labelledby="runtime-status-heading">
-    <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 id="runtime-status-heading" className="text-2xl font-semibold">{locale === "de" ? "Live-Systeme" : "Live systems"}</h2><p className="text-sm text-muted-foreground">{locale === "de" ? "Direkt geprüft – nicht aus einer Statusdatei kopiert." : "Probed directly, not copied from a status file."}</p></div><Button variant="outline" onClick={refresh} disabled={refreshing}><RefreshCwIcon data-icon="inline-start" />{locale === "de" ? "Neu prüfen" : "Refresh"}</Button></div>
-    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{statuses.map((status) => <Card key={status.id}>
+    <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 id="runtime-status-heading" className="text-2xl font-semibold">{locale === "de" ? "Live-Systeme" : "Live systems"}</h2><p className="text-sm text-muted-foreground">{locale === "de" ? "Die Erreichbarkeit gilt aus Sicht des Prüfdienstes." : "Reachability as seen by the probe."}</p></div><Button variant="outline" onClick={refresh} disabled={refreshing}><RefreshCwIcon data-icon="inline-start" />{locale === "de" ? "Neu prüfen" : "Refresh"}</Button></div>
+    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{scoped.map((status) => <Card key={status.id}>
       <CardHeader><CardTitle className="flex items-center gap-2"><ActivityIcon />{status.name}</CardTitle><CardDescription>{status.project.toUpperCase()} · {status.environment}</CardDescription><CardAction><StateBadge state={status.state} locale={locale} manifest={status.id === "understand-anything"} /></CardAction></CardHeader>
       <CardContent className="space-y-3"><p className="text-sm text-muted-foreground">{status.latencyMs === null ? (locale === "de" ? "Keine Antwortzeit verfügbar" : "No latency available") : `${status.latencyMs} ms`}</p>{status.publishedAt && <p className="text-sm text-muted-foreground">
         {locale === "de" ? "Veröffentlichter Stand" : "Published snapshot"}{" "}
@@ -45,7 +48,13 @@ export function RuntimeStatusCards({ locale, initialStatuses }: { locale: Locale
         <Metric value={status.metrics.retentionDays} label={locale === "de" ? "Tage Aufbewahrung" : "days retention"} />
         <Metric value={status.metrics.artifactsCount} label={locale === "de" ? "Artefakte" : "artifacts"} />
       </dl>}</CardContent>
-      <CardFooter className="justify-between gap-3"><p className="text-xs text-muted-foreground">{new Date(status.checkedAt).toLocaleTimeString(locale === "de" ? "de-DE" : "en-GB")}</p><Button size="sm" variant="ghost" asChild><a href={status.url} target="_blank" rel="noreferrer"><ExternalLinkIcon data-icon="inline-start" />{locale === "de" ? "Öffnen" : "Open"}</a></Button></CardFooter>
+      <CardFooter className="flex-wrap justify-between gap-2"><p className="text-xs text-muted-foreground">{new Date(status.checkedAt).toLocaleTimeString(locale === "de" ? "de-DE" : "en-GB")}</p>
+        <CopyPrompt locale={locale} prompt={[
+          [status.project.toUpperCase(),status.environment,status.name,status.state,status.checkedAt,status.url].filter(Boolean).join(" · "),
+          status.metrics && JSON.stringify(status.metrics),
+          locale === "de" ? "Prüfe Konfiguration, letzte Auslieferung, Zugriffsrechte und Erreichbarkeit aus Sicht des Prüfdienstes. Unterscheide fehlende Messwerte von einem Ausfall. Dokumentiere Ursache, E2E-Test und Nachweis. Keine Secrets." : "Check configuration, latest deployment, permissions and probe reachability. Distinguish missing data from downtime. Record cause, E2E test and evidence. No secrets."
+        ].filter(Boolean).join("\n")}/>
+        {status.url && <Button size="sm" variant="ghost" asChild><a href={status.url} target="_blank" rel="noreferrer"><ExternalLinkIcon data-icon="inline-start" />{locale === "de" ? "Öffnen" : "Open"}</a></Button>}</CardFooter>
     </Card>)}</div>
   </section>;
 }

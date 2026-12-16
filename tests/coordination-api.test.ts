@@ -8,7 +8,7 @@ import { createDatabase } from "../src/server/db.js";
 import { createPasskeyStore } from "../src/server/passkey-store.js";
 import type { WebAuthnAdapter } from "../src/server/passkey-auth.js";
 
-function setup() {
+function setup(projects: ("oriso"|"dreambau")[] = ["oriso","dreambau"]) {
   const passkeyStore = createPasskeyStore(
     path.join(mkdtempSync(path.join(tmpdir(), "coordination-auth-")), "auth.sqlite")
   );
@@ -16,7 +16,7 @@ function setup() {
   const user = passkeyStore.createUser({
     email: "oriso-member@dreambau.com",
     name: "ORISO Member",
-    projects: ["oriso", "dreambau"],
+    projects,
     role: "member"
   });
   passkeyStore.addCredential({
@@ -65,6 +65,19 @@ async function authenticatedAgent(app: ReturnType<typeof createApp>, email: stri
 }
 
 describe("coordination API", () => {
+  it("omits ORISO evidence and denies its tickets for Dreambau-only members", async () => {
+    const { app, passkeyStore, database, user } = setup(["dreambau"]);
+    try {
+      const agent = await authenticatedAgent(app, user.email);
+      const response = await agent.get("/testmails/api/coordination").expect(200);
+      expect(response.body).not.toHaveProperty("security");
+      await agent.get("/testmails/api/work-state/items").expect(403);
+    } finally {
+      passkeyStore.close();
+      database.close();
+    }
+  });
+
   it("requires a strong human session and filters the project catalog", async () => {
     const { app, passkeyStore, database, user } = setup();
     expect((await request(app).get("/testmails/api/coordination")).status).toBe(401);

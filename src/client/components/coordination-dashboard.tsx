@@ -1,3 +1,4 @@
+import { Separator } from "@/components/ui/separator";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeftIcon, ExternalLinkIcon, GitBranchIcon, PlusIcon, RouteIcon } from "lucide-react";
 import { toast } from "sonner";
@@ -19,7 +20,9 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Separator } from "@/components/ui/separator";
+import { SecurityPanel } from "./security-panel";
+import { InternalTickets } from "./internal-tickets";
+import { WorkStateDashboard } from "./work-state-dashboard";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RuntimeStatusCards } from "./runtime-status-cards";
 
@@ -27,7 +30,7 @@ const labels = {
   de: {
     kicker: "Dreambau Control Plane",
     title: "Koordinationszentrum",
-    description: "Oben siehst du die zuletzt geprüften Systeme. In den Projektkarten findest du Abläufe und Links zu den jeweiligen Quellen.",
+    description: "Wähle ein Projekt, um Systemstatus, Aufgaben und Quellen zu prüfen.",
     back: "Zurück zu Testkonten",
     problem: "Welches Problem löst das?",
     details: "Details öffnen",
@@ -43,7 +46,7 @@ const labels = {
   en: {
     kicker: "Dreambau Control Plane",
     title: "Coordination center",
-    description: "The system cards show the latest checks. The project cards explain workflows and link to their sources.",
+    description: "Select a project to check systems, tasks and sources.",
     back: "Back to test accounts",
     problem: "What problem does this solve?",
     details: "Open details",
@@ -69,6 +72,7 @@ export function CoordinationDashboard({
 }) {
   const copy = labels[locale];
   const [catalog, setCatalog] = useState<CoordinationCatalog | null>(initialCatalog ?? null);
+  const [pulls, showPulls] = useState(false);
   const [error, setError] = useState(false);
   const [project, setProject] = useState<CoordinationProject | null>(initialCatalog?.projects[0]?.id ?? null);
 
@@ -89,17 +93,21 @@ export function CoordinationDashboard({
   if (error) return <main className="grid min-h-screen place-items-center p-6"><Alert variant="destructive" className="max-w-lg"><AlertTitle>Koordinationszentrum nicht erreichbar</AlertTitle><AlertDescription>Bitte Serverstatus und Passkey-Sitzung prüfen.</AlertDescription></Alert></main>;
   if (!catalog || !project) return <main className="min-h-screen animate-pulse bg-muted/40" aria-label="Koordinationszentrum wird geladen" />;
 
+  if (pulls && project==="oriso") return <WorkStateDashboard locale={locale} onBack={()=>showPulls(false)} />;
   return <main className="min-h-screen bg-muted/20">
     <header className="border-b bg-card"><div className="mx-auto flex max-w-[1600px] flex-col gap-5 px-4 py-8 lg:px-8">
       <Button variant="ghost" className="w-fit" onClick={onBack}><ArrowLeftIcon data-icon="inline-start" />{copy.back}</Button>
       <div className="flex items-start gap-4"><div className="rounded-xl bg-primary p-3 text-primary-foreground"><RouteIcon /></div><div className="flex flex-col gap-2"><p className="text-sm font-medium text-muted-foreground">{copy.kicker}</p><h1 className="text-3xl font-bold tracking-tight md:text-4xl">{copy.title}</h1><p className="max-w-3xl text-muted-foreground">{copy.description}</p></div></div>
     </div></header>
     <section className="mx-auto max-w-[1600px] px-4 py-8 lg:px-8">
-      <RuntimeStatusCards locale={locale} />
-      <Separator className="my-8" />
       <Tabs value={project} onValueChange={(value) => setProject(value as CoordinationProject)}>
-        <TabsList>{catalog.projects.map((entry) => <TabsTrigger key={entry.id} value={entry.id}>{entry.name}</TabsTrigger>)}</TabsList>
+        {catalog.projects.length > 1 && <TabsList>{catalog.projects.map((entry) => <TabsTrigger key={entry.id} value={entry.id}>{entry.name}</TabsTrigger>)}</TabsList>}
         {catalog.projects.map((entry) => <TabsContent key={entry.id} value={entry.id} className="flex flex-col gap-6 pt-4">
+          <RuntimeStatusCards locale={locale} project={entry.id}/>
+          {entry.id === "oriso" && <>
+            {catalog.security && <SecurityPanel locale={locale} register={catalog.security}/>}
+            <InternalTickets locale={locale} onPulls={()=>showPulls(true)}/>
+          </>}
           <div><h2 className="text-2xl font-semibold">{entry.name}</h2><p className="text-muted-foreground">{entry.description}</p></div>
           <ProjectCards items={catalog.items.filter((item) => item.projects.includes(entry.id))} copy={copy} onMetadata={updateMetadata} />
         </TabsContent>)}

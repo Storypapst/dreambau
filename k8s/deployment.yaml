@@ -30,6 +30,19 @@ spec:
             - { name: http, containerPort: 3000 }
           env:
             - { name: NODE_ENV, value: production }
+            # Optional, independently provisioned. No credentials in the dashboard payload.
+            - name: WORK_STATE_CONFIG_PATH
+              valueFrom:
+                configMapKeyRef: { name: testmails-coordination, key: work-state-path, optional: true }
+            - name: ORISO_SECURITY_REGISTER
+              valueFrom:
+                configMapKeyRef: { name: testmails-coordination, key: register-path, optional: true }
+            - name: SIGNOZ_PREDEV_HEALTH_URL
+              valueFrom:
+                configMapKeyRef: { name: testmails-coordination, key: predev-health, optional: true }
+            - name: SIGNOZ_DEV_HEALTH_URL
+              valueFrom:
+                configMapKeyRef: { name: testmails-coordination, key: dev-health, optional: true }
             - { name: TESTMAILS_PASSWORD_HASH_FILE, value: /run/secrets/auth/password-hash }
             - { name: TESTMAILS_SESSION_SECRET_FILE, value: /run/secrets/auth/session-secret }
             - { name: TESTMAILS_EMAIL_OTP_HMAC_KEY_FILE, value: /run/secrets/email-otp/hmac-key }
@@ -69,6 +82,7 @@ spec:
             - { name: DOCS_MIRROR_DIR, value: /srv/dreambau-docs }
           volumeMounts:
             - { name: data, mountPath: /data }
+            - { name: coordination, mountPath: /run/coordination, readOnly: true }
             - { name: docs-mirror, mountPath: /srv/dreambau-docs, readOnly: true }
             - { name: accounts, mountPath: /run/secrets/testmails, readOnly: true }
             - { name: auth, mountPath: /run/secrets/auth, readOnly: true }
@@ -93,6 +107,8 @@ spec:
             initialDelaySeconds: 3
             periodSeconds: 5
       volumes:
+        - name: coordination
+          secret: { secretName: testmails-coordination, optional: true, defaultMode: 256 }
         - name: data
           persistentVolumeClaim: { claimName: testmails-data }
         - name: accounts

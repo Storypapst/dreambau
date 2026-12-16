@@ -8,7 +8,7 @@ export interface MachineAuthOptions {
 }
 interface TransportOptions extends MachineAuthOptions {
   baseUrl: string;
-  service: "test-access" | "evidence";
+  service: "test-access" | "evidence" | "work-state";
   fetch: typeof fetch;
 }
 export interface MachineHttpDependencies extends TransportOptions {
@@ -29,8 +29,8 @@ export function machineAuthHeaders(mode: MachineAuthMode, token: string): Record
 function approvedUrl(value: string, service: TransportOptions["service"], isBase = false): URL {
   let url: URL;
   try { url = new URL(value); } catch { throw new Error("unapproved machine gateway URL"); }
-  const origin = service === "test-access" ? "https://dreambau.com" : "https://evidence.dreambau.com";
-  const prefix = service === "test-access" ? "/testmails/api/v1" : "/api/v1";
+  const origin = service === "evidence" ? "https://evidence.dreambau.com" : "https://dreambau.com";
+  const prefix = service === "test-access" ? "/testmails/api/v1" : service === "work-state" ? "/work-state/api/v1" : "/api/v1";
   let decodedPath = url.pathname;
   try {
     // Gateways may decode account ids (which legitimately contain %2F). Check
@@ -74,7 +74,9 @@ export function createMachineTransport(options: TransportOptions): typeof fetch 
     for (const [name, value] of headers) {
       // Only public representation metadata belongs in argv. Credentials and
       // arbitrary headers cannot be supplied by a proxy-mode application.
-      if (!["accept", "content-type"].includes(name) || /[\r\n\0]/.test(value)) {
+      const checkpointKey = options.service === "work-state" && name === "idempotency-key"
+        && init.method === "PUT" && url.pathname.endsWith("/checkpoint") && /^[A-Za-z0-9._-]{1,200}$/.test(value);
+      if ((!["accept", "content-type"].includes(name) && !checkpointKey) || /[\r\n\0]/.test(value)) {
         throw new Error("machine proxy transport forbids this request header");
       }
       headerArgs.push("--header", `${name}: ${value}`);

@@ -49,7 +49,16 @@ const projectFilters = { oriso: "ORISO", orimo: "ORIMO", dreambau: "DREAMBAU" } 
 const WEBMAIL_URL = "https://mail.dreambau.com/";
 
 export function AccountDirectory({ initialAccounts, initialTaxonomies, locale, onLocaleChange, onLogout, isAdmin, canManagePasskeys, entitlements, projects }: { initialAccounts: AccountView[]; initialTaxonomies: Taxonomies; locale: Locale; onLocaleChange: (locale: Locale) => void; onLogout: () => void; isAdmin: boolean; canManagePasskeys: boolean; entitlements: HumanEntitlements; projects: TeamProject[] }) {
-  const [showCoordination, setShowCoordination] = useState(false);
+  const [showCoordination, displayCenter] = useState(() => typeof window !== "undefined" && window.location.hash === "#coordination");
+  function setShowCoordination(show: boolean) {
+    window.location.hash = show ? "coordination" : "";
+    displayCenter(show);
+  }
+  useEffect(() => {
+    const handleHash = () => displayCenter(window.location.hash === "#coordination");
+    window.addEventListener("hashchange", handleHash);
+    return () => window.removeEventListener("hashchange", handleHash);
+  }, []);
   // /testmails/releases is a shareable deep link; the server already answers it with the SPA shell.
   const [route, setRoute] = useState(() => directoryRoute(window.location.pathname));
   const [runProject, setRunProject] = useState(() => workspaceProject(window.location.search, projects));

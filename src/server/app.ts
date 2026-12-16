@@ -1,3 +1,7 @@
+import { readSecurityRegister } from "./security-register.js";
+import { createWorkStateMachineRouter } from "./work-state/machine-router.js";
+import { createWorkStateRouter } from "./work-state/router.js";
+import type { WorkStateStore } from "./work-state/store.js";
 import { studioRouter } from "./context-studio.js";
 import { createOrisoIdentityObserver, type OrisoIdentityObserver } from "./oriso-identity-observation.js";
 import { loadProgrammeGuide } from "./teamwork-guides.js";
@@ -62,6 +66,7 @@ import {
 } from "./oriso-provisioning.js";
 
 interface AppOptions {
+  workStateStore?: WorkStateStore;
   workspaceGithub?: WorkspaceGithubClient | null;
   workspaceEvidence?: WorkspaceEvidenceClient | null;
   teamworkGuidesPath?: string | null;
@@ -474,6 +479,22 @@ export function createApp(options: AppOptions = {}) {
   // revoked for both at once.
   const machineIdentitySource = options.machineIdentityLoader
     ?? (options.machineIdentities ? () => options.machineIdentities! : () => loadMachineIdentities(config.machineIdentitiesPath));
+  app.use("/work-state/api/v1", createWorkStateMachineRouter(options.workStateStore, {
+    identities: machineIdentitySource,
+    onAuthenticated: (identity) => database.recordMachineIdentityUse(identity.id)
+  }));
+  api.use("/work-state", (req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      const origin = req.get("Origin");
+      if (req.get("Sec-Fetch-Site") === "cross-site" || (origin && origin !== (options.expectedOrigin ?? "https://dreambau.com"))) {
+        return res.status(403).json({ error: "origin_denied" });
+      }
+      if (!req.is("application/json")) return res.status(415).json({ error: "json_required" });
+    }
+    next();
+  }, requireActiveHumanSession, createWorkStateRouter(options.workStateStore));
+
   api.use("/v1", createTestAccessRouter({
     identities: machineIdentitySource,
     fixtureObserver,
@@ -489,6 +510,7 @@ export function createApp(options: AppOptions = {}) {
   api.get("/accounts", requireActiveHumanSession, async (_req, res, next) => {
     try {
       const user = res.locals.humanUser as HumanUser;
+      if (!user.projects.length) return res.status(403).json({ error: "human_scope_missing" });
       const records = await registryProvider.list();
       reconcileRecords(records);
       res.json(scopedAccountViews(user).map((account) => {
@@ -1298,8 +1320,12 @@ export function createApp(options: AppOptions = {}) {
     }, "discussion host is not allowed")
   });
   api.use("/context-studio", requireActiveHumanSession, studioRouter(database.contextStudio, () => passkeyStore.listUsers()));
-  api.get("/coordination", requireActiveHumanSession, (_req, res) => {
-    res.json(scopedCoordination(res.locals.humanUser));
+  api.get("/coordination", requireActiveHumanSession, async (_req, res) => {
+    const user = res.locals.humanUser;
+    res.set("Cache-Control", "no-store").json({
+      ...scopedCoordination(user),
+      ...(coordinationProjects(user).includes("oriso") ? { security: await readSecurityRegister() } : {})
+    });
   });
   api.get("/coordination/runtime", requireActiveHumanSession, async (_req, res, next) => {
     try {
