@@ -504,3 +504,18 @@ it("clears protected details when copying learns a direct scope denial", async (
   expect(document.querySelector('[role="dialog"]')).toBeNull();
   expect(document.body.textContent).not.toContain("Protected work");
 });
+
+it.each([
+  ["ready", "Bereit laut Beleg", "de"],
+  ["stale", "Evidence stale", "en"],
+  ["revision_mismatch", "Andere Revision", "de"],
+  ["not_recorded", "Not recorded", "en"],
+] as const)("shows %s deployment evidence for a merged PR", async (deployment, label, locale) => {
+  window.history.replaceState(null, "", "/testmails/?view=work-state&wsView=merged#coordination");
+  vi.stubGlobal("fetch", async () => Response.json({
+    ...payload, counts: {...payload.counts, merged: 1, action: 0},
+    items: [{...row, pr: {...row.pr, lifecycle: "merged"}, deployment, reasons: []}]
+  }));
+  await mount(locale);
+  expect(container.textContent).toContain("Deployment: " + label);
+});

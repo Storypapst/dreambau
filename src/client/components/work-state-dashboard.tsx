@@ -1,3 +1,4 @@
+import { sourceStateLabel } from "@/work-state-source-labels";
 import { WorkStateDetails } from "./work-state-details";
 import { safeLink, reasonLabel, reasonNext, relativeAge, absoluteTime } from "@/work-state-presentation";
 import { useEffect, useRef, useState } from "react";
@@ -120,7 +121,6 @@ export function WorkStateDashboard({ locale, onBack }: { locale: Locale; onBack:
   const age = (at: string | null | undefined) => relativeAge(locale, at);
   const absolute = (at: string | null | undefined) => absoluteTime(locale, at);
   const unknown = text("Unbekannt", "Unknown");
-  const notRecorded = text("Nicht erfasst", "Not recorded");
   const filter = (
     key: "repositoryId" | "person" | "priority" | "reason",
     title: string,
@@ -194,7 +194,7 @@ export function WorkStateDashboard({ locale, onBack }: { locale: Locale; onBack:
         ) : null}
         <p className="text-sm text-muted-foreground" title={absolute(row.observedAt)}>
           {text("Quelle geprüft", "Source observed")}: {age(row.observedAt)}
-          {row.pr.lifecycle === "merged" ? ` · ${text("Deployment", "Deployment")}: ${notRecorded}` : ""}
+          {row.pr.lifecycle === "merged" ? ` · ${text("Deployment", "Deployment")}: ${sourceStateLabel(locale, row.deployment)}` : ""}
         </p>
       </CardContent>
       <CardFooter className="flex flex-wrap justify-between gap-3">

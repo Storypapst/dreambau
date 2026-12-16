@@ -30,7 +30,6 @@ export function WorkStateDetails({
   const [detailError, setDetailError] = useState(false);
   const text = (de: string, en: string) => (locale === "de" ? de : en);
   const unknown = text("Unbekannt", "Unknown");
-  const notRecorded = text("Nicht erfasst", "Not recorded");
   const label = (code: string) => reasonLabel(locale, code);
   const next = (code: string) => reasonNext(locale, code);
   const age = (at: string | null | undefined) => relativeAge(locale, at);
