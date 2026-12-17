@@ -244,10 +244,11 @@ export function createWorkspaceRouter(options: { database: RegistryDatabase; gra
   router.post("/feedback",async(req,res,next)=>{
     try {
       const user:HumanUser=res.locals.humanUser;
-      const input=feedbackSchema.parse(req.body);
+      const {requestId,...input}=feedbackSchema.parse(req.body);
       const run=await visibleEvidence(user,input.runId);
       if(run.id!==input.runId || !screenshot(run,input,user)) throw new NotFound();
-      const id=options.database.workspaceFeedback.add(user.id,run.project,run.environment,input);
+      const id=options.database.workspaceFeedback.add(user.id,run.project,run.environment,input,requestId);
+      if(!id)return res.status(409).json({error:"feedback_conflict"});
       res.status(201).json({id});
     } catch(error){fail(error,res,next);}
   });

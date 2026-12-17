@@ -7,6 +7,7 @@ const coordinate = z.number().min(0).max(1);
 const point = z.tuple([coordinate, coordinate]);
 export const feedbackSchema = z
   .object({
+    requestId: z.uuidv4().optional(),
     runId: z.string().min(1).max(240),
     fileId: z.string().min(1).max(240),
     sha256: z.string().regex(/^[a-f0-9]{64}$/),
@@ -50,10 +51,12 @@ export class WorkspaceFeedback {
     project: string,
     environment: string,
     input: FeedbackInput,
+    id: string = randomUUID(),
   ) {
-    const id = randomUUID();
-    this.db
-      .prepare("INSERT INTO workspace_feedback VALUES(?,?,?,?,?,?)")
+    const result = this.db
+      .prepare(
+        "INSERT INTO workspace_feedback VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING",
+      )
       .run(
         id,
         actor,
@@ -62,6 +65,15 @@ export class WorkspaceFeedback {
         new Date().toISOString(),
         JSON.stringify(input),
       );
+    if (
+      !result.changes &&
+      !this.db
+        .prepare(
+          "SELECT 1 FROM workspace_feedback WHERE id=? AND actor=? AND project=? AND environment=? AND payload=?",
+        )
+        .get(id, actor, project, environment, JSON.stringify(input))
+    )
+      return null;
     return id;
   }
   list(

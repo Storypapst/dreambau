@@ -152,6 +152,8 @@ try {
               "-editor.png",
             animations: "disabled",
           });
+        await page.locator(".shot-frame img").dispatchEvent("error");
+        await expect(page.getByLabel("Kommentar")).toHaveValue(/Abstand/);
         await button("Fertig").click();
         await expect(
           page

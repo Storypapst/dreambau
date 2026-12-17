@@ -138,7 +138,7 @@ export function EvidenceWorkspace({locale,project,onBack,onLocaleChange,projects
  useEffect(()=>{const timer=setTimeout(()=>setQuery(search.trim()),250);return()=>clearTimeout(timer);},[search]);
  const commonQuery=useMemo<WorkspaceQuery>(()=>({project,environment:environment==="all"?undefined:environment as WorkspaceQuery["environment"],q:query,limit:20}),[project,environment,query]);
  const runsQuery=useMemo<WorkspaceQuery>(()=>({...commonQuery,source,result:result==="all"?undefined:result}),[commonQuery,source,result]);
- const runsScope=JSON.stringify([runsQuery,retry]);const documentsScope=JSON.stringify([commonQuery,retry]);const viewScope=tab+":"+(tab==="runs"?runsScope:documentsScope);
+ const runsScope=JSON.stringify([runsQuery,retry]);const documentsScope=JSON.stringify([commonQuery,retry]);const viewScope=tab+":"+project;
  const fetchRuns=useCallback((cursor:string|undefined,signal:AbortSignal)=>loadWorkspaceRuns({...runsQuery,cursor},signal),[runsQuery]);
  const fetchDocuments=useCallback((cursor:string|undefined,signal:AbortSignal)=>loadWorkspaceDocuments({...commonQuery,cursor},signal),[commonQuery]);
  const runData=useWorkspacePage(runsScope,tab==="runs",fetchRuns,runKey);
@@ -166,7 +166,7 @@ export function EvidenceWorkspace({locale,project,onBack,onLocaleChange,projects
  useEffect(()=>{
    const id=new URLSearchParams(location.search).get("file");
    const file=detail?.files.find(item=>item.runId===detail.id&&item.id===id);
-   if(file&&detail?.project===project)setViewer({scope:viewScope,file});
+   if(file&&detail?.project===project)setViewer(current=>current?.scope===viewScope?current:{scope:viewScope,file});
  },[detail,viewScope,project]);
  function closeViewer(){
    const url=new URL(location.href);
@@ -207,7 +207,7 @@ export function EvidenceWorkspace({locale,project,onBack,onLocaleChange,projects
    </Tabs>
   </div>
   {settingsOpen&&<EvidenceWorkspaceSettings locale={locale} defaults={defaults} onClose={()=>setSettingsOpen(false)}/>}
-  <EvidenceWorkspaceViewer project={project} file={activePage.state==="ready"&&viewer?.scope===viewScope?viewer.file:null} locale={locale} onClose={closeViewer}/>
+  <EvidenceWorkspaceViewer project={project} file={activePage.state!=="denied"&&viewer?.scope===viewScope?viewer.file:null} locale={locale} onClose={closeViewer}/>
   {adding===detailKey&&detail&&<AddReferenceDialog key={detailKey} detail={detail} locale={locale} onClose={()=>setAdding(null)} onSaved={value=>setDetailState(previous=>previous.key===detailKey?{...previous,value}:previous)}/>}
  </main>;
 }

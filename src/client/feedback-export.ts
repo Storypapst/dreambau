@@ -79,6 +79,7 @@ export function exportImages(
   files: WorkspaceFile[],
   notes: ScreenshotFeedback[],
   origin: string,
+  owners: WorkspaceRunDetail[] = [],
 ) {
   const links = new Set(
     run.references.flatMap((ref) =>
@@ -122,7 +123,31 @@ export function exportImages(
           marked: feedbackLink(note, origin),
           links: note.links,
         }));
+      const owner = owners.find((item) => item.id === runId);
+      const source =
+        owner && owner !== run
+          ? {
+              title: owner.title,
+              repository: owner.repository,
+              commitSha: owner.commitSha,
+              result: owner.result,
+              links: [
+                ...new Set(
+                  [
+                    owner.pullRequestUrl,
+                    ...owner.references
+                      .filter(
+                        (ref) =>
+                          ref.kind === "issue" || ref.kind === "pull-request",
+                      )
+                      .map((ref) => ref.url),
+                  ].filter(Boolean),
+                ),
+              ],
+            }
+          : undefined;
       return JSON.stringify({
+        source,
         image: index + 1,
         runId,
         filename,

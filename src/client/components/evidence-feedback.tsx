@@ -221,6 +221,7 @@ export function FeedbackImage({
   const [size, setSize] = useState([1, 1]);
   const drawing = useRef<number | null>(null);
   const saving = useRef(false);
+  const submission = useRef<{ body: string; id: string } | null>(null);
   const [manual, setManual] = useState("");
   async function copyImage() {
     if (!(await save())) return;
@@ -228,11 +229,18 @@ export function FeedbackImage({
     setManual("");
     setError("");
     try {
-      const [run, batch] = await Promise.all([
+      const [run, batch, shared] = await Promise.all([
         loadWorkspaceRun("evidence-run", file.runId),
         load(project, undefined, file),
+        selected
+          ? load(project, selected, file)
+          : Promise.resolve({ items: [] }),
       ]);
       if (
+        (selected &&
+          !shared.items.some(
+            (item) => item.id === selected && item.sha256 === file.sha256,
+          )) ||
         run.project !== project ||
         !run.files.some(
           (f) =>
@@ -243,10 +251,7 @@ export function FeedbackImage({
       )
         throw Error();
       const comments = new Map(
-        [...notes.filter((n) => n.id === selected), ...batch.items].map((n) => [
-          n.id,
-          n,
-        ]),
+        [...shared.items, ...batch.items].map((n) => [n.id, n]),
       );
       const value = exportImages(
         run,
@@ -320,10 +325,14 @@ export function FeedbackImage({
         );
         return false;
       }
+      const body = JSON.stringify(input);
+      if (submission.current?.body !== body)
+        submission.current = { body, id: crypto.randomUUID() };
       const { id } = await api<{ id: string }>("/workspace/feedback", {
         method: "POST",
-        body: JSON.stringify(input),
+        body: JSON.stringify({ ...input, requestId: submission.current.id }),
       });
+      submission.current = null;
       setView(marks);
       setMarks([]);
       setText("");
@@ -585,38 +594,14 @@ export function RunImages({
   );
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
-  const [data, setData] = useState<Batch>();
+  const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [manual, setManual] = useState("");
   useEffect(() => {
     if (!open) return;
-    let current = true;
     setSelected(images.map(imageKey));
-    setData(undefined);
     setStatus("");
     setManual("");
-    const runIds = [...new Set(images.map((file) => file.runId))];
-    async function readComments() {
-      const items: ScreenshotFeedback[] = [];
-      for (const id of runIds) {
-        if (!current) break;
-        items.push(
-          ...(await load(run.project, undefined, undefined, id)).items,
-        );
-      }
-      return { items };
-    }
-    readComments()
-      .then((batch) => {
-        if (current) setData(batch);
-      })
-      .catch(() => {
-        if (current)
-          setStatus(de ? "Feedback nicht verfügbar" : "Feedback unavailable");
-      });
-    return () => {
-      current = false;
-    };
   }, [open, run, de]);
   if (!images.length) return null;
   function choose(keys: string[]) {
@@ -625,18 +610,44 @@ export function RunImages({
     setManual("");
   }
   async function copy() {
-    const value = exportImages(
-      run,
-      images.filter((file) => selected.includes(imageKey(file))),
-      data!.items,
-      location.origin,
-    );
+    setBusy(true);
+    setStatus("");
+    setManual("");
     try {
-      await navigator.clipboard.writeText(value);
-      setStatus(de ? "Kopiert" : "Copied");
+      const picked = images.filter((file) => selected.includes(imageKey(file)));
+      const notes: ScreenshotFeedback[] = [];
+      const owners: WorkspaceRunDetail[] = [];
+      for (const id of new Set(picked.map((f) => f.runId))) {
+        const owner =
+          run.source === "evidence-run" && run.id === id
+            ? run
+            : await loadWorkspaceRun("evidence-run", id);
+        if (
+          owner.project !== run.project ||
+          owner.environment !== run.environment
+        )
+          throw Error();
+        owners.push(owner);
+        notes.push(
+          ...(await load(run.project, undefined, undefined, id)).items,
+        );
+      }
+      const value = exportImages(run, picked, notes, location.origin, owners);
+      try {
+        await navigator.clipboard.writeText(value);
+        setStatus(de ? "Kopiert" : "Copied");
+      } catch {
+        setManual(value);
+        setStatus(de ? "Bitte manuell kopieren" : "Copy manually");
+      }
     } catch {
-      setManual(value);
-      setStatus(de ? "Bitte manuell kopieren" : "Copy manually");
+      setStatus(
+        de
+          ? "Feedback nicht verfügbar. Auswahl prüfen."
+          : "Feedback unavailable. Check your selection.",
+      );
+    } finally {
+      setBusy(false);
     }
   }
   return (
@@ -659,6 +670,7 @@ export function RunImages({
         <Button
           variant="ghost"
           size="sm"
+          disabled={busy}
           onClick={() => choose(selected.length ? [] : images.map(imageKey))}
         >
           {selected.length
@@ -676,6 +688,7 @@ export function RunImages({
               <label key={key}>
                 <input
                   type="checkbox"
+                  disabled={busy}
                   checked={selected.includes(key)}
                   onChange={(event) =>
                     choose(
@@ -699,7 +712,7 @@ export function RunImages({
             );
           })}
         </div>
-        <Button disabled={!selected.length || !data} onClick={copy}>
+        <Button disabled={!selected.length || busy} onClick={copy}>
           <Copy />
           {selected.length}{" "}
           {de

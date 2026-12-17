@@ -261,3 +261,13 @@ it("paginates by run and retains the older comment after 100 later entries",asyn
  expect((await f.agent.get(base)).body.items.some((row:{id:string})=>row.id===shared)).toBe(false);
  expect((await f.agent.get(base+"&id="+shared)).body.items[0].text).toBe("Shared");
 });
+
+it("replays an ambiguous save exactly once and rejects changed payloads for the same key",async()=>{
+ const f=await fixture();
+ const base="/testmails/api/workspace/feedback";
+ const input={requestId:crypto.randomUUID(),runId:"proof",fileId:"image",text:"Draft",marks:[],sha256:"a".repeat(64)};
+ await f.agent.post(base).send(input).expect(201);
+ await f.agent.post(base).send(input).expect(201);
+ await f.agent.post(base).send({...input,text:"Changed"}).expect(409);
+ expect((await f.agent.get(base+"?project=oriso")).body.items).toHaveLength(1);
+});
