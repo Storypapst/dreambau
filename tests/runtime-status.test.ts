@@ -1,5 +1,8 @@
-import { describe, expect, it, vi } from "vitest";
-import { loadRuntimeStatuses, runtimeTargets } from "../src/server/runtime-status.js";
+import { afterAll, describe, expect, it, vi } from "vitest";
+vi.stubEnv("SIGNOZ_DEV_HEALTH_URL", undefined);
+vi.stubEnv("SIGNOZ_PREDEV_HEALTH_URL", undefined);
+afterAll(() => vi.unstubAllEnvs());
+const { loadRuntimeStatuses, runtimeTargets } = await import("../src/server/runtime-status.js");
 
 describe("runtime status probes", () => {
   it("probes only current ORISO Dev targets and returns the graph publication date", async () => {
@@ -17,12 +20,13 @@ describe("runtime status probes", () => {
 
     const statuses = await loadRuntimeStatuses(["oriso"], { fetcher, timeoutMs: 50 });
 
-    expect(statuses.map((status) => status.id)).toEqual(["signoz-dev", "understand-anything"]);
-    expect(statuses.every((status) => status.state === "healthy")).toBe(true);
+    expect(statuses.map((status) => status.id)).toEqual(["signoz-dev", "understand-anything", "signoz-pre-dev"]);
+    expect(statuses[2]).toMatchObject({ state: "unavailable", url: "", environment: "pre-dev" });
+    expect(statuses.slice(0, 2).every((status) => status.state === "healthy")).toBe(true);
     expect(statuses[1]).toMatchObject({ project: "oriso", environment: "dev", url: "https://understand.oriso.org/", publishedAt });
     expect(fetcher).toHaveBeenCalledTimes(2);
     expect(fetcher.mock.calls.map(([url]) => String(url)).sort()).toEqual(
-      runtimeTargets.filter((target) => target.project === "oriso").map((target) => target.healthUrl).sort()
+      runtimeTargets.filter((target) => target.project === "oriso" && target.healthUrl).map((target) => target.healthUrl).sort()
     );
     expect(fetcher.mock.calls.map(([url]) => String(url))).not.toContain("https://signoz.oriso-dev.site/api/v1/health");
     expect(JSON.stringify(statuses)).not.toContain("private test fixture");

@@ -37,6 +37,16 @@ export interface RuntimeStatus {
   publishedAt?: string;
 }
 
+function signozHealth(value: string | undefined) {
+  if (!value) return undefined;
+  try {
+    const url = new URL(value);
+    if (url.protocol === "https:" && !url.username && !url.password && !url.search && !url.hash &&
+        url.pathname.endsWith("/api/v1/health")) return url.href;
+  } catch { /* Leave an invalid endpoint disconnected. */ }
+  return undefined;
+}
+
 export const runtimeTargets: readonly RuntimeTarget[] = [
   {
     id: "signoz-dev",
@@ -44,7 +54,7 @@ export const runtimeTargets: readonly RuntimeTarget[] = [
     project: "oriso",
     environment: "dev",
     url: "https://signoz.oriso.org",
-    healthUrl: "https://signoz.oriso.org/api/v1/health",
+    healthUrl: signozHealth(process.env.SIGNOZ_DEV_HEALTH_URL ?? "https://signoz.oriso.org/api/v1/health"),
     healthShape: "status-ok"
   },
   {
@@ -55,6 +65,15 @@ export const runtimeTargets: readonly RuntimeTarget[] = [
     url: "https://understand.oriso.org/",
     healthUrl: "https://understand.oriso.org/ua/current/manifest.json",
     healthShape: "understand-manifest"
+  },
+  {
+    id: "signoz-pre-dev",
+    name: "SigNoz Pre-Dev",
+    project: "oriso",
+    environment: "pre-dev",
+    url: "",
+    healthUrl: signozHealth(process.env.SIGNOZ_PREDEV_HEALTH_URL),
+    healthShape: "status-ok"
   },
   {
     id: "infisical",
@@ -99,10 +118,13 @@ export async function loadRuntimeStatuses(
     try {
       const response = await fetcher(target.healthUrl, {
         method: "GET",
+        redirect: "manual",
         headers: { Accept: "application/json" },
         signal: AbortSignal.timeout(timeoutMs)
       });
       const latencyMs = Math.max(0, clock() - startedAt);
+      if ([401, 403].includes(response.status) || response.status >= 300 && response.status < 400)
+        return { ...publicTarget(target), state: "unavailable", checkedAt, latencyMs };
       if (!response.ok) return { ...publicTarget(target), state: "degraded", checkedAt, latencyMs };
       const body = await response.json().catch(() => null) as Record<string, unknown> | null;
       if (target.healthShape === "understand-manifest") {

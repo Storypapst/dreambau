@@ -56,6 +56,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Local coordination checks on desktop and mobile
+        run: npm run test:e2e -- tests/e2e/coordination-local.spec.ts
+
       # Compile in the shipping context too: host typechecks cannot detect a missing COPY.
       - name: Build Evidence container
         run: docker build --file Dockerfile.evidence --tag dreambau-evidence:ci .

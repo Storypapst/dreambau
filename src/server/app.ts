@@ -1,3 +1,7 @@
+import { readSecurityRegister } from "./security-register.js";
+import { createWorkStateMachineRouter } from "./work-state/machine-router.js";
+import { createWorkStateRouter } from "./work-state/router.js";
+import type { WorkStateStore } from "./work-state/store.js";
 import { studioRouter } from "./context-studio.js";
 import { createOrisoIdentityObserver, type OrisoIdentityObserver } from "./oriso-identity-observation.js";
 import { loadProgrammeGuide } from "./teamwork-guides.js";
@@ -62,6 +66,7 @@ import {
 } from "./oriso-provisioning.js";
 
 interface AppOptions {
+  workStateStore?: WorkStateStore;
   workspaceGithub?: WorkspaceGithubClient | null;
   workspaceEvidence?: WorkspaceEvidenceClient | null;
   teamworkGuidesPath?: string | null;
@@ -72,6 +77,7 @@ interface AppOptions {
   database?: RegistryDatabase;
   exportPath?: string | null;
   machineIdentities?: MachineIdentity[];
+  workStateIdentities?: MachineIdentity[];
   machineIdentityLoader?: () => MachineIdentity[];
   mailReader?: TestMailReader;
   registryProvider?: RegistryProvider;
@@ -129,7 +135,7 @@ export function createApp(options: AppOptions = {}) {
    * authoritative storage.
    */
   const humanAccessTimeoutMs = options.humanAccessTimeoutMs ?? 10_000;
-  const syncHumanUserUnsafe = async (user: HumanUser, deadlineAt = Date.now() + humanAccessTimeoutMs) => {
+  const syncHumanUserUnsafe = async (user: HumanUser, deadlineAt = Date.now() + humanAccessTimeoutMs, force = false) => {
     if (!humanAccessProvider || user.role === "admin") return user;
     const remainingMs = deadlineAt - Date.now();
     if (remainingMs <= 0) throw new Error("human_access_timeout");
@@ -144,7 +150,7 @@ export function createApp(options: AppOptions = {}) {
     let projects: HumanProject[];
     try {
       projects = await Promise.race([
-        humanAccessProvider.projectsFor(user.email, { signal: controller.signal }),
+        humanAccessProvider.projectsFor(user.email, { signal: controller.signal, ...(force ? {force: true} : {}) }),
         deadline
       ]);
     } finally {
@@ -168,7 +174,7 @@ export function createApp(options: AppOptions = {}) {
     () => Date.now(),
     () => new Error("human_access_timeout")
   );
-  const syncHumanUser = (user: HumanUser) => serializeHumanAccess((deadlineAt) => syncHumanUserUnsafe(user, deadlineAt));
+  const syncHumanUser = (user: HumanUser, force = false) => serializeHumanAccess((deadlineAt) => syncHumanUserUnsafe(user, deadlineAt, force));
   const { requireSession, requireStrongSession, sessions } = installAuth(
     api,
     options.passwordHash ?? config.passwordHash,
@@ -275,7 +281,7 @@ export function createApp(options: AppOptions = {}) {
           }
           let user = principal.userId ? passkeyStore.getUser(principal.userId) : null;
           if (!user || user.status !== "active") return res.status(403).json({ error: "user_disabled" });
-          try { user = await syncHumanUser(user); }
+          try { user = await syncHumanUser(user, res.locals.refreshCoordinationGrants === true); }
           catch { return res.status(503).json({ error: "human_access_unavailable" }); }
           res.locals.humanUser = user;
           next();
@@ -472,8 +478,36 @@ export function createApp(options: AppOptions = {}) {
   // One machine-identity source for every machine-token surface (Test Access
   // API and the Understand-Kit subscription endpoint), so a revoked token is
   // revoked for both at once.
-  const machineIdentitySource = options.machineIdentityLoader
+  api.use(["/coordination", "/work-state"], (_req, res, next) => {
+    res.locals.refreshCoordinationGrants = true;
+    res.set("Cache-Control", "no-store");
+    next();
+  });
+  const sharedIdentities = options.machineIdentityLoader
     ?? (options.machineIdentities ? () => options.machineIdentities! : () => loadMachineIdentities(config.machineIdentitiesPath));
+  // Keep the new credentials out of the legacy kit and account authentication paths.
+  const machineIdentitySource = () => sharedIdentities().filter(identity =>
+    !identity.actions?.some(action => action.startsWith("work-state:")));
+  const workStateIdentitySource = () =>
+    (options.workStateIdentities ?? loadMachineIdentities(process.env.WORK_STATE_IDENTITIES_PATH ?? ""))
+      .filter(identity => identity.projects.length === 1 && identity.projects[0] === "oriso" &&
+        identity.actions?.length && identity.actions.every(action => action.startsWith("work-state:")));
+  app.use("/work-state/api/v1", createWorkStateMachineRouter(options.workStateStore, {
+    identities: workStateIdentitySource,
+    onAuthenticated: (identity) => database.recordMachineIdentityUse(identity.id)
+  }));
+  api.use("/work-state", (req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      const origin = req.get("Origin");
+      if (req.get("Sec-Fetch-Site") === "cross-site" || (origin && origin !== (options.expectedOrigin ?? "https://dreambau.com"))) {
+        return res.status(403).json({ error: "origin_denied" });
+      }
+      if (!req.is("application/json")) return res.status(415).json({ error: "json_required" });
+    }
+    next();
+  }, requireActiveHumanSession, createWorkStateRouter(options.workStateStore));
+
   api.use("/v1", createTestAccessRouter({
     identities: machineIdentitySource,
     fixtureObserver,
@@ -489,6 +523,7 @@ export function createApp(options: AppOptions = {}) {
   api.get("/accounts", requireActiveHumanSession, async (_req, res, next) => {
     try {
       const user = res.locals.humanUser as HumanUser;
+      if (!user.projects.length) return res.status(403).json({ error: "human_scope_missing" });
       const records = await registryProvider.list();
       reconcileRecords(records);
       res.json(scopedAccountViews(user).map((account) => {
@@ -1298,8 +1333,12 @@ export function createApp(options: AppOptions = {}) {
     }, "discussion host is not allowed")
   });
   api.use("/context-studio", requireActiveHumanSession, studioRouter(database.contextStudio, () => passkeyStore.listUsers()));
-  api.get("/coordination", requireActiveHumanSession, (_req, res) => {
-    res.json(scopedCoordination(res.locals.humanUser));
+  api.get("/coordination", requireActiveHumanSession, async (_req, res) => {
+    const user = res.locals.humanUser;
+    res.set("Cache-Control", "no-store").json({
+      ...scopedCoordination(user),
+      ...(coordinationProjects(user).includes("oriso") ? { security: await readSecurityRegister() } : {})
+    });
   });
   api.get("/coordination/runtime", requireActiveHumanSession, async (_req, res, next) => {
     try {

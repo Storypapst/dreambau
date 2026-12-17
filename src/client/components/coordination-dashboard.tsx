@@ -1,3 +1,4 @@
+import { Separator } from "@/components/ui/separator";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeftIcon, ExternalLinkIcon, GitBranchIcon, PlusIcon, RouteIcon } from "lucide-react";
 import { toast } from "sonner";
@@ -14,23 +15,23 @@ import { MermaidDiagram } from "./mermaid-diagram";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Separator } from "@/components/ui/separator";
+import { SecurityPanel } from "./security-panel";
+import { InternalTickets } from "./internal-tickets";
+import { WorkStateDashboard } from "./work-state-dashboard";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RuntimeStatusCards } from "./runtime-status-cards";
 
 const labels = {
   de: {
-    kicker: "Dreambau Control Plane",
-    title: "Koordinationszentrum",
-    description: "Oben siehst du die zuletzt geprüften Systeme. In den Projektkarten findest du Abläufe und Links zu den jeweiligen Quellen.",
-    back: "Zurück zu Testkonten",
+    title: "Betrieb & Sicherheit",
+    back: "Testkonten",
     problem: "Welches Problem löst das?",
-    details: "Details öffnen",
+    details: "Details",
     resources: "Verknüpfte Quellen",
     steps: "Ablauf und Besonderheiten",
     tag: "Tag hinzufügen",
@@ -41,12 +42,10 @@ const labels = {
     empty: "Für dieses Projekt ist noch kein Bereich freigeschaltet."
   },
   en: {
-    kicker: "Dreambau Control Plane",
-    title: "Coordination center",
-    description: "The system cards show the latest checks. The project cards explain workflows and link to their sources.",
-    back: "Back to test accounts",
+    title: "Operations & security",
+    back: "Test accounts",
     problem: "What problem does this solve?",
-    details: "Open details",
+    details: "Details",
     resources: "Linked sources",
     steps: "Flow and specifics",
     tag: "Add tag",
@@ -69,6 +68,16 @@ export function CoordinationDashboard({
 }) {
   const copy = labels[locale];
   const [catalog, setCatalog] = useState<CoordinationCatalog | null>(initialCatalog ?? null);
+  const [pulls, showPulls] = useState(() => typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("view") === "work-state");
+  function leavePulls() {
+    const url = new URL(window.location.href);
+    for (const key of ["view", "wsView", "wsRepo", "wsPerson", "wsPriority", "wsReason", "wsPage"]) {
+      url.searchParams.delete(key);
+    }
+    window.history.replaceState(window.history.state, "", url);
+    showPulls(false);
+  }
   const [error, setError] = useState(false);
   const [project, setProject] = useState<CoordinationProject | null>(initialCatalog?.projects[0]?.id ?? null);
 
@@ -79,6 +88,10 @@ export function CoordinationDashboard({
       .catch(() => setError(true));
   }, [initialCatalog]);
 
+  useEffect(() => {
+    if (catalog && pulls && !catalog.projects.some(entry => entry.id === "oriso")) leavePulls();
+  }, [catalog, pulls]);
+
   function updateMetadata(itemId: string, tags: string[], discussions: CoordinationItemView["discussions"]) {
     setCatalog((current) => current && ({
       ...current,
@@ -86,21 +99,32 @@ export function CoordinationDashboard({
     }));
   }
 
-  if (error) return <main className="grid min-h-screen place-items-center p-6"><Alert variant="destructive" className="max-w-lg"><AlertTitle>Koordinationszentrum nicht erreichbar</AlertTitle><AlertDescription>Bitte Serverstatus und Passkey-Sitzung prüfen.</AlertDescription></Alert></main>;
-  if (!catalog || !project) return <main className="min-h-screen animate-pulse bg-muted/40" aria-label="Koordinationszentrum wird geladen" />;
+  if (error) return <main className="grid min-h-screen place-items-center p-6"><Alert variant="destructive" className="max-w-lg"><AlertTitle>{locale === "de" ? "Übersicht nicht erreichbar" : "Overview unavailable"}</AlertTitle><AlertDescription>Bitte Serverstatus und Passkey-Sitzung prüfen.</AlertDescription></Alert></main>;
+  if (!catalog || !project) return <main className="min-h-screen animate-pulse bg-muted/40" aria-label={copy.title} />;
 
+  if (pulls && catalog.projects.some(entry => entry.id === "oriso")) {
+    return <WorkStateDashboard locale={locale} onBack={() => {setProject("oriso"); leavePulls();}} />;
+  }
   return <main className="min-h-screen bg-muted/20">
-    <header className="border-b bg-card"><div className="mx-auto flex max-w-[1600px] flex-col gap-5 px-4 py-8 lg:px-8">
-      <Button variant="ghost" className="w-fit" onClick={onBack}><ArrowLeftIcon data-icon="inline-start" />{copy.back}</Button>
-      <div className="flex items-start gap-4"><div className="rounded-xl bg-primary p-3 text-primary-foreground"><RouteIcon /></div><div className="flex flex-col gap-2"><p className="text-sm font-medium text-muted-foreground">{copy.kicker}</p><h1 className="text-3xl font-bold tracking-tight md:text-4xl">{copy.title}</h1><p className="max-w-3xl text-muted-foreground">{copy.description}</p></div></div>
-    </div></header>
-    <section className="mx-auto max-w-[1600px] px-4 py-8 lg:px-8">
-      <RuntimeStatusCards locale={locale} />
-      <Separator className="my-8" />
+    <header className="border-b bg-card">
+      <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-4 py-5 lg:px-8">
+        <h1 className="flex items-center gap-3 text-2xl font-semibold tracking-tight">
+          <RouteIcon aria-hidden />{copy.title}
+          {catalog.projects.length === 1 && <Badge variant="secondary">{catalog.projects[0].name}</Badge>}
+        </h1>
+        <Button size="sm" variant="ghost" onClick={onBack}><ArrowLeftIcon data-icon="inline-start" />{copy.back}</Button>
+      </div>
+    </header>
+    <section className="mx-auto max-w-[1600px] px-4 py-5 lg:px-8">
       <Tabs value={project} onValueChange={(value) => setProject(value as CoordinationProject)}>
-        <TabsList>{catalog.projects.map((entry) => <TabsTrigger key={entry.id} value={entry.id}>{entry.name}</TabsTrigger>)}</TabsList>
-        {catalog.projects.map((entry) => <TabsContent key={entry.id} value={entry.id} className="flex flex-col gap-6 pt-4">
-          <div><h2 className="text-2xl font-semibold">{entry.name}</h2><p className="text-muted-foreground">{entry.description}</p></div>
+        {catalog.projects.length > 1 && <TabsList>{catalog.projects.map((entry) => <TabsTrigger key={entry.id} value={entry.id}>{entry.name}</TabsTrigger>)}</TabsList>}
+        {catalog.projects.map((entry) => <TabsContent key={entry.id} value={entry.id} className="flex min-w-0 flex-col gap-5">
+          <RuntimeStatusCards locale={locale} project={entry.id}/>
+          {entry.id === "oriso" && <>
+            {catalog.security && <SecurityPanel locale={locale} register={catalog.security}/>}
+            <InternalTickets locale={locale} onPulls={()=>showPulls(true)}/>
+          </>}
+          <h2 className="text-xl font-semibold">{locale === "de" ? "Abläufe & Quellen" : "Workflows & resources"}</h2>
           <ProjectCards items={catalog.items.filter((item) => item.projects.includes(entry.id))} copy={copy} onMetadata={updateMetadata} />
         </TabsContent>)}
       </Tabs>
@@ -110,11 +134,15 @@ export function CoordinationDashboard({
 
 function ProjectCards({ items, copy, onMetadata }: { items: CoordinationItemView[]; copy: typeof labels.de | typeof labels.en; onMetadata: (itemId: string, tags: string[], discussions: CoordinationItemView["discussions"]) => void }) {
   if (!items.length) return <Card><CardContent><Empty><EmptyHeader><EmptyTitle>Noch keine Inhalte</EmptyTitle><EmptyDescription>{copy.empty}</EmptyDescription></EmptyHeader></Empty></CardContent></Card>;
-  return <div className="grid gap-5 xl:grid-cols-2">{items.map((item) => <Card key={item.id}>
-    <CardHeader><CardTitle className="text-xl">{item.title}</CardTitle><CardDescription>{item.summary}</CardDescription><CardAction><Badge variant="outline">{item.resources.length} Quellen</Badge></CardAction></CardHeader>
-    <CardContent className="flex flex-col gap-5"><div className="rounded-lg border bg-muted/30 p-4"><p className="mb-1 text-sm font-semibold">{copy.problem}</p><p className="text-sm text-muted-foreground">{item.problem}</p></div><div className="flex flex-wrap gap-2">{item.tags.map((tag) => <Badge key={tag} variant="secondary">{tag}</Badge>)}</div></CardContent>
-    <CardFooter className="justify-between gap-3"><div className="flex flex-wrap gap-2">{item.resources.slice(0, 3).map((resource) => <Badge key={`${resource.kind}-${resource.title}`} variant="outline">{resource.title}</Badge>)}</div><CoordinationDetail item={item} copy={copy} onMetadata={onMetadata} /></CardFooter>
-  </Card>)}</div>;
+  return <div className="divide-y rounded-xl border bg-card px-5 shadow-sm">
+    {items.map(item => <article key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
+      <div className="min-w-40 flex-1">
+        <h3 className="font-semibold">{item.title}</h3>
+        <p className="text-sm text-muted-foreground">{item.summary}</p>
+      </div>
+      <CoordinationDetail item={item} copy={copy} onMetadata={onMetadata}/>
+    </article>)}
+  </div>;
 }
 
 export function CoordinationDetail({ item, copy, onMetadata }: { item: CoordinationItemView; copy: typeof labels.de | typeof labels.en; onMetadata: (itemId: string, tags: string[], discussions: CoordinationItemView["discussions"]) => void }) {
@@ -135,8 +163,9 @@ export function CoordinationDetail({ item, copy, onMetadata }: { item: Coordinat
     try { const result = await addCoordinationDiscussion(item.id, { label: discussionLabel.trim(), url: discussionUrl.trim() }); onMetadata(item.id, result.tags, result.discussions); setDiscussionLabel(""); setDiscussionUrl(""); toast.success("Diskussion verknüpft"); }
     catch (cause) { toast.error(cause instanceof Error ? cause.message : "Link konnte nicht gespeichert werden"); }
   }
-  return <Dialog><DialogTrigger asChild><Button><GitBranchIcon data-icon="inline-start" />{copy.details}</Button></DialogTrigger><DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-6xl">
+  return <Dialog><DialogTrigger asChild><Button variant="outline" size="sm" aria-label={copy.details+" · "+item.title}><GitBranchIcon data-icon="inline-start" />{copy.details}</Button></DialogTrigger><DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-6xl">
     <DialogHeader><DialogTitle>{item.title}</DialogTitle><DialogDescription>{item.summary}</DialogDescription></DialogHeader>
+    <section className="text-sm"><h3 className="font-semibold">{copy.problem}</h3><p className="text-muted-foreground">{item.problem}</p></section>
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(20rem,0.8fr)]">
       <div>{item.diagram ? <MermaidDiagram source={item.diagram} title={`${item.title} Ablaufdiagramm`} /> : <div className="rounded-lg border bg-muted/30 p-6 text-sm text-muted-foreground">Für diesen Bereich ist noch kein Diagramm hinterlegt.</div>}</div>
       <div className="flex flex-col gap-6"><section className="flex flex-col gap-3"><h3 className="font-semibold">{copy.steps}</h3>{item.details.map((detail) => <div key={detail.title} className="border-l-2 border-primary pl-3"><h4 className="text-sm font-semibold">{detail.title}</h4><p className="text-sm text-muted-foreground">{detail.description}</p></div>)}</section>

@@ -34,7 +34,9 @@ export interface CoordinationItemView {
   discussions: CoordinationDiscussionView[];
 }
 
+export type SecurityRegister = Awaited<ReturnType<typeof import("../server/security-register").readSecurityRegister>>;
 export interface CoordinationCatalog {
+  security?: SecurityRegister;
   projects: CoordinationProjectView[];
   items: CoordinationItemView[];
   resourceKinds: CoordinationResourceKind[];

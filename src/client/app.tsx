@@ -29,7 +29,7 @@ export function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [locale, setLocaleState] = useState<Locale>(() => localStorage.getItem("testmails-locale") === "en" ? "en" : "de");
   const [accounts, setAccounts] = useState<AccountView[]>([]); const [taxonomies, setTaxonomies] = useState<Taxonomies>({ roles: [], topics: [], conversationTypes: [] });
-  const [loadError, setLoadError] = useState(false);
+  const [loadError, setLoadError] = useState<"missing" | "failed" | null>(null);
   const [currentUser, setCurrentUser] = useState<HumanUser | null>(null);
   const [accountsLoaded, setAccountsLoaded] = useState(false);
   async function refreshSession() {
@@ -59,13 +59,13 @@ export function App() {
   useEffect(() => {
     let current = true;
     if (!guideId && session?.authenticated && (session.method === "passkey" || session.method === "email-otp")) {
-      setAccounts([]); setCurrentUser(null); setAccountsLoaded(false); setLoadError(false);
+      setAccounts([]); setCurrentUser(null); setAccountsLoaded(false); setLoadError(null);
       Promise.all([api<AccountView[]>("/accounts"), api<Taxonomies>("/taxonomies"), api<HumanUser>("/auth/me")])
         .then(([a, t, user]) => {
           if (!current) return;
           setAccounts(a); setTaxonomies(t); setCurrentUser(user); setAccountsLoaded(true);
         })
-        .catch(() => { if (current) setLoadError(true); });
+        .catch(error => { if (current) setLoadError(error instanceof Error && error.message === "human_scope_missing" ? "missing" : "failed"); });
     }
     return () => { current = false; };
   }, [session, guideId]);
@@ -92,5 +92,13 @@ export function App() {
       <Toaster />
     </div>
   </TooltipProvider>;
+  if (session?.authenticated && !needsEnrollment && loadError === "missing") {
+    return <main className="mx-auto max-w-xl space-y-4 p-8">
+      <h1 className="text-xl font-semibold">{locale === "de" ? "Projektzugriff fehlt" : "Project access missing"}</h1>
+      <p>{locale === "de" ? "Du bist angemeldet. Für dein Konto ist noch kein Projekt freigegeben. Bitte lass die Projektzuordnung prüfen." : "You are signed in. Your account has no project grant. Ask an administrator to check your access."}</p>
+      <button className="underline" onClick={()=>window.location.reload()}>{locale === "de" ? "Erneut prüfen" : "Retry"}</button>
+      <button className="ml-4 underline" onClick={async()=>{await api("/auth/logout", {method:"POST"}); loggedOut();}}>{locale === "de" ? "Abmelden" : "Sign out"}</button>
+    </main>;
+  }
   return <TooltipProvider>{needsEnrollment ? <PasskeyEnrollment locale={locale} onComplete={refreshSession} /> : session?.authenticated && accountsLoaded && currentUser ? <AccountDirectory key={currentUser.id} initialAccounts={accounts} initialTaxonomies={taxonomies} locale={locale} onLocaleChange={setLocale} isAdmin={currentUser.role === "admin"} canManagePasskeys={session.method === "passkey"} entitlements={currentUser.entitlements} projects={currentUser.projects} onLogout={loggedOut} /> : session?.authenticated === false ? <LoginForm locale={locale} onLocaleChange={setLocale} onAuthenticated={refreshSession} /> : loadError ? <main className="grid min-h-screen place-items-center p-6"><Alert variant="destructive" className="max-w-lg"><AlertTitle>{locale === "de" ? "Konten konnten nicht geladen werden" : "Accounts could not be loaded"}</AlertTitle><AlertDescription>{locale === "de" ? "Bitte Seite neu laden oder den Serverstatus prüfen." : "Reload the page or check the server status."}</AlertDescription></Alert></main> : <main className="mx-auto flex min-h-screen max-w-5xl flex-col gap-4 p-8"><Skeleton className="h-16 w-2/3" /><Skeleton className="h-12 w-full" /><Skeleton className="h-72 w-full" /></main>}<Toaster /></TooltipProvider>;
 }

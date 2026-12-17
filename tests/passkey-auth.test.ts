@@ -810,8 +810,8 @@ describe("passkey authentication", () => {
     // Revocation takes effect on the next request of an already-active session,
     // not only at the next sign-in.
     const afterRevocation = await agent.get("/testmails/api/accounts");
-    expect(afterRevocation.status).toBe(200);
-    expect(afterRevocation.body).toEqual([]);
+    expect(afterRevocation.status).toBe(403);
+    expect(afterRevocation.body).toEqual({ error: "human_scope_missing" });
     passkeyStore.close();
   });
 });
