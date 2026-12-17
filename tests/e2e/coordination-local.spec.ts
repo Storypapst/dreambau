@@ -190,6 +190,8 @@ test("local scoped dashboard, copy, ticket persistence and PR list", async ({ pa
     await page.getByRole("menuitem", { name: "Kontext kopieren" }).click();
     await expect(status).toHaveCount(0);
     await list.fulfill({ response: authorized });
+    await expect.poll(() => list.request().failure()?.errorText).toContain("ERR_ABORTED");
+    await expect(status).toHaveCount(0);
     await tickets.getByRole("button", { name: "Erneut laden" }).click();
     await expect(status).toHaveValue("in_progress");
     await expect(status).toBeEnabled();
