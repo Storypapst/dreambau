@@ -1,3 +1,4 @@
+import { WorkspaceFeedback } from "./workspace-feedback.js";
 import { ContextStore } from "./context-studio.js";
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
@@ -41,6 +42,7 @@ const seeds = {
 };
 
 export interface RegistryDatabase {
+  workspaceFeedback: WorkspaceFeedback;
   workspaceAccountLinks: WorkspaceAccountLinks;
   workspaceGithub: WorkspaceGithubStore;
   workspaceReferences: WorkspaceReferenceStore;
@@ -354,6 +356,7 @@ export function createDatabase(path: string): RegistryDatabase {
   const testRuns = new TestRunStore(sqlite, testResources);
   const fixturePlans = new TestFixturePlanStore(sqlite);
   const api: RegistryDatabase = {
+    workspaceFeedback: new WorkspaceFeedback(sqlite),
     workspaceAccountLinks: new WorkspaceAccountLinks(sqlite),
     workspaceReferences: new WorkspaceReferenceStore(sqlite),
     workspaceGithub: new WorkspaceGithubStore(sqlite),

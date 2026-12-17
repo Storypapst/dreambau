@@ -216,3 +216,34 @@ describe("human workspace", () => {
     expect(response.body.references).toContainEqual(expect.objectContaining({ kind: "issue" }));
   });
 });
+
+describe("screenshot feedback", () => {
+  const base = "/testmails/api/workspace/feedback";
+  const note = {runId:"proof",fileId:"image",sha256:"a".repeat(64),text:"Check margin",marks:[{tool:"pin",points:[[0.2,0.4]]}]};
+  it("binds feedback to the exact ready image and respects scope on every read",async()=>{
+    const f=await fixture();
+    await f.agent.post(base).send(note).expect(201);
+    const read=()=>f.agent.get(base+"?project=oriso");
+    const result=await read().expect(200);
+    expect(result.body.items).toMatchObject([{...note,repository:"Storypapst/dreambau",links:["https://github.com/Storypapst/dreambau/pull/212"]}]);
+    expect(JSON.stringify(result.body)).not.toContain("viewer=");
+    const id=result.body.items[0].id;
+    const direct=()=>f.agent.get(base+"?project=oriso&id="+id);
+    expect((await direct().expect(200)).body.items).toHaveLength(1);
+    expect((await f.agent.get(base+"?project=oriso&runId=proof&fileId=missing")).body.items).toEqual([]);
+    f.proof.environment="local";
+    expect((await direct().expect(200)).body.items).toEqual([]);
+    f.proof.environment="dev";
+    await f.agent.get(base+"?project=orimo").expect(403);
+    f.proof.state="archived";
+    expect((await read()).body.items).toEqual([]);
+    await f.agent.post(base).send(note).expect(404);
+  });
+  it("rejects foreign files, invalid coordinates and empty notes",async()=>{
+    const f=await fixture();
+    await f.agent.post(base).send({...note,fileId:"other"}).expect(404);
+    await f.agent.post(base).send({...note,sha256:"b".repeat(64)}).expect(404);
+    await f.agent.post(base).send({...note,marks:[{tool:"pin",points:[[2,1]]}]}).expect(400);
+    await f.agent.post(base).send({...note,text:" ",marks:[]}).expect(400);
+  });
+});
