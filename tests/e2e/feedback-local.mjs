@@ -18,6 +18,24 @@ try {
         colorScheme,
         permissions: ["clipboard-read", "clipboard-write"],
       });
+      // Synthetic browser adapter. This test never requests real microphone access.
+      await ctx.addInitScript(() => {
+        let calls = 0;
+        window.SpeechRecognition = class {
+          start() {
+            if (++calls === 1) this.onerror({ error: "not-allowed" });
+          }
+          stop() {
+            this.onresult({
+              results: [
+                { isFinal: true, 0: { transcript: "Diktierter Zusatz." } },
+              ],
+            });
+            this.onend();
+          }
+          abort() {}
+        };
+      });
       const page = await ctx.newPage();
       page.setDefaultTimeout(10000);
       page.on("pageerror", (err) => console.log(err.message.slice(0, 170)));
@@ -152,6 +170,32 @@ try {
               "-editor.png",
             animations: "disabled",
           });
+        await button("Diktieren").click();
+        await expect(page.getByText(/Spracherkennungsdienst/)).toBeVisible();
+        if (process.env.FEEDBACK_OUTPUT)
+          await page.screenshot({
+            path:
+              process.env.FEEDBACK_OUTPUT +
+              "/" +
+              colorScheme +
+              "-" +
+              width +
+              "-voice.png",
+            animations: "disabled",
+          });
+        await button("Diktat starten").click();
+        await expect(page.getByText(/Mikrofon gesperrt/)).toBeVisible();
+        await expect(page.getByLabel("Kommentar")).toHaveValue(/^1\. Abstand/);
+        await button("Diktieren").click();
+        await button("Diktat starten").click();
+        await expect(button("Bild und Kommentar kopieren")).toBeDisabled();
+        await button("Stopp").click();
+        await expect(page.getByLabel("Kommentar")).toHaveValue(
+          /sichtbar\? Diktierter Zusatz\.$/,
+        );
+        await page
+          .getByLabel("Kommentar")
+          .fill("Erste Zeile\nKorrigierter Text zum Abstand");
         await page.locator(".shot-frame img").dispatchEvent("error");
         await expect(page.getByLabel("Kommentar")).toHaveValue(/Abstand/);
         await button("Fertig").click();
@@ -165,19 +209,27 @@ try {
         await button("Fertig").click();
         await expect(page.locator(".shot-note")).toHaveCount(1);
         assert.equal(rows[0].marks.length, 3);
-        await button("Dieses Bild für KI kopieren").click();
+        await button("Bild und Kommentar kopieren").click();
         await expect(page.getByText("Kopiert", { exact: true })).toBeVisible();
         const getImages = async () =>
           (await page.evaluate(() => navigator.clipboard.readText()))
             .split("\n")
             .filter((x) => x.startsWith("{"))
             .map((row) => JSON.parse(row));
+        const checkText = async () =>
+          assert.ok(
+            (
+              await page.evaluate(() => navigator.clipboard.readText())
+            ).includes("> Erste Zeile\n> Korrigierter Text zum Abstand"),
+          );
+        await checkText();
         assert.equal((await getImages()).length, 1);
         assert.equal((await getImages())[0].comments.length, 1);
         await button("Close").click();
         await button("Bilder kopieren").click();
         await button("20 Bilder für KI kopieren").click();
         await expect(page.getByText("Kopiert", { exact: true })).toBeVisible();
+        await checkText();
         assert.equal((await getImages()).length, 20);
         if (process.env.FEEDBACK_OUTPUT)
           await page.screenshot({
@@ -199,6 +251,7 @@ try {
         await button("Feedback").click();
         await button("1 für KI kopieren").click();
         await expect(page.getByText("Kopiert", { exact: true })).toBeVisible();
+        await checkText();
         const clip = await page.evaluate(() => navigator.clipboard.readText());
         const note = JSON.parse(clip.split("\n").at(-1));
         assert.equal(note.pins.length, 2);
