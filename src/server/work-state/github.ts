@@ -192,15 +192,14 @@ export class GitHubReader {
             if (!old) throw new GitHubError("cache_missing");
             return old;
           }
+          const headerLimit =
+            response.status === 403 &&
+            (response.headers.get("x-ratelimit-remaining") === "0" || response.headers.has("retry-after"));
           const secondaryLimit =
             response.status === 403 &&
+            !headerLimit &&
             /secondary rate limit|abuse detection/i.test(await abortable(response.text(), signal));
-          if (
-            secondaryLimit ||
-            response.status === 429 ||
-            (response.status === 403 &&
-              (response.headers.get("x-ratelimit-remaining") === "0" || response.headers.has("retry-after")))
-          ) {
+          if (headerLimit || secondaryLimit || response.status === 429) {
             const retry = response.headers.get("retry-after"),
               reset = response.headers.get("x-ratelimit-reset");
             throw new GitHubError(
@@ -571,9 +570,12 @@ export class GitHubReader {
     try {
       while (state.stage !== "reads") {
         const stage = state.stage ?? "open";
+        // A closed PR shifts offsets in state=open. Reconcile paged results against
+        // all PRs in creation order, where closing or reopening cannot move a row.
+        const reconcile = stage === "open" && state.firstOpenPass !== undefined;
         let next: string | undefined =
           state.next ??
-          `/repos/${repo.fullName}/pulls?state=${stage}&${stage === "open" ? "sort=created&direction=asc" : "sort=updated&direction=desc"}&per_page=100`;
+          `/repos/${repo.fullName}/pulls?state=${reconcile ? "all" : stage}&${stage === "open" ? "sort=created&direction=asc" : "sort=updated&direction=desc"}&per_page=100`;
         const seen = new Set<string>();
         while (next) {
           if (seen.has(next)) throw new GitHubError("pagination_loop");
@@ -584,6 +586,7 @@ export class GitHubReader {
               z.object({
                 number: z.number().int().positive(),
                 updated_at: z.iso.datetime(),
+                state: reconcile ? z.enum(["open", "closed"]) : z.enum(["open", "closed"]).optional(),
               }),
             )
             .parse(page.value);
@@ -591,6 +594,7 @@ export class GitHubReader {
           state.coveredPages = snapshot.coveredPages;
           let cutoff = false;
           for (const row of rows) {
+            if (reconcile && row.state !== "open") continue;
             if (stage === "closed" && Date.parse(row.updated_at) < this.now() - 30 * 86400000) {
               cutoff = true;
               break;

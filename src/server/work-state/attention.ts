@@ -73,7 +73,7 @@ export function createAttentionService(
     const observedAt =
       observations.length &&
       observations.every((at) => at && Number.isFinite(Date.parse(at)) && Date.parse(at) <= time + 60_000)
-        ? observations.sort()[0]!
+        ? observations.sort((a, b) => Date.parse(a!) - Date.parse(b!))[0]!
         : null;
     const sources = store.sourceFacts(scope, pr.repositoryId, pr.number, pr.headSha, time);
     const reasons = classifyPullRequest({ ...pr, mode }, time);

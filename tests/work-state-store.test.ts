@@ -498,7 +498,7 @@ it("verifies the GitHub identity before reconciling repository URLs and preserve
   });
   store.recordBoard("123", 2, {
     status: null,
-    priority: null,
+    priority: "P1",
     url: `https://github.com/${fullName}/issues/2`,
     observedAt: snapshot.collectedAt,
     coverage: "complete",
@@ -523,6 +523,11 @@ it("verifies the GitHub identity before reconciling repository URLs and preserve
   expect(store.listPullRequestHistory(scope, "123", 1)[0].url).toContain(newName);
   expect(store.getWorkItem(scope, item.id).links[0].url).toContain(newName);
   expect(store.getWorkItem(scope, item.id).goal).toBe(fullName);
-  expect(store.sourceFacts(scope, "123", 1, pr.headSha).board[0].url).toContain(newName);
+  expect(store.sourceFacts(scope, "123", 1, pr.headSha).board[0]).toMatchObject({
+    url: `https://github.com/${newName}/issues/2`,
+    priority: "P1",
+    coverage: "complete",
+    observedAt: snapshot.collectedAt,
+  });
   expect(store.listRepositories(bob)).toEqual([]);
 });

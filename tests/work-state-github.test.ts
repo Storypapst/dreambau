@@ -84,12 +84,13 @@ describe("GitHub source", () => {
   it("reads 205 open PRs over three inventory pages and all facets", async () => {
     handler = (path) => {
       if (path.includes("state=closed")) return { body: [] };
-      if (path.includes("state=open") || path.startsWith("/page")) {
+      if (path.includes("state=open") || path.includes("state=all") || path.startsWith("/page")) {
         const page = path.startsWith("/page") ? Number(path.slice(5)) : 1;
         const start = (page - 1) * 100;
         return {
           body: Array.from({ length: Math.min(100, 205 - start) }, (_, i) => ({
             number: start + i + 1,
+            state: "open",
             updated_at: new Date().toISOString(),
           })),
           headers: page < 3 ? { link: `<${url}/page${page + 1}>; rel="next"` } : {},
@@ -290,7 +291,7 @@ describe("GitHub source", () => {
           headers: { etag: "page", link: `<${url}/second>; rel="next"` },
         };
       }
-      if (path === "/second") return { body: [] };
+      if (path === "/second" || path.includes("state=all")) return { body: [] };
       return defaults(path);
     };
     const r = reader({
@@ -531,18 +532,31 @@ it("stops on GitHub secondary rate limiting even without retry headers", async (
 });
 
 it("does not claim complete coverage when the open inventory shifts between pages", async () => {
-  let pass = 0;
-  const entry = (number: number) => ({ number, updated_at: new Date().toISOString() });
+  const entry = (number: number) => ({ number, state: "open", updated_at: new Date().toISOString() });
   handler = (path) => {
     if (path.includes("state=open"))
       return {
-        body: [entry(++pass)],
+        body: [entry(1)],
         headers: { link: `<${url}/next>; rel="next"` },
       };
+    if (path.includes("state=all&sort=created&direction=asc"))
+      return { body: [entry(1), entry(2), entry(3)] };
     if (path === "/next") return { body: [entry(3)] };
     return defaults(path);
   };
   const result = await reader({ openOnly: true }).collectRepository(repo);
   expect(requests[0]).toContain("sort=created&direction=asc");
   expect(result).toMatchObject({ complete: false, errorCode: "inventory_changed" });
+});
+
+it.each([
+  ["x-ratelimit-remaining", "0"],
+  ["retry-after", "120"],
+])("stops without consuming an unreadable 403 body when %s signals throttling", async (header, value) => {
+  const response = new Response(null, { status: 403, headers: { [header]: value } });
+  const read = vi.spyOn(response, "text").mockRejectedValue(new Error("broken stream"));
+  const transport = vi.fn(async () => response);
+  await expect(reader({ transport }).verifyRepository("1")).rejects.toMatchObject({ code: "rate_limited" });
+  expect(transport).toHaveBeenCalledTimes(1);
+  expect(read).not.toHaveBeenCalled();
 });

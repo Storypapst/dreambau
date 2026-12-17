@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "@/api";
 import type { Locale } from "@/i18n";
 import type { WorkStateStore } from "../../server/work-state/store";
@@ -20,6 +20,13 @@ export function InternalTickets({ locale, onPulls }: { locale: Locale; onPulls: 
   const [data, setData] = useState<{ items: Item[]; repos: Repo[] }>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const pending = useRef<AbortController | null>(null);
+  function denyAccess() {
+    pending.current?.abort();
+    setBusy(false);
+    setData(undefined);
+    setError("denied");
+  }
   const [revision, reload] = useState(0);
   const [creating, setCreating] = useState(false);
   const [goal, setGoal] = useState("");
@@ -30,6 +37,7 @@ export function InternalTickets({ locale, onPulls }: { locale: Locale; onPulls: 
   const [issue, setIssue] = useState("");
   useEffect(() => {
     const controller = new AbortController();
+    pending.current = controller;
     const init = { signal: controller.signal };
     Promise.all([
       api<{ items: Item[] }>(path, init),
@@ -47,9 +55,12 @@ export function InternalTickets({ locale, onPulls }: { locale: Locale; onPulls: 
       .finally(() => {
         if (!controller.signal.aborted) setBusy(false);
       });
-    return () => controller.abort();
+    return () => pending.current?.abort();
   }, [revision]);
   async function save(item?: Item, state?: string) {
+    const controller = new AbortController();
+    pending.current?.abort();
+    pending.current = controller;
     setBusy(true);
     setError("");
     try {
@@ -63,17 +74,20 @@ export function InternalTickets({ locale, onPulls }: { locale: Locale; onPulls: 
           ]
         : [];
       await api(item ? path + "/" + encodeURIComponent(item.id) : path, {
+        signal: controller.signal,
         method: item ? "PATCH" : "POST",
         body: JSON.stringify(
           item ? { expectedVersion: item.version, state } : { goal: goal.trim(), priority, links },
         ),
       });
+      if (controller.signal.aborted) return;
       if (!item) {
         setCreating(false);
         setGoal("");
         setIssue("");
       }
     } catch (e) {
+      if (controller.signal.aborted) return;
       setError(e instanceof Error ? e.message : "failed");
     }
     reload((r) => r + 1);
@@ -98,6 +112,7 @@ export function InternalTickets({ locale, onPulls }: { locale: Locale; onPulls: 
             <Button
               variant="outline"
               size="sm"
+              disabled={busy}
               aria-expanded={creating}
               onClick={() => setCreating(!creating)}
             >
@@ -153,65 +168,67 @@ export function InternalTickets({ locale, onPulls }: { locale: Locale; onPulls: 
                 if (!busy && goal.trim()) void save();
               }}
             >
-              <Input
-                autoFocus
-                aria-label={t("Ziel", "Goal")}
-                required
-                maxLength={500}
-                placeholder={t("Was soll behoben werden?", "What needs fixing?")}
-                className="min-w-40 flex-1"
-                value={goal}
-                onChange={(e) => setGoal(e.target.value)}
-              />
-              <select
-                className={selectStyle}
-                aria-label="Repository"
-                value={repo}
-                onChange={(e) => {
-                  setRepo(e.target.value);
-                  setIssue("");
-                }}
-              >
-                <option value="">{t("Nur intern", "Internal only")}</option>
-                {data.repos.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.fullName}
-                  </option>
-                ))}
-              </select>
-              {repo && (
-                <>
-                  <select
-                    className={selectStyle}
-                    aria-label={t("Verknüpfung", "Link type")}
-                    value={kind}
-                    onChange={(e) => setKind(e.target.value)}
-                  >
-                    <option value="issue">Issue</option>
-                    <option value="pull">Pull Request</option>
-                  </select>
-                  <Input
-                    className="w-28"
-                    type="number"
-                    min={1}
-                    placeholder={kind === "issue" ? "Issue #" : "PR #"}
-                    aria-label={kind === "issue" ? "Issue" : "PR"}
-                    value={issue}
-                    onChange={(e) => setIssue(e.target.value)}
-                  />
-                </>
-              )}
-              <select
-                className={selectStyle}
-                aria-label={t("Priorität", "Priority")}
-                value={priority}
-                onChange={(e) => setPriority(e.target.value)}
-              >
-                {["P0", "P1", "P2", "P3"].map((p) => (
-                  <option key={p}>{p}</option>
-                ))}
-              </select>
-              <Button disabled={busy || !goal.trim()}>{t("Ticket anlegen", "Create ticket")}</Button>
+              <fieldset disabled={busy} className="contents">
+                <Input
+                  autoFocus
+                  aria-label={t("Ziel", "Goal")}
+                  required
+                  maxLength={500}
+                  placeholder={t("Was soll behoben werden?", "What needs fixing?")}
+                  className="min-w-40 flex-1"
+                  value={goal}
+                  onChange={(e) => setGoal(e.target.value)}
+                />
+                <select
+                  className={selectStyle}
+                  aria-label="Repository"
+                  value={repo}
+                  onChange={(e) => {
+                    setRepo(e.target.value);
+                    setIssue("");
+                  }}
+                >
+                  <option value="">{t("Nur intern", "Internal only")}</option>
+                  {data.repos.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.fullName}
+                    </option>
+                  ))}
+                </select>
+                {repo && (
+                  <>
+                    <select
+                      className={selectStyle}
+                      aria-label={t("Verknüpfung", "Link type")}
+                      value={kind}
+                      onChange={(e) => setKind(e.target.value)}
+                    >
+                      <option value="issue">Issue</option>
+                      <option value="pull">Pull Request</option>
+                    </select>
+                    <Input
+                      className="w-28"
+                      type="number"
+                      min={1}
+                      placeholder={kind === "issue" ? "Issue #" : "PR #"}
+                      aria-label={kind === "issue" ? "Issue" : "PR"}
+                      value={issue}
+                      onChange={(e) => setIssue(e.target.value)}
+                    />
+                  </>
+                )}
+                <select
+                  className={selectStyle}
+                  aria-label={t("Priorität", "Priority")}
+                  value={priority}
+                  onChange={(e) => setPriority(e.target.value)}
+                >
+                  {["P0", "P1", "P2", "P3"].map((p) => (
+                    <option key={p}>{p}</option>
+                  ))}
+                </select>
+                <Button disabled={busy || !goal.trim()}>{t("Ticket anlegen", "Create ticket")}</Button>
+              </fieldset>
             </form>
           )}
           <Input
@@ -266,10 +283,7 @@ export function InternalTickets({ locale, onPulls }: { locale: Locale; onPulls: 
                   locale={locale}
                   id={item.id}
                   subject={item.goal}
-                  onPermissionDenied={() => {
-                    setData(undefined);
-                    setError("denied");
-                  }}
+                  onPermissionDenied={denyAccess}
                 />
               </div>
             </article>

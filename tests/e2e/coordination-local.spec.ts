@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Route } from "@playwright/test";
 import express from "express";
 import { once } from "node:events";
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
@@ -87,6 +87,7 @@ test("local scoped dashboard, copy, ticket persistence and PR list", async ({ pa
     });
     await page.goto(base + "#coordination");
     await expect(page.getByText("SigNoz Pre-Dev", { exact: true })).toBeVisible();
+    await expect(page.getByText("Nicht verifiziert", { exact: true }).first()).toBeVisible();
     await expect(page.getByText("Kio Bugfix", { exact: true })).toHaveCount(0);
     await expect(page.getByRole("tab", { name: "ORIMO" })).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Betrieb & Sicherheit" })).toBeVisible();
@@ -130,6 +131,21 @@ test("local scoped dashboard, copy, ticket persistence and PR list", async ({ pa
     expect(retro).not.toContain("I02");
     await page.getByRole("button", { name: "Neues Ticket" }).click();
     await page.getByLabel("Ziel", { exact: true }).fill("Kio · Pre-Dev nach dem Rollout prüfen");
+    const listUrl = base + "api/work-state/items";
+    let resolveCreate!: (route: Route) => void;
+    const pendingCreate = new Promise<Route>((resolve) => {
+      resolveCreate = resolve;
+    });
+    await page.route(listUrl, resolveCreate, { times: 1 });
+    await page.getByText("Ticket anlegen").click();
+    const create = await pendingCreate;
+    await expect(page.getByRole("button", { name: "Abbrechen" })).toBeDisabled();
+    await expect(page.getByLabel("Ziel", { exact: true })).toBeDisabled();
+    await create.fulfill({ status: 409, json: { error: "conflict" } });
+    await expect(page.getByLabel("Ziel", { exact: true })).toBeEnabled();
+    await expect(page.getByLabel("Ziel", { exact: true })).toHaveValue(
+      "Kio · Pre-Dev nach dem Rollout prüfen",
+    );
     await page.getByText("Ticket anlegen").click();
     const status = page.getByLabel(/^Status · Kio/);
     await expect(status).toBeVisible();
@@ -156,6 +172,27 @@ test("local scoped dashboard, copy, ticket persistence and PR list", async ({ pa
     await expect(page).not.toHaveURL(/wsView=|view=work-state/);
     await page.reload();
     await expect(status).toHaveValue("blocked");
+    // A denied context must invalidate even an already in-flight ticket list.
+    let resolveList!: (route: Route) => void;
+    const pendingList = new Promise<Route>((resolve) => {
+      resolveList = resolve;
+    });
+    await page.route(listUrl, resolveList, { times: 1 });
+    await page.route(
+      listUrl + "/*/context",
+      (route) => route.fulfill({ status: 403, json: { error: "scope_denied" } }),
+      { times: 1 },
+    );
+    await status.selectOption("in_progress");
+    const list = await pendingList;
+    const authorized = await list.fetch();
+    await tickets.getByRole("button", { name: /Mehr · Codex/ }).click();
+    await page.getByRole("menuitem", { name: "Kontext kopieren" }).click();
+    await expect(status).toHaveCount(0);
+    await list.fulfill({ response: authorized });
+    await tickets.getByRole("button", { name: "Erneut laden" }).click();
+    await expect(status).toHaveValue("in_progress");
+    await expect(status).toBeEnabled();
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
       .toBe(true);

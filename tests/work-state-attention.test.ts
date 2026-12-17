@@ -43,6 +43,15 @@ describe("scoped attention projection", () => {
     expect(list.items[0].reasons.some((reason) => reason.code === "checks_failed")).toBe(true);
     expect(list.nextCursor).toBeNull();
   });
+  it("selects the oldest observation even across different timestamp precisions", () => {
+    const f = setup();
+    const pr = fixturePull();
+    const first = new Date(Date.now() - 60000).toISOString().replace(/\.\d+Z$/, "Z");
+    for (const facet of Object.values(pr.facets)) facet!.observedAt = first.replace("Z", ".500Z");
+    pr.facets.checks!.observedAt = first;
+    seedPulls(f.store, [pr]);
+    expect(f.service.listAttention(f.scope, {}).items[0].observedAt).toBe(first);
+  });
   it("never infers owner or priority from author", () => {
     const f = setup();
     seedPulls(f.store, [fixturePull()]);

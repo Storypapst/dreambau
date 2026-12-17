@@ -13,9 +13,9 @@ const stateLabels: Record<Locale, Record<RuntimeState, string>> = {
     healthy: "Gesund",
     degraded: "Beeinträchtigt",
     offline: "Nicht erreichbar",
-    unavailable: "Nicht geprüft",
+    unavailable: "Nicht verifiziert",
   },
-  en: { healthy: "Healthy", degraded: "Degraded", offline: "Unreachable", unavailable: "Not checked" },
+  en: { healthy: "Healthy", degraded: "Degraded", offline: "Unreachable", unavailable: "Unverified" },
 };
 
 export function RuntimeStatusCards({

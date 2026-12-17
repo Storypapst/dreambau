@@ -307,6 +307,7 @@ it("requires explicit pagination flags and validates only the configured priorit
   const field = { id: "IFSS_kgDOAjh1Eg" };
   issue.issueFieldValues.nodes = [
     { __typename: "IssueFieldTextValue", field: { id: "other" } },
+    { __typename: "IssueFieldTextValue", field: null },
     { __typename: "IssueFieldSingleSelectValue", name: "Urgent", field },
   ];
   await expect(read()).resolves.toMatchObject({ coverage: "complete", priority: "P0" });

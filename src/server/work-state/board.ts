@@ -91,6 +91,16 @@ export async function readIssueBoard(options: {
         )
           throw new Error();
         for (const value of connection.nodes) {
+          if (
+            value.field === null &&
+            [
+              "IssueFieldMultiSelectValue",
+              "IssueFieldTextValue",
+              "IssueFieldNumberValue",
+              "IssueFieldDateValue",
+            ].includes(value.__typename)
+          )
+            continue;
           if (typeof value.field?.id !== "string" || !value.field.id) throw new Error();
           if (value.field.id !== PRIORITY) continue;
           if (
