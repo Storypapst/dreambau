@@ -39,3 +39,13 @@ export interface WorkspaceAccountSummary {
   resolved: boolean; source: "reserved" | "explicit";
 }
 export interface WorkspacePage<T> { items: T[]; nextCursor: string | null; evidenceStatus: WorkspaceEvidenceStatus }
+
+export type FeedbackMark = {tool:"pin"|"pen";points:[number,number][]};
+export interface FeedbackInput {
+  runId:string; fileId:string; sha256:string; text:string; marks:FeedbackMark[];
+}
+export interface ScreenshotFeedback extends FeedbackInput {
+  id:string; project:WorkspaceProject; environment:WorkspaceEnvironment; title:string;
+  repository:string; commitSha:string; filename:string; caption:string;
+  createdAt:string; links:string[]; result: WorkspaceResult | null;
+}

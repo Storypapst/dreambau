@@ -1,3 +1,4 @@
+import {FeedbackBasket,RunImages} from "./evidence-feedback";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { ArrowLeftIcon, ChevronDownIcon, ChevronRightIcon, ExternalLinkIcon, FileTextIcon, GitPullRequestIcon, ImageIcon, LanguagesIcon, LinkIcon, ListChecksIcon, LoaderCircleIcon, SearchIcon, Settings2Icon } from "lucide-react";
 import type { Locale } from "@/i18n";
@@ -107,7 +108,7 @@ function RunDetail({detail,locale,onFile,onTarget,onAdd,onUpdated,refreshMinutes
  return <article className="workspace-detail">
   <div className="workspace-detail-meta"><Badge variant="secondary">{detail.environment=== "dev"?"Dev":detail.environment==="pre-dev"?"PreDev":detail.environment}</Badge><span>{detail.source==="test-run"?text.testRun:text.evidenceRun}</span><time dateTime={detail.createdAt}>{workspaceDate(detail.createdAt,locale)}</time>{detail.files.length>0&&<a className="underline underline-offset-2" href="#workspace-run-files">Dreambau Evidence · {detail.files.length} {locale==="de"?"Dateien":"files"}</a>}</div>
   <div className="workspace-detail-title"><h2>{detail.title}</h2><WorkspaceResultBadge result={detail.result} locale={locale}/></div>
-  <p className="workspace-lifecycle">{workspaceLifecycle(detail,locale)}</p>
+  <RunImages key={runKey(detail)} run={detail} de={locale==="de"}/><p className="workspace-lifecycle">{workspaceLifecycle(detail,locale)}</p>
   {detail.source==="evidence-run"&&<p className="workspace-source-explanation">{(detail.accounts?.length ?? 0)>0
     ? (locale==="de"?"Die Konten wurden diesem Evidence-Eintrag ausdrücklich zugeordnet. Ein reservierter Testlauf ist damit nicht belegt.":"The accounts were explicitly linked to this evidence entry. This does not establish a reserved test-account run.")
     : text.evidenceOnly}</p>}
@@ -127,14 +128,17 @@ export function EvidenceWorkspace({locale,project,onBack,onLocaleChange,projects
  const {source,environment}=defaults.filters;
  const setSource=(value:typeof source)=>defaults.setFilters({source:value});
  const setEnvironment=(value:typeof environment)=>defaults.setFilters({environment:value});
- const text=workspaceCopy[locale];const [tab,setTab]=useState("runs");const [search,setSearch]=useState("");const [query,setQuery]=useState("");const [result,setResult]=useState<WorkspaceResult|"all">("all");const [retry,setRetry]=useState(0);
+ const text=workspaceCopy[locale];const [tab,setTab]=useState("runs");const [search,setSearch]=useState("");const [query,setQuery]=useState("");const [result,setResult]=useState<WorkspaceResult|"all">(()=>{
+   const value=new URLSearchParams(location.search).get("result");
+   return value==="passed"||value==="failed"||value==="blocked"||value==="flaky"||value==="informational"?value:"all";
+ });const [retry,setRetry]=useState(0);
  const [selection,setSelection]=useState<{scope:string;target:Target}|null>(null);
  const [detailState,setDetailState]=useState<{key:string;state:LoadState;value:WorkspaceRunDetail|null}>({key:"",state:"loading",value:null});
  const [viewer,setViewer]=useState<{scope:string;file:WorkspaceFile}|null>(null);const [adding,setAdding]=useState<string|null>(null);
  useEffect(()=>{const timer=setTimeout(()=>setQuery(search.trim()),250);return()=>clearTimeout(timer);},[search]);
  const commonQuery=useMemo<WorkspaceQuery>(()=>({project,environment:environment==="all"?undefined:environment as WorkspaceQuery["environment"],q:query,limit:20}),[project,environment,query]);
  const runsQuery=useMemo<WorkspaceQuery>(()=>({...commonQuery,source,result:result==="all"?undefined:result}),[commonQuery,source,result]);
- const runsScope=JSON.stringify([runsQuery,retry]);const documentsScope=JSON.stringify([commonQuery,retry]);const viewScope=tab+":"+(tab==="runs"?runsScope:documentsScope);
+ const runsScope=JSON.stringify([runsQuery,retry]);const documentsScope=JSON.stringify([commonQuery,retry]);const viewScope=tab+":"+project;
  const fetchRuns=useCallback((cursor:string|undefined,signal:AbortSignal)=>loadWorkspaceRuns({...runsQuery,cursor},signal),[runsQuery]);
  const fetchDocuments=useCallback((cursor:string|undefined,signal:AbortSignal)=>loadWorkspaceDocuments({...commonQuery,cursor},signal),[commonQuery]);
  const runData=useWorkspacePage(runsScope,tab==="runs",fetchRuns,runKey);
@@ -159,6 +163,16 @@ export function EvidenceWorkspace({locale,project,onBack,onLocaleChange,projects
   return()=>{active=false;controller.abort();};
  },[detailKey,tab]);
  const detail=detailState.key===detailKey&&detailState.state==="ready"?detailState.value:null;
+ useEffect(()=>{
+   const id=new URLSearchParams(location.search).get("file");
+   const file=detail?.files.find(item=>item.runId===detail.id&&item.id===id);
+   if(file&&detail?.project===project)setViewer(current=>current?.scope===viewScope?current:{scope:viewScope,file});
+ },[detail,viewScope,project]);
+ function closeViewer(){
+   const url=new URL(location.href);
+   url.searchParams.delete("file");url.searchParams.delete("feedback");
+   window.history.replaceState(null,"",url);setViewer(null);
+ }
  function choose(target:Target){setViewer(null);setAdding(null);
   const from=new URLSearchParams(window.location.search).get("from");
   window.history.pushState(null,"",`/testmails/runs/${target.source}/${encodeURIComponent(target.id)}?project=${project.toUpperCase()}${from?"&from="+encodeURIComponent(from):""}`);
@@ -175,7 +189,7 @@ export function EvidenceWorkspace({locale,project,onBack,onLocaleChange,projects
  const hasFilters=Boolean(search||source!=="all"||environment!=="all"||result!=="all");
  return <main className="evidence-workspace">
   <header className="workspace-header"><div className="workspace-header-left"><Button variant="outline" size="sm" onClick={onBack}><ArrowLeftIcon data-icon="inline-start"/>{text.back}</Button>{allowedProjects.length>1&&onProjectChange?<Select value={project} onValueChange={value=>onProjectChange(value as TeamProject)}><SelectTrigger aria-label={text.project}><SelectValue/></SelectTrigger><SelectContent><SelectGroup>{allowedProjects.map(value=><SelectItem key={value} value={value}>{value.toUpperCase()}</SelectItem>)}</SelectGroup></SelectContent></Select>:<strong>{project.toUpperCase()}</strong>}</div><div className="workspace-header-actions"><Button variant="outline" size="icon-sm" aria-label={locale==="de"?"Arbeitsbereich-Einstellungen":"Workspace settings"} onClick={()=>setSettingsOpen(true)}><Settings2Icon/></Button>{onLocaleChange&&<Button variant="ghost" size="sm" aria-label={text.language} onClick={()=>onLocaleChange(locale==="de"?"en":"de")}><LanguagesIcon data-icon="inline-start"/>{locale.toUpperCase()}</Button>}</div></header>
-  <div className="workspace-body"><div className="workspace-page-heading"><h1>{text.title}</h1><p>{text.subtitle}</p></div>
+  <div className="workspace-body"><div className="workspace-page-heading"><div><h1>{text.title}</h1><p>{text.subtitle}</p></div><FeedbackBasket key={project} project={project} de={locale==="de"}/></div>
    <Tabs value={tab} onValueChange={value=>{setTab(value);setViewer(null);setAdding(null);}}><TabsList variant="line"><TabsTrigger value="runs"><ListChecksIcon/>{text.runs}</TabsTrigger><TabsTrigger value="documents"><FileTextIcon/>{text.documents}</TabsTrigger></TabsList>
     <div className="workspace-toolbar"><div className="workspace-search"><SearchIcon/><Input ref={searchInput} value={search} onChange={event=>setSearch(event.target.value)} aria-label={tab==="runs"?text.search:text.documentSearch} placeholder={tab==="runs"?text.placeholder:text.documentPlaceholder}/></div>
      {tab==="runs"&&<Select value={source} onValueChange={value=>setSource(value as typeof source)}><SelectTrigger className="workspace-source-filter" aria-label={text.source}><SelectValue/></SelectTrigger><SelectContent><SelectGroup><SelectItem value="all">{text.allSources}</SelectItem><SelectItem value="test-run">{text.testRuns}</SelectItem><SelectItem value="evidence-run">{text.evidenceRuns}</SelectItem></SelectGroup></SelectContent></Select>}
@@ -193,7 +207,7 @@ export function EvidenceWorkspace({locale,project,onBack,onLocaleChange,projects
    </Tabs>
   </div>
   {settingsOpen&&<EvidenceWorkspaceSettings locale={locale} defaults={defaults} onClose={()=>setSettingsOpen(false)}/>}
-  <EvidenceWorkspaceViewer file={activePage.state==="ready"&&viewer?.scope===viewScope?viewer.file:null} locale={locale} onClose={()=>setViewer(null)}/>
+  <EvidenceWorkspaceViewer project={project} file={activePage.state!=="denied"&&viewer?.scope===viewScope?viewer.file:null} locale={locale} onClose={closeViewer}/>
   {adding===detailKey&&detail&&<AddReferenceDialog key={detailKey} detail={detail} locale={locale} onClose={()=>setAdding(null)} onSaved={value=>setDetailState(previous=>previous.key===detailKey?{...previous,value}:previous)}/>}
  </main>;
 }

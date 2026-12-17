@@ -1,0 +1,129 @@
+.shot-feedback {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.shot-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.shot-tools small {
+  margin-right: auto;
+  color: var(--muted-foreground);
+}
+.shot-tools [aria-pressed="true"] {
+  background: #be123c;
+  color: white;
+}
+.shot-frame {
+  background: var(--muted);
+  display: flex;
+  justify-content: center;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.shot-frame > div {
+  position: relative;
+  max-width: 100%;
+}
+.shot-frame img {
+  display: block;
+  max-height: 46dvh;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+}
+.shot-frame > div > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.shot-frame > div > svg.drawing {
+  touch-action: none;
+  cursor: crosshair;
+  pointer-events: auto;
+  user-select: none;
+}
+.shot-feedback textarea,
+.feedback-basket textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 16px;
+  resize: vertical;
+  min-height: 68px;
+}
+.shot-note {
+  text-align: left;
+  background: var(--muted);
+  padding: 10px;
+  border-radius: 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  cursor: pointer;
+}
+.shot-note strong {
+  color: #be123c;
+  background: #fff1f2;
+  padding: 3px 6px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.feedback-basket {
+  max-height: 90dvh;
+  overflow: auto;
+}
+.feedback-list {
+  max-height: 45dvh;
+  overflow: auto;
+}
+.feedback-list > div {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.feedback-list input {
+  margin-top: 4px;
+  accent-color: #be123c;
+}
+.feedback-list a {
+  font-weight: 600;
+  text-decoration: underline;
+}
+.feedback-list small {
+  color: var(--muted-foreground);
+}
+.workspace-page-heading:has(> button) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.feedback-list label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.feedback-list label img {
+  width: 52px;
+  height: 56px;
+  object-fit: contain;
+  background: var(--muted);
+  border-radius: 4px;
+}

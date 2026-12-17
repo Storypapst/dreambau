@@ -216,3 +216,58 @@ describe("human workspace", () => {
     expect(response.body.references).toContainEqual(expect.objectContaining({ kind: "issue" }));
   });
 });
+
+describe("screenshot feedback", () => {
+  const base = "/testmails/api/workspace/feedback";
+  const note = {runId:"proof",fileId:"image",sha256:"a".repeat(64),text:"Check margin",marks:[{tool:"pin",points:[[0.2,0.4]]}]};
+  it("binds feedback to the exact ready image and respects scope on every read",async()=>{
+    const f=await fixture();
+    await f.agent.post(base).send(note).expect(201);
+    const read=()=>f.agent.get(base+"?project=oriso");
+    const result=await read().expect(200);
+    expect(result.body.items).toMatchObject([{...note,repository:"Storypapst/dreambau",links:["https://github.com/Storypapst/dreambau/pull/212"]}]);
+    expect(JSON.stringify(result.body)).not.toContain("viewer=");
+    const id=result.body.items[0].id;
+    const direct=()=>f.agent.get(base+"?project=oriso&id="+id);
+    expect((await direct().expect(200)).body.items).toHaveLength(1);
+    expect((await f.agent.get(base+"?project=oriso&runId=proof&fileId=missing")).body.items).toEqual([]);
+    f.proof.environment="local";
+    expect((await direct().expect(200)).body.items).toEqual([]);
+    f.proof.environment="dev";
+    await f.agent.get(base+"?project=orimo").expect(403);
+    f.proof.state="archived";
+    expect((await read()).body.items).toEqual([]);
+    await f.agent.post(base).send(note).expect(404);
+  });
+  it("rejects foreign files, invalid coordinates and empty notes",async()=>{
+    const f=await fixture();
+    await f.agent.post(base).send({...note,fileId:"other"}).expect(404);
+    await f.agent.post(base).send({...note,sha256:"b".repeat(64)}).expect(404);
+    await f.agent.post(base).send({...note,marks:[{tool:"pin",points:[[2,1]]}]}).expect(400);
+    await f.agent.post(base).send({...note,text:" ",marks:[]}).expect(400);
+  });
+});
+
+it("paginates by run and retains the older comment after 100 later entries",async()=>{
+ const f=await fixture();
+ const base="/testmails/api/workspace/feedback?project=oriso&runId=proof";
+ for(let i=0;i<101;i++) f.database.workspaceFeedback.add(f.user.id,"oriso","dev",{runId:"proof",fileId:"image",text:String(i),marks:[],sha256:"a".repeat(64)});
+ const first=await f.agent.get(base).expect(200);
+ expect(first.body.items).toHaveLength(100);
+ const last=await f.agent.get(base+"&before="+first.body.next).expect(200);
+ expect(last.body.items.map((row:{text:string})=>row.text)).toEqual(["0"]);
+ expect(last.body.next).toBeNull();
+ const shared=f.database.workspaceFeedback.add("reviewer","oriso","dev",{runId:"proof",fileId:"image",text:"Shared",marks:[],sha256:"a".repeat(64)});
+ expect((await f.agent.get(base)).body.items.some((row:{id:string})=>row.id===shared)).toBe(false);
+ expect((await f.agent.get(base+"&id="+shared)).body.items[0].text).toBe("Shared");
+});
+
+it("replays an ambiguous save exactly once and rejects changed payloads for the same key",async()=>{
+ const f=await fixture();
+ const base="/testmails/api/workspace/feedback";
+ const input={requestId:crypto.randomUUID(),runId:"proof",fileId:"image",text:"Draft",marks:[],sha256:"a".repeat(64)};
+ await f.agent.post(base).send(input).expect(201);
+ await f.agent.post(base).send(input).expect(201);
+ await f.agent.post(base).send({...input,text:"Changed"}).expect(409);
+ expect((await f.agent.get(base+"?project=oriso")).body.items).toHaveLength(1);
+});

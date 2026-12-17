@@ -1,3 +1,4 @@
+import { feedbackSchema } from "./workspace-feedback.js";
 import express from "express";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
@@ -237,6 +238,47 @@ export function createWorkspaceRouter(options: { database: RegistryDatabase; gra
       return res.json(response);
     } catch (error) { fail(error, res, next); }
   };
+  const screenshot = (run:WorkspaceGatewayRun, input:{fileId:string;sha256:string}, user:HumanUser) =>
+    run.files.find(file => file.id === input.fileId && file.sha256 === input.sha256 &&
+      file.contentType.startsWith("image/") && fileView(file,run,user).previewUrl);
+  router.post("/feedback",async(req,res,next)=>{
+    try {
+      const user:HumanUser=res.locals.humanUser;
+      const {requestId,...input}=feedbackSchema.parse(req.body);
+      const run=await visibleEvidence(user,input.runId);
+      if(run.id!==input.runId || !screenshot(run,input,user)) throw new NotFound();
+      const id=options.database.workspaceFeedback.add(user.id,run.project,run.environment,input,requestId);
+      if(!id)return res.status(409).json({error:"feedback_conflict"});
+      res.status(201).json({id});
+    } catch(error){fail(error,res,next);}
+  });
+  router.get("/feedback",async(req,res,next)=>{
+    try {
+      const user:HumanUser=res.locals.humanUser;
+      const {project,id,runId,fileId,before}=z.object({before:z.uuid().optional(),project:z.enum(["orimo","oriso","dreambau"]),id:z.uuid().optional(),runId:z.string().optional(),fileId:z.string().optional()}).strict().parse(req.query);
+      if(!user.projects.includes(project)) return res.status(403).json({error:"scope_denied"});
+      const page=options.database.workspaceFeedback.list(user.id,project,id,runId,fileId,before);
+      const rows=page.slice(0,100).filter(row=>canSee(user,project,row.environment));
+      const ids=[...new Set(rows.map(row=>row.runId))];
+      const runs=await readBatches(ids,async runId=>{
+        try { return await visibleEvidence(user,runId); }
+        catch(error){if(error instanceof NotFound)return null;throw error;}
+      });
+      const items=rows.flatMap(row=>{
+        const run=runs[ids.indexOf(row.runId)];
+        if(!run || run.id!==row.runId || run.project!==project || run.environment!==row.environment) return [];
+        const file=screenshot(run,row,user);
+        if(!file)return [];
+        const summary=evidenceSummary(run);
+        const links=options.database.workspaceReferences.list("evidence-run",run.id)
+          .flatMap(({input})=>input.kind==="issue"||input.kind==="pull-request"?[input.url]:[]);
+        if(summary.pullRequestUrl)links.push(summary.pullRequestUrl);
+        return [{...row,project,title:run.title,environment:run.environment,filename:file.filename,caption:file.caption,
+          result:summary.result,repository:run.repository,commitSha:run.commitSha,links:[...new Set(links)]}];
+      });
+      return res.json({items,next:page.length>100?page[99].id:null});
+    } catch(error){fail(error,res,next);}
+  });
   router.get("/runs/:source/:id/github", githubStatus);
   router.post("/runs/:source/:id/github/refresh", githubStatus);
   router.get("/runs/:source/:id", async (req, res, next) => {

@@ -26,6 +26,18 @@ The **Documents** tab (**Dokumentation** in German) lists actual ready document 
 
 Archived, quarantined and rejected files do not gain an ordinary preview. A missing preview is not replaced with an invented example. If the Evidence service is unavailable, local run details and local references remain usable and the page shows the gap.
 
+## Review screenshots
+
+Open a ready image in Runs. Type below the screenshot, select **Number** to place consecutive pins or **Pen** to draw, and use **Undo** to remove the last mark. **Done** saves the annotation. Closing the viewer also saves a nonempty draft. If saving fails, the dialog stays open for a retry. The original image stays unchanged. Its checksum binds the saved marks to that version.
+
+- **Copy this image for AI** saves pending edits and copies the current image link with comments.
+- **Copy images** in a run lets you select screenshots, including images without comments.
+- **Feedback** above the run list lets you select your own comments across runs in the current project.
+
+Each export is plain text containing private links and review instructions. Run data and linked issues or pull requests travel with the observations. No files are attached. A recipient can open a shared comment only with the appropriate project and environment permissions and access to the original image. The copied text itself contains the comments. Share it only in an authorized context. Copying neither sends the text to a model nor creates a ticket or pull request.
+
+For an isolated browser check with synthetic data run `node tests/e2e/feedback-local.mjs` after installing Playwright Chromium.
+
 ## Connect an Issue or pull request
 
 In a selected entry, choose **Add link**, select Issue or Pull request, paste the canonical GitHub URL and save. Only the real server response updates the displayed links. Searching the associated number can find the entry afterward.
