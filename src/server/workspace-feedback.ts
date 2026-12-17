@@ -68,17 +68,25 @@ export class WorkspaceFeedback {
     actor: string,
     project: string,
     id?: string,
-    file?: { runId: string; fileId: string },
+    runId?: string,
+    fileId?: string,
+    before?: string,
   ): Stored[] {
     const rows = this.db
       .prepare(
         `SELECT id,project,environment,createdAt,payload FROM workspace_feedback
-      WHERE project=? AND ${id ? "id=?" : "actor=?"} ${file ? "AND json_extract(payload, '$.runId')=? AND json_extract(payload, '$.fileId')=?" : ""} ORDER BY createdAt DESC LIMIT 101`,
+      WHERE project=? AND ${id ? "id=?" : "actor=?"}
+      ${runId ? "AND json_extract(payload, '$.runId')=?" : ""}
+      ${fileId ? "AND json_extract(payload, '$.fileId')=?" : ""}
+      ${before ? "AND rowid < (SELECT rowid FROM workspace_feedback WHERE id=? AND actor=? AND project=?)" : ""}
+      ORDER BY rowid DESC LIMIT 101`,
       )
       .all(
         project,
         id ?? actor,
-        ...(file ? [file.runId, file.fileId] : []),
+        ...(runId ? [runId] : []),
+        ...(fileId ? [fileId] : []),
+        ...(before ? [before, actor, project] : []),
       ) as Array<
       Pick<Stored, "id" | "project" | "environment" | "createdAt"> & {
         payload: string;

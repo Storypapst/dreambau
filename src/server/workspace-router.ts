@@ -254,16 +254,16 @@ export function createWorkspaceRouter(options: { database: RegistryDatabase; gra
   router.get("/feedback",async(req,res,next)=>{
     try {
       const user:HumanUser=res.locals.humanUser;
-      const {project,id,runId,fileId}=z.object({project:z.enum(["orimo","oriso","dreambau"]),id:z.uuid().optional(),runId:z.string().optional(),fileId:z.string().optional()}).strict().parse(req.query);
+      const {project,id,runId,fileId,before}=z.object({before:z.uuid().optional(),project:z.enum(["orimo","oriso","dreambau"]),id:z.uuid().optional(),runId:z.string().optional(),fileId:z.string().optional()}).strict().parse(req.query);
       if(!user.projects.includes(project)) return res.status(403).json({error:"scope_denied"});
-      const rows=options.database.workspaceFeedback.list(user.id,project,id,runId&&fileId?{runId,fileId}:undefined)
-        .filter(row=>canSee(user,project,row.environment));
-      const ids=[...new Set(rows.slice(0,100).map(row=>row.runId))];
+      const page=options.database.workspaceFeedback.list(user.id,project,id,runId,fileId,before);
+      const rows=page.slice(0,100).filter(row=>canSee(user,project,row.environment));
+      const ids=[...new Set(rows.map(row=>row.runId))];
       const runs=await readBatches(ids,async runId=>{
         try { return await visibleEvidence(user,runId); }
         catch(error){if(error instanceof NotFound)return null;throw error;}
       });
-      const items=rows.slice(0,100).flatMap(row=>{
+      const items=rows.flatMap(row=>{
         const run=runs[ids.indexOf(row.runId)];
         if(!run || run.id!==row.runId || run.project!==project || run.environment!==row.environment) return [];
         const file=screenshot(run,row,user);
@@ -275,7 +275,7 @@ export function createWorkspaceRouter(options: { database: RegistryDatabase; gra
         return [{...row,project,title:run.title,environment:run.environment,filename:file.filename,caption:file.caption,
           result:summary.result,repository:run.repository,commitSha:run.commitSha,links:[...new Set(links)]}];
       });
-      return res.json({items,more:rows.length>100});
+      return res.json({items,next:page.length>100?page[99].id:null});
     } catch(error){fail(error,res,next);}
   });
   router.get("/runs/:source/:id/github", githubStatus);

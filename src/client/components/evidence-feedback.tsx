@@ -32,19 +32,28 @@ import {
 } from "./ui/dialog";
 import "./evidence-feedback.css";
 
-type Batch = { items: ScreenshotFeedback[]; more: boolean };
-const load = (project: WorkspaceProject, id?: string, file?: WorkspaceFile) =>
-  api<Batch>(
-    "/workspace/feedback?project=" +
-      project +
-      (id ? "&id=" + encodeURIComponent(id) : "") +
-      (file
-        ? "&runId=" +
-          encodeURIComponent(file.runId) +
-          "&fileId=" +
-          encodeURIComponent(file.id)
-        : ""),
-  );
+type Batch = { items: ScreenshotFeedback[]; next?: string | null };
+async function load(
+  project: WorkspaceProject,
+  id?: string,
+  file?: WorkspaceFile,
+  runId?: string,
+): Promise<Batch> {
+  const params = new URLSearchParams({ project });
+  if (id) params.set("id", id);
+  if (file) {
+    params.set("fileId", file.id);
+    params.set("runId", file.runId);
+  }
+  if (runId) params.set("runId", runId);
+  const items: ScreenshotFeedback[] = [];
+  for (;;) {
+    const page = await api<Batch>("/workspace/feedback?" + params.toString());
+    items.push(...page.items);
+    if (!page.next) return { items };
+    params.set("before", page.next);
+  }
+}
 
 export function FeedbackBasket({
   project,
@@ -114,11 +123,6 @@ export function FeedbackBasket({
         {!data && !status && <p>…</p>}
         {data && (
           <>
-            {data.more && (
-              <p>
-                {de ? "Die neuesten 100 Kommentare" : "Latest 100 comments"}
-              </p>
-            )}
             {!data.items.length ? (
               <p>{de ? "Noch keine Kommentare" : "No comments yet"}</p>
             ) : (
@@ -238,7 +242,18 @@ export function FeedbackImage({
         )
       )
         throw Error();
-      const value = exportImages(run, [file], batch.items, location.origin);
+      const comments = new Map(
+        [...notes.filter((n) => n.id === selected), ...batch.items].map((n) => [
+          n.id,
+          n,
+        ]),
+      );
+      const value = exportImages(
+        run,
+        [file],
+        [...comments.values()],
+        location.origin,
+      );
       try {
         await navigator.clipboard.writeText(value);
         setNotice(de ? "Kopiert" : "Copied");
@@ -580,7 +595,18 @@ export function RunImages({
     setData(undefined);
     setStatus("");
     setManual("");
-    load(run.project)
+    const runIds = [...new Set(images.map((file) => file.runId))];
+    async function readComments() {
+      const items: ScreenshotFeedback[] = [];
+      for (const id of runIds) {
+        if (!current) break;
+        items.push(
+          ...(await load(run.project, undefined, undefined, id)).items,
+        );
+      }
+      return { items };
+    }
+    readComments()
       .then((batch) => {
         if (current) setData(batch);
       })
@@ -673,13 +699,6 @@ export function RunImages({
             );
           })}
         </div>
-        {data?.more && (
-          <small>
-            {de
-              ? "Enthält Feedback aus den letzten 100 Kommentaren."
-              : "Includes feedback from the last 100 comments."}
-          </small>
-        )}
         <Button disabled={!selected.length || !data} onClick={copy}>
           <Copy />
           {selected.length}{" "}

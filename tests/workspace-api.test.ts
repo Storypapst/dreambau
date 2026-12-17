@@ -247,3 +247,17 @@ describe("screenshot feedback", () => {
     await f.agent.post(base).send({...note,text:" ",marks:[]}).expect(400);
   });
 });
+
+it("paginates by run and retains the older comment after 100 later entries",async()=>{
+ const f=await fixture();
+ const base="/testmails/api/workspace/feedback?project=oriso&runId=proof";
+ for(let i=0;i<101;i++) f.database.workspaceFeedback.add(f.user.id,"oriso","dev",{runId:"proof",fileId:"image",text:String(i),marks:[],sha256:"a".repeat(64)});
+ const first=await f.agent.get(base).expect(200);
+ expect(first.body.items).toHaveLength(100);
+ const last=await f.agent.get(base+"&before="+first.body.next).expect(200);
+ expect(last.body.items.map((row:{text:string})=>row.text)).toEqual(["0"]);
+ expect(last.body.next).toBeNull();
+ const shared=f.database.workspaceFeedback.add("reviewer","oriso","dev",{runId:"proof",fileId:"image",text:"Shared",marks:[],sha256:"a".repeat(64)});
+ expect((await f.agent.get(base)).body.items.some((row:{id:string})=>row.id===shared)).toBe(false);
+ expect((await f.agent.get(base+"&id="+shared)).body.items[0].text).toBe("Shared");
+});
