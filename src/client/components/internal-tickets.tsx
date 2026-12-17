@@ -4,20 +4,20 @@ import type { Locale } from "@/i18n";
 import type { WorkStateStore } from "../../server/work-state/store";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
-import { Badge } from "./ui/badge";
+
 import { PromptActions } from "./coordination-actions";
 import { PlusIcon } from "lucide-react";
-import { WorkStateResume } from "./work-state-resume";
+import { TicketList } from "./ticket-list";
 
 type Item = ReturnType<WorkStateStore["getWorkItem"]>;
 type Repo = ReturnType<WorkStateStore["listRepositories"]>[number];
 const path = "/work-state/items";
-const states = ["open", "in_progress", "blocked", "done"] as const;
+
 const selectStyle = "max-w-full rounded-lg border bg-background px-2 py-2 text-sm";
 export function InternalTickets({ locale, onPulls }: { locale: Locale; onPulls: () => void }) {
   const de = locale === "de";
   const t = (a: string, b: string) => (de ? a : b);
-  const [data, setData] = useState<{ items: Item[]; repos: Repo[] }>();
+  const [data, setData] = useState<{ items: Item[]; repos: Repo[]; skills: string[] }>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const pending = useRef<AbortController | null>(null);
@@ -42,9 +42,11 @@ export function InternalTickets({ locale, onPulls }: { locale: Locale; onPulls: 
     Promise.all([
       api<{ items: Item[] }>(path, init),
       api<{ items: Repo[] }>("/work-state/repositories", init),
+      api<{ items: string[] }>("/work-state/skills", init),
     ])
-      .then(([items, repos]) => {
-        if (!controller.signal.aborted) setData({ items: items.items, repos: repos.items });
+      .then(([items, repos, skills]) => {
+        if (!controller.signal.aborted)
+          setData({ items: items.items, repos: repos.items, skills: skills.items });
       })
       .catch((e) => {
         if (!controller.signal.aborted) {
@@ -94,7 +96,17 @@ export function InternalTickets({ locale, onPulls }: { locale: Locale; onPulls: 
   }
   const visible =
     data?.items.filter((item) =>
-      [item.goal, item.priority, item.owner, item.state, ...item.links.map((l) => l.url)]
+      [
+        item.goal,
+        item.priority,
+        item.owner,
+        item.state,
+        item.brief.notes,
+        item.brief.skill,
+        ...item.brief.sessions.map((s) => s.name),
+        ...item.brief.tests.map((t) => t.title),
+        ...item.links.map((l) => l.url),
+      ]
         .join(" ")
         .toLowerCase()
         .includes(search.trim().toLowerCase()),
@@ -242,52 +254,21 @@ export function InternalTickets({ locale, onPulls }: { locale: Locale; onPulls: 
               {t("Keine passenden Tickets.", "No matching tickets.")}
             </p>
           )}
-          {visible.map((item) => (
-            <article
-              key={item.id}
-              className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1 border-t pt-3 sm:grid-cols-[auto_1fr_auto_auto]"
-            >
-              <Badge variant="secondary">{item.priority ?? "–"}</Badge>
-              <div className="min-w-0 break-words">
-                <h3 className="font-medium">{item.goal}</h3>
-                <div className="text-sm text-muted-foreground">
-                  {item.owner && item.owner + " · "}
-                  {new Date(item.updatedAt).toLocaleDateString(de ? "de-DE" : "en-GB")}
-                </div>
-                {item.links.map((l) => (
-                  <a className="block break-all text-sm underline" key={l.url} href={l.url}>
-                    {l.url}
-                  </a>
-                ))}
-                {item.checkpoint && <p className="mt-1 text-sm">{item.checkpoint.nextAction}</p>}
-              </div>
-              <select
-                aria-label={"Status · " + item.goal}
-                className={selectStyle + " col-start-2 w-fit sm:col-start-3"}
-                disabled={busy}
-                value={item.state}
-                onChange={(e) => void save(item, e.target.value)}
-              >
-                {states.map((s, i) => (
-                  <option key={s} value={s}>
-                    {
-                      (de
-                        ? ["Offen", "In Arbeit", "Blockiert", "Erledigt"]
-                        : ["Open", "In progress", "Blocked", "Done"])[i]
-                    }
-                  </option>
-                ))}
-              </select>
-              <div className="col-start-3 row-start-1 sm:col-start-4">
-                <WorkStateResume
-                  locale={locale}
-                  id={item.id}
-                  subject={item.goal}
-                  onPermissionDenied={denyAccess}
-                />
-              </div>
-            </article>
-          ))}
+          <TicketList
+            locale={locale}
+            visible={visible}
+            items={data.items}
+            skills={data.skills}
+            busy={busy}
+            denyAccess={denyAccess}
+            changeStatus={save}
+            onSaved={(item) =>
+              setData(
+                (current) =>
+                  current && { ...current, items: current.items.map((r) => (r.id === item.id ? item : r)) },
+              )
+            }
+          />
         </>
       )}
     </section>

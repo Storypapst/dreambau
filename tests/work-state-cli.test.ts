@@ -263,3 +263,19 @@ it("wraps a machine response as a copyable prompt with one fenced data block", a
     "title\n```\n# untrusted source",
   );
 });
+
+it("prints the same authorized ticket handover in Markdown across multiple pages", async () => {
+  const f = await setup();
+  const item = f.store.createWorkItem(f.scope, {
+    goal: "Acceptance",
+    links: [{ kind: "repository", repositoryId: "A" }],
+  });
+  f.store.updateTicket(f.scope, item.id, {
+    expectedVersion: 1,
+    epic: false,
+    brief: { notes: "€".repeat(7000), sessions: [{ name: "Kio", url: "https://example.org/c/42" }] },
+  });
+  expect(await runWorkStateCli(["handover", item.id, "--markdown"], f.deps)).toBe(0);
+  expect(f.read().output).toContain("€".repeat(7000));
+  expect(f.read().output).toContain("https://example.org/c/42");
+});

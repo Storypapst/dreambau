@@ -86,3 +86,30 @@ The dashboard reads a bounded JSON snapshot at `ORISO_SECURITY_REGISTER` for ORI
 Replace the report after each verified scan. The server rereads it on page load. Invalid or missing reports never produce a clean result. The release field is specific to the Helm maintenance PR for issue 751. A candidate is displayed only after the GitHub release and ancestry checks confirm that the tag contains the merged change. A release does not establish a running digest. A missing candidate needs no GitHub request. The Dependabot link requires the viewer's own GitHub permissions. Platform metrics stay in Dreambau. Kio and Codex items need an authorized ticket or PR import to appear in retro prompts.
 
 For a changed GitHub repository name, follow the [verified rename procedure](work-state-rename.md) before restarting the service.
+
+## Epic list and handover
+
+In **Operations & security**, pick ORISO and open an internal ticket by its title. Use the left arrow to fold a group. Searching brings back matching children and their ancestors. Select a parent in the details to move a ticket. Mark an empty ticket as an epic to prepare a group. Direct ticket links require an authorized Dreambau session.
+
+Choose a skill in the row. A selection made in a closed row saves immediately. Edits in an open row are drafts until saved. The picker offers the shipped Understand Kit, the [Matt Pocock handoff](https://github.com/mattpocock/skills/blob/61703f8f71d668e40369940cc95e0d758d02e67b/skills/productivity/handoff/SKILL.md) reference, the viewer's non-archived private inventory names and their own team assignments. Only the chosen name is saved with the ticket. Private instructions stay on the author's machine unless the author explicitly enters shareable instructions. All ticket readers can see saved notes, checks, links and session references.
+
+Add acceptance checks with a phase and outcome. Check a box for a pass or select a failure explicitly. Session labels can name the agent and machine. Use clean HTTPS links without credentials or query parameters, absolute local paths, or machine references such as `m1:/work/report.png`. Local references are text. Dreambau never executes SSH or reads local files. A session must supply its real link in the form or checkpoint. No chat is made public. Links still need their own permissions.
+
+Use **⋯ → Copy handover** on a saved ticket. It fetches the latest authorized Markdown, including links, the ticket snapshot time, skill guidance, notes, checks, checkpoint, evidence and sessions. Pages are checked for a single revision. Review the content before sending it, especially private session references and local paths. Common token patterns are masked, but the exporter cannot detect every sensitive detail.
+
+The dedicated machine reader can request the same document. Each request uses the existing bounded response protocol. The explicit handover command assembles the pages and can produce a longer document than the compact resume command.
+
+```sh
+npm run --silent work-state -- handover ITEM_ID --markdown
+```
+
+### Seed an issue tree
+
+The import runs beside the initialized store, using the same two file settings as the PR importer. Use an operator token with **Issues read** and metadata read for the approved repository. The arguments are its numeric GitHub repository ID and the root issue number. Run one of these commands, depending on the installation.
+
+```sh
+npm run work-state:issues -- REPOSITORY_ID ISSUE_NUMBER
+node dist/server/work-state/import-issues.js REPOSITORY_ID ISSUE_NUMBER
+```
+
+The importer verifies the repository before and after the read. It imports the root and native sub-issues within that repository in one database transaction. Cross-repository trees, duplicates, ambiguous links and excessive sizes fail the import. The maximum is 500 issues and eight child levels. The importer takes Markdown task boxes outside fenced examples as suggested acceptance checks and recognizes clean image and evidence links. Review the imported boxes before treating them as proof. It never writes to GitHub. Repeat imports add missing tickets and preserve existing local details. GitHub edits, moves and closures are not synchronized automatically.

@@ -79,12 +79,17 @@ export function CoordinationDashboard({
     showPulls(false);
   }
   const [error, setError] = useState(false);
-  const [project, setProject] = useState<CoordinationProject | null>(initialCatalog?.projects[0]?.id ?? null);
+  function selectedProject(data?: CoordinationCatalog) {
+    if (typeof window !== "undefined" && new URLSearchParams(location.search).has("ticket") &&
+        data?.projects.some(p => p.id === "oriso")) return "oriso";
+    return data?.projects[0]?.id ?? null;
+  }
+  const [project, setProject] = useState<CoordinationProject | null>(() => selectedProject(initialCatalog));
 
   useEffect(() => {
     if (initialCatalog) return;
     void loadCoordination()
-      .then((next) => { setCatalog(next); setProject(next.projects[0]?.id ?? null); })
+      .then((next) => { setCatalog(next); setProject(selectedProject(next)); })
       .catch(() => setError(true));
   }, [initialCatalog]);
 
