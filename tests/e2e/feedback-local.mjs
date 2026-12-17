@@ -57,8 +57,17 @@ try {
         result: "passed",
         commitSha: "abc1234",
         repository: "example/app",
-        filesCount: 1,
-        files: [file],
+        filesCount: 20,
+        files: [
+          file,
+          ...Array.from({ length: 19 }, (_, i) => ({
+            ...file,
+            id: "other" + i,
+            caption: "Ansicht " + (i + 2),
+            filename: "view-" + (i + 2) + ".png",
+            previewUrl: file.previewUrl.replace("/shot/", "/other" + i + "/"),
+          })),
+        ],
         events: [],
         references: [],
         accounts: [],
@@ -154,6 +163,36 @@ try {
         await button("Fertig").click();
         await expect(page.locator(".shot-note")).toHaveCount(1);
         assert.equal(rows[0].marks.length, 3);
+        await button("Dieses Bild für KI kopieren").click();
+        await expect(page.getByText("Kopiert", { exact: true })).toBeVisible();
+        const getImages = async () =>
+          (await page.evaluate(() => navigator.clipboard.readText()))
+            .split("\n")
+            .filter((x) => x.startsWith("{"))
+            .map((row) => JSON.parse(row));
+        assert.equal((await getImages()).length, 1);
+        assert.equal((await getImages())[0].comments.length, 1);
+        await button("Close").click();
+        await button("Bilder kopieren").click();
+        await button("20 Bilder für KI kopieren").click();
+        await expect(page.getByText("Kopiert", { exact: true })).toBeVisible();
+        assert.equal((await getImages()).length, 20);
+        if (process.env.FEEDBACK_OUTPUT)
+          await page.screenshot({
+            path:
+              process.env.FEEDBACK_OUTPUT +
+              "/" +
+              colorScheme +
+              "-" +
+              width +
+              "-images.png",
+            animations: "disabled",
+          });
+        await button("Auswahl aufheben").click();
+        await page.locator(".feedback-list input").nth(1).check();
+        await button("1 Bild für KI kopieren").click();
+        await expect(page.getByText("Kopiert", { exact: true })).toBeVisible();
+        assert.equal((await getImages())[0].comments.length, 0);
         await button("Close").click();
         await button("Feedback").click();
         await button("1 für KI kopieren").click();

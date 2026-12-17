@@ -13,10 +13,12 @@ import {
   Undo2,
 } from "lucide-react";
 import { api } from "@/api";
-import { exportFeedback, feedbackLink } from "@/feedback-export";
+import { loadWorkspaceRun, safeWorkspaceContentUrl } from "@/workspace-client";
+import { exportFeedback, feedbackLink, exportImages } from "@/feedback-export";
 import type {
   FeedbackMark,
   ScreenshotFeedback,
+  WorkspaceRunDetail,
   WorkspaceFile,
   WorkspaceProject,
 } from "../../shared/workspace.js";
@@ -215,6 +217,41 @@ export function FeedbackImage({
   const [size, setSize] = useState([1, 1]);
   const drawing = useRef<number | null>(null);
   const saving = useRef(false);
+  const [manual, setManual] = useState("");
+  async function copyImage() {
+    if (!(await save())) return;
+    setBusy(true);
+    setManual("");
+    setError("");
+    try {
+      const [run, batch] = await Promise.all([
+        loadWorkspaceRun("evidence-run", file.runId),
+        load(project, undefined, file),
+      ]);
+      if (
+        run.project !== project ||
+        !run.files.some(
+          (f) =>
+            imageKey(f) === imageKey(file) &&
+            f.sha256 === file.sha256 &&
+            f.previewUrl,
+        )
+      )
+        throw Error();
+      const value = exportImages(run, [file], batch.items, location.origin);
+      try {
+        await navigator.clipboard.writeText(value);
+        setNotice(de ? "Kopiert" : "Copied");
+      } catch {
+        setManual(value);
+        setNotice(de ? "Bitte manuell kopieren" : "Copy manually");
+      }
+    } catch {
+      setError(de ? "Bildlink nicht verfügbar" : "Image link unavailable");
+    } finally {
+      setBusy(false);
+    }
+  }
   const selected = new URLSearchParams(location.search).get("feedback");
   useEffect(() => {
     let active = true;
@@ -492,6 +529,13 @@ export function FeedbackImage({
           </Button>
         )}
       </div>
+      <Button variant="outline" size="sm" disabled={busy} onClick={copyImage}>
+        <Copy />
+        {de ? "Dieses Bild für KI kopieren" : "Copy this image for AI"}
+      </Button>
+      {manual && (
+        <textarea readOnly value={manual} onFocus={(e) => e.target.select()} />
+      )}
       {error && <p role="alert">{error}</p>}
       {notes.map((note) => (
         <button
@@ -508,5 +552,152 @@ export function FeedbackImage({
         </button>
       ))}
     </section>
+  );
+}
+
+const imageKey = (file: WorkspaceFile) => JSON.stringify([file.runId, file.id]);
+export function RunImages({
+  run,
+  de,
+}: {
+  run: WorkspaceRunDetail;
+  de: boolean;
+}) {
+  const images = run.files.filter(
+    (file) =>
+      file.contentType.startsWith("image/") &&
+      safeWorkspaceContentUrl(file, "preview"),
+  );
+  const [open, setOpen] = useState(false);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [data, setData] = useState<Batch>();
+  const [status, setStatus] = useState("");
+  const [manual, setManual] = useState("");
+  useEffect(() => {
+    if (!open) return;
+    let current = true;
+    setSelected(images.map(imageKey));
+    setData(undefined);
+    setStatus("");
+    setManual("");
+    load(run.project)
+      .then((batch) => {
+        if (current) setData(batch);
+      })
+      .catch(() => {
+        if (current)
+          setStatus(de ? "Feedback nicht verfügbar" : "Feedback unavailable");
+      });
+    return () => {
+      current = false;
+    };
+  }, [open, run, de]);
+  if (!images.length) return null;
+  function choose(keys: string[]) {
+    setSelected(keys);
+    setStatus("");
+    setManual("");
+  }
+  async function copy() {
+    const value = exportImages(
+      run,
+      images.filter((file) => selected.includes(imageKey(file))),
+      data!.items,
+      location.origin,
+    );
+    try {
+      await navigator.clipboard.writeText(value);
+      setStatus(de ? "Kopiert" : "Copied");
+    } catch {
+      setManual(value);
+      setStatus(de ? "Bitte manuell kopieren" : "Copy manually");
+    }
+  }
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+        <Copy />
+        {de ? "Bilder kopieren" : "Copy images"}
+      </Button>
+      <DialogContent className="feedback-basket">
+        <DialogHeader>
+          <DialogTitle>
+            {de ? "Bilder aus diesem Lauf" : "Images from this run"}
+          </DialogTitle>
+          <DialogDescription>
+            {de
+              ? "Ein Text mit geschützten Bildlinks, Feedback und Laufdaten. Keine Bildanhänge."
+              : "One text with private image links, feedback and run details. No attachments."}
+          </DialogDescription>
+        </DialogHeader>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => choose(selected.length ? [] : images.map(imageKey))}
+        >
+          {selected.length
+            ? de
+              ? "Auswahl aufheben"
+              : "Deselect all"
+            : de
+              ? "Alle auswählen"
+              : "Select all"}
+        </Button>
+        <div className="feedback-list">
+          {images.map((file) => {
+            const key = imageKey(file);
+            return (
+              <label key={key}>
+                <input
+                  type="checkbox"
+                  checked={selected.includes(key)}
+                  onChange={(event) =>
+                    choose(
+                      event.target.checked
+                        ? [...selected, key]
+                        : selected.filter((k) => k !== key),
+                    )
+                  }
+                />
+                <img
+                  alt=""
+                  loading="lazy"
+                  src={safeWorkspaceContentUrl(file, "preview")!}
+                />
+                <span>
+                  {file.caption || file.filename}
+                  <br />
+                  <small>{file.filename}</small>
+                </span>
+              </label>
+            );
+          })}
+        </div>
+        {data?.more && (
+          <small>
+            {de
+              ? "Enthält Feedback aus den letzten 100 Kommentaren."
+              : "Includes feedback from the last 100 comments."}
+          </small>
+        )}
+        <Button disabled={!selected.length || !data} onClick={copy}>
+          <Copy />
+          {selected.length}{" "}
+          {de
+            ? selected.length === 1
+              ? "Bild für KI kopieren"
+              : "Bilder für KI kopieren"
+            : "images for AI"}
+        </Button>
+        <span role="status">{status}</span>
+        {manual && (
+          <textarea
+            value={manual}
+            readOnly
+            onFocus={(e) => e.target.select()}
+          />
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -1,4 +1,4 @@
-import {FeedbackBasket} from "./evidence-feedback";
+import {FeedbackBasket,RunImages} from "./evidence-feedback";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { ArrowLeftIcon, ChevronDownIcon, ChevronRightIcon, ExternalLinkIcon, FileTextIcon, GitPullRequestIcon, ImageIcon, LanguagesIcon, LinkIcon, ListChecksIcon, LoaderCircleIcon, SearchIcon, Settings2Icon } from "lucide-react";
 import type { Locale } from "@/i18n";
@@ -108,7 +108,7 @@ function RunDetail({detail,locale,onFile,onTarget,onAdd,onUpdated,refreshMinutes
  return <article className="workspace-detail">
   <div className="workspace-detail-meta"><Badge variant="secondary">{detail.environment=== "dev"?"Dev":detail.environment==="pre-dev"?"PreDev":detail.environment}</Badge><span>{detail.source==="test-run"?text.testRun:text.evidenceRun}</span><time dateTime={detail.createdAt}>{workspaceDate(detail.createdAt,locale)}</time>{detail.files.length>0&&<a className="underline underline-offset-2" href="#workspace-run-files">Dreambau Evidence · {detail.files.length} {locale==="de"?"Dateien":"files"}</a>}</div>
   <div className="workspace-detail-title"><h2>{detail.title}</h2><WorkspaceResultBadge result={detail.result} locale={locale}/></div>
-  <p className="workspace-lifecycle">{workspaceLifecycle(detail,locale)}</p>
+  <RunImages key={runKey(detail)} run={detail} de={locale==="de"}/><p className="workspace-lifecycle">{workspaceLifecycle(detail,locale)}</p>
   {detail.source==="evidence-run"&&<p className="workspace-source-explanation">{(detail.accounts?.length ?? 0)>0
     ? (locale==="de"?"Die Konten wurden diesem Evidence-Eintrag ausdrücklich zugeordnet. Ein reservierter Testlauf ist damit nicht belegt.":"The accounts were explicitly linked to this evidence entry. This does not establish a reserved test-account run.")
     : text.evidenceOnly}</p>}

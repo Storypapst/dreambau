@@ -62,3 +62,46 @@ it("keeps all 30 comments and links to the correct private image without leaking
     });
   });
 });
+
+it("copies twenty distinct images, including uncommented ones, with no session or media URLs", async () => {
+  const { exportImages } = await import("../src/client/feedback-export");
+  const files = Array.from({ length: 20 }, (_, i) => ({
+    id: "img&" + i,
+    runId: "proof",
+    filename: i + ".png",
+    caption: "A",
+    sha256: "a".repeat(64),
+    previewUrl: "private?viewer=abc",
+  }));
+  const detail = {
+    id: "test",
+    source: "test-run",
+    title: "Run",
+    project: "orimo",
+    environment: "local",
+    commitSha: "abcd123",
+    references: [
+      { kind: "issue", url: "https://github.com/example/app/issues/1" },
+    ],
+    files,
+  };
+  const result = exportImages(
+    detail as any,
+    files as any,
+    [],
+    "https://dreambau.com",
+  );
+  expect(result).not.toContain("viewer=");
+  expect(result).toContain("https://github.com/example/app/issues/1");
+  const records = result
+    .split("\n")
+    .filter((x) => x.startsWith("{"))
+    .map((x) => JSON.parse(x));
+  expect(records).toHaveLength(20);
+  for (const [i, row] of records.entries()) {
+    const url = new URL(row.screenshot);
+    expect(url.pathname).toBe("/testmails/runs/evidence-run/proof");
+    expect(url.searchParams.get("file")).toBe(files[i].id);
+    expect(row.comments).toEqual([]);
+  }
+});
