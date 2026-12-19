@@ -377,6 +377,39 @@
    ],
    "loop": false
   },
+  "enemy_wasp_ticket": {
+   "folder": "enemy_wasp_ticket",
+   "frameW": 20,
+   "frameH": 16,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    10,
+    8
+   ],
+   "loop": false,
+   "hitbox": {
+    "circle": [
+     10,
+     8,
+     7
+    ]
+   },
+   "note": "flying parking ticket (projectile)"
+  },
+  "enemy_wasp_ticket_stuck": {
+   "folder": "enemy_wasp_ticket_stuck",
+   "frameW": 16,
+   "frameH": 16,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    8,
+    8
+   ],
+   "loop": false,
+   "note": "overlay stuck on the ant while it is slowed"
+  },
   "enemy_dung_walk": {
    "folder": "enemy_dung_walk",
    "frameW": 52,

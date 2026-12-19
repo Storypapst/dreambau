@@ -82,7 +82,12 @@ def enemy(base, row, h, fw, fh, anchor, hit, fps=8, flyer=False, anims=("walk", 
              loop=(a == "walk"), mode=mode)
 enemy("enemy_crumb", EA[0:4], 22, 48, 32, (24, 31), {"circle": [24, 20, 10]})
 enemy("enemy_roach", EA[4:8], 36, 48, 44, (24, 43), {"rect": [16, 10, 16, 33]})
-enemy("enemy_wasp", EA[8:12], 32, 56, 48, (28, 24), {"circle": [28, 24, 12]}, fps=14, flyer=True)
+TW = cells("kit2-ticketwasp", 3, 2)   # Knöllchenwespe (EnemyKind.ticketWasp), replaces the riot-helmet police wasp; same names
+enemy("enemy_wasp", TW[0:4], 32, 56, 48, (28, 24), {"circle": [28, 24, 12]}, fps=14, flyer=True)
+emit("enemy_wasp_ticket", [TW[4]], 20, 16, 10, 8, 12 / TW[4].height, 1, {"circle": [10, 8, 7]}, loop=False, mode="centre",
+     extra={"note": "flying parking ticket (projectile)"})
+emit("enemy_wasp_ticket_stuck", [TW[5]], 16, 16, 8, 8, 12 / TW[5].height, 1, None, loop=False, mode="centre",
+     extra={"note": "overlay stuck on the ant while it is slowed"})
 enemy("enemy_dung", EB[0:4], 34, 52, 44, (26, 43), {"rect": [14, 12, 24, 31]})
 GP = cells("kit2-grandpa2", 4, 2)   # v2: real beetle faces (Frank's son found the human faces weird)
 enemy("enemy_grandpa", GP, 40, 56, 48, (28, 47), {"rect": [16, 10, 20, 37]}, anims=("walk", "attack", "throw", "death"),
