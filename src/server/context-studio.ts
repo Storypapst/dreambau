@@ -98,6 +98,13 @@ const measurement = z
   })
   .strict();
 
+const desktopProof = z
+  .object({
+    appliedAt: z.number().int().nonnegative(),
+    sample: measurement.nullable(),
+  })
+  .strict()
+  .refine((x) => !x.sample || x.sample.measuredAt > x.appliedAt);
 type Workspace = {
   inventory: z.infer<typeof inventory> | null;
   history: { title: string; text: string; at: string }[];
@@ -127,7 +134,11 @@ export class ContextStore {
     project: string,
     scope: string,
     expected: number,
-    value: Workspace | Assignment | z.infer<typeof measurement>,
+    value:
+      | Workspace
+      | Assignment
+      | z.infer<typeof measurement>
+      | z.infer<typeof desktopProof>,
   ) {
     const body = JSON.stringify(value);
     return (
@@ -170,9 +181,12 @@ export function studioRouter(store: ContextStore, users: () => HumanUser[]) {
     const { version } = personal(id, project, "private");
     const { version: measured, ...body } = store.read(id, project, "cli", {});
     const result = measurement.safeParse(body);
+    const { version: seen, ...record } = store.read(id, project, "desktop", {});
+    const desktop = desktopProof.safeParse(record);
     res.json({
       version,
-      paired: measured > 0,
+      paired: measured > 0 || seen > 0,
+      desktop: seen === version && desktop.success ? desktop.data : null,
       measurement: measured === version && result.success ? result.data : null,
     });
   });

@@ -280,18 +280,24 @@ it("isolates startup receipts and never credits a later edit with an earlier mea
   };
   store.save(user.id, "oriso", "private", 0, { history: [], inventory: null });
   store.save("another", "oriso", "cli", 0, receipt);
+  const proof = { appliedAt: 900, sample: receipt };
+  store.save("another", "oriso", "desktop", 0, proof);
   expect((await a.get(url).expect(200)).body).toEqual({
     version: 1,
     paired: false,
     measurement: null,
+    desktop: null,
   });
   store.save(user.id, "oriso", "cli", 0, receipt);
   expect((await a.get(url)).body.measurement).toEqual(receipt);
+  store.save(user.id, "oriso", "desktop", 0, proof);
+  expect((await a.get(url)).body.desktop).toEqual(proof);
   store.save(user.id, "oriso", "private", 1, { history: [], inventory: null });
   expect((await a.get(url)).body).toEqual({
     version: 2,
     paired: true,
     measurement: null,
+    desktop: null,
   });
   await a.get(url.replace("oriso", "orimo")).expect(403);
   await a.get(url.replace("private", "test")).expect(404);

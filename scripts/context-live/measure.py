@@ -10,7 +10,7 @@ from collections import Counter
 from pathlib import Path
 
 
-def catalog(body, encoding):
+def catalog(body, encoding, lines=None):
     blocks = [
         block
         for item in body["input"]
@@ -28,13 +28,20 @@ def catalog(body, encoding):
     block = blocks[0]
     roots = dict(re.findall(r"^- `(r\d+)` = `([^`]+)`", block, re.M))
     prices = Counter()
-    for line in block.split("### Available skills", 1)[1].splitlines(True):
+    heading, entries = block.split("### Available skills", 1)
+    if lines is not None:
+        lines.append((None, heading))
+    for line in entries.splitlines(True):
         if "SKILL.md" not in line:
+            if lines is not None:
+                lines.append((None, line))
             continue
         match = re.search(r"\(file: (r\d+)/(.+?/SKILL.md)\)", line)
         if not match:
             raise ValueError("unknown catalog row")
         path = str(Path(roots[match[1]]) / match[2])
+        if lines is not None:
+            lines.append((path, line))
         prices[path] += len(encoding.encode_ordinary(line))
     if not prices:
         raise ValueError("empty catalog")

@@ -9,7 +9,12 @@ type Sample = {
   sizes: (number | null)[];
   changes: { index: number; archived: boolean; confirmed: boolean }[];
 };
-type Result = { paired: boolean; version: number; measurement: Sample | null };
+type Result = {
+  desktop: { appliedAt: number; sample: Sample | null } | null;
+  paired: boolean;
+  version: number;
+  measurement: Sample | null;
+};
 type Estimate = { version: number; name: string; delta: number | null };
 
 export function useMeasurement(url: string, version: number | undefined) {
@@ -24,6 +29,11 @@ export function useMeasurement(url: string, version: number | undefined) {
     let timer: ReturnType<typeof setTimeout>;
     const start = Date.now();
     async function poll() {
+      let interval = Date.now() - start > 45000 ? 10000 : 1800;
+      if (document.hidden) {
+        timer = setTimeout(poll, 5000);
+        return;
+      }
       try {
         const data = await api<Result>(url, {
           signal: ctrl.signal,
@@ -31,14 +41,19 @@ export function useMeasurement(url: string, version: number | undefined) {
         });
         if (ctrl.signal.aborted) return;
         set(data);
-        if (!data.paired || data.version !== version || data.measurement) {
+        if (data.version !== version) {
           clearTimeout(timeout);
           return;
+        }
+        if (!data.paired) interval = 30000;
+        if (data.desktop) {
+          clearTimeout(timeout);
+          interval = data.desktop?.sample ? 15000 : 4000;
         }
       } catch {
         if (ctrl.signal.aborted) return;
       }
-      timer = setTimeout(poll, Date.now() - start > 45000 ? 10000 : 1800);
+      timer = setTimeout(poll, interval);
     }
     void poll();
     return () => {
@@ -50,6 +65,7 @@ export function useMeasurement(url: string, version: number | undefined) {
   const saving = !!estimate && estimate.version === (version ?? 0) + 1;
   return {
     paired: result?.paired === true,
+    desktop: !saving && result?.version === version ? result?.desktop : null,
     sample: !saving && result?.version === version ? result?.measurement : null,
     stale: !!result && result.version > (version ?? 0),
     slow,
@@ -67,7 +83,8 @@ export function Measurement({
   skills: { name: string; group: string }[];
   de: boolean;
 }) {
-  const { sample: s, estimate: e, slow, stale } = state;
+  const { sample: cli, estimate: e, slow, stale, desktop } = state;
+  const s = desktop?.sample;
   const tr = (a: string, b: string) => (de ? a : b);
   const fmt = (n: number) => n.toLocaleString(de ? "de-DE" : "en-US");
   const delta = (n: number) =>
@@ -78,25 +95,21 @@ export function Measurement({
         : tr("0 Token Änderung", "0 token change");
   const changed = s?.changes.length;
   const ok = s?.changes.every((c) => c.confirmed);
-  const warn = stale || (!s && slow) || (s && !ok);
+  const warn = stale || (!desktop && slow) || (s && !ok);
   const Icon = warn ? CircleAlert : s ? CircleCheck : Activity;
   const title = stale
-    ? tr(
-        "Neuere Version vorhanden · bitte neu laden",
-        "Newer version available · reload",
-      )
+    ? tr("Neuere Version · bitte neu laden", "Newer version · reload")
     : s
       ? changed
         ? ok
-          ? tr("Codex CLI bestätigt", "Codex CLI confirmed")
-          : tr("Übernahme nicht bestätigt", "Change unconfirmed")
-        : tr("Codex CLI gemessen", "Codex CLI measured")
-      : slow
-        ? tr(
-            "Keine Bestätigung · prüfe weiter",
-            "No confirmation · still checking",
-          )
-        : tr("Warte auf Codex CLI", "Waiting for Codex CLI");
+          ? tr("Desktop bestätigt", "Desktop confirmed")
+          : tr("Desktop geprüft", "Desktop checked")
+        : tr("Desktop gemessen", "Desktop measured")
+      : desktop
+        ? tr("Neuen Desktop-Chat starten", "Start a new Desktop chat")
+        : slow
+          ? tr("Mac noch nicht bestätigt", "Waiting for Mac")
+          : tr("Mac synchronisiert …", "Syncing Mac …");
   return (
     <section className="receipt" role="status" aria-live="polite">
       <div className="line">
@@ -135,14 +148,15 @@ export function Measurement({
               x && (
                 <span key={c.index}>
                   {x.group} / {x.name} ·{" "}
-                  {c.confirmed
-                    ? c.archived
+                  {s.sizes[c.index] == null
+                    ? tr("Pfad unbekannt", "Unknown path")
+                    : s.sizes[c.index] === 0
                       ? tr("nicht im Startkatalog", "absent from startup")
-                      : tr("im Startkatalog", "in startup")
-                    : tr(
-                        "Zielzustand ungeprüft oder abweichend",
-                        "unverified or different state",
-                      )}{" "}
+                      : tr("im Startkatalog", "in startup")}
+                  {!c.confirmed &&
+                    s.sizes[c.index] != null &&
+                    (s.sizes[c.index] === 0) !== c.archived &&
+                    tr(" · Änderung nicht übernommen", " · not applied")}
                 </span>
               )
             );
@@ -150,11 +164,49 @@ export function Measurement({
         </div>
       )}
       <small>
-        {tr(
-          "Skill-Katalog bei einem neuen CLI-Start · Desktop separat ungeprüft. Laufende Chats bleiben unverändert.",
-          "Skill catalog on a fresh CLI start · Desktop unverified. Existing chats are unchanged.",
-        )}
+        {!s && desktop
+          ? tr(
+              "Öffne in der Codex-Desktop-App einen neuen Chat im selben Projekt und sende eine Nachricht. Die Anzeige aktualisiert sich automatisch.",
+              "Open a new Codex Desktop chat in the same project and send a message. This view updates automatically.",
+            )
+          : s
+            ? tr(
+                "Mac-weit · erster Skill-Katalog im Desktop-Chat · o200k_base. Vergleich nur im selben Projekt.",
+                "Mac-wide · first Desktop chat catalog · o200k_base. Comparison within the same project only.",
+              )
+            : tr(
+                "Warte auf den Abgleich. Erst danach einen neuen Desktop-Chat öffnen.",
+                "Wait for sync before opening a new Desktop chat.",
+              )}
       </small>
+      {cli && (
+        <details>
+          <summary>
+            {tr("CLI separat", "CLI separately")} · {fmt(cli.after)} Token
+          </summary>
+          <small>
+            {tr(
+              "Unabhängige Messung der Kommandozeile",
+              "Independent command line measurement",
+            )}{" "}
+            · {new Date(cli.measuredAt).toLocaleString(de ? "de-DE" : "en-US")}
+          </small>
+          {cli.before !== null && cli.changes.length > 0 && (
+            <div>
+              {fmt(cli.before)} → {fmt(cli.after)} ·{" "}
+              {delta(cli.before - cli.after)}
+            </div>
+          )}
+          {cli.changes.map((c) => (
+            <div key={c.index}>
+              {skills[c.index]?.name} ·{" "}
+              {c.confirmed
+                ? tr("CLI bestätigt", "CLI confirmed")
+                : tr("CLI nicht bestätigt", "CLI unconfirmed")}
+            </div>
+          ))}
+        </details>
+      )}
     </section>
   );
 }
