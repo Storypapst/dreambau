@@ -264,3 +264,30 @@ describe("context studio", () => {
     database.close();
   });
 });
+
+it("isolates startup receipts and never credits a later edit with an earlier measurement", async () => {
+  const { app, database, user } = setup();
+  const url = "/testmails/api/context-studio/oriso/private/measurement";
+  await request(app).get(url).expect(401);
+  const a = await authenticatedAgent(app, user.email);
+  const store = database.contextStudio;
+  const receipt = {
+    measuredAt: 1000,
+    before: 100,
+    after: 80,
+    changes: [{ index: 0, archived: true, confirmed: true }],
+    sizes: [0],
+  };
+  store.save(user.id, "oriso", "private", 0, { history: [], inventory: null });
+  store.save("another", "oriso", "cli", 0, receipt as never);
+  expect((await a.get(url).expect(200)).body).toEqual({
+    version: 1,
+    measurement: null,
+  });
+  store.save(user.id, "oriso", "cli", 0, receipt as never);
+  expect((await a.get(url)).body.measurement).toEqual(receipt);
+  store.save(user.id, "oriso", "private", 1, { history: [], inventory: null });
+  expect((await a.get(url)).body).toEqual({ version: 2, measurement: null });
+  await a.get(url.replace("oriso", "orimo")).expect(403);
+  await a.get(url.replace("private", "test")).expect(404);
+});

@@ -55,7 +55,12 @@ const edit = z.discriminatedUnion("kind", [
     .object({
       kind: z.literal("prompt"),
       version,
-      title: z.string().trim().min(1).max(100).regex(/^[^\r\n]+$/),
+      title: z
+        .string()
+        .trim()
+        .min(1)
+        .max(100)
+        .regex(/^[^\r\n]+$/),
       text: z
         .string()
         .max(8000)
@@ -73,6 +78,26 @@ const assign = z
       .refine((a) => a.length === new Set(a).size),
   })
   .strict();
+const measurement = z
+  .object({
+    measuredAt: z.number().int().positive(),
+    before: count.nullable(),
+    after: count,
+    sizes: z.array(count.nullable()).max(600),
+    changes: z
+      .array(
+        z
+          .object({
+            index: z.number().int().min(0).max(599),
+            archived: z.boolean(),
+            confirmed: z.boolean(),
+          })
+          .strict(),
+      )
+      .max(600),
+  })
+  .strict();
+
 type Workspace = {
   inventory: z.infer<typeof inventory> | null;
   history: { title: string; text: string; at: string }[];
@@ -137,6 +162,19 @@ export function studioRouter(store: ContextStore, users: () => HumanUser[]) {
     store.read<Workspace>(id, p, s, { inventory: null, history: [] });
   const work = (id: string, p: string) =>
     store.read<Assignment>(id, p, "team", { skills: [], confirmed: null });
+  // Only the paired Mac writes receipts over SSH. Browser edits cannot supply them.
+  router.get("/:project/private/measurement", (req, res) => {
+    res.set("Cache-Control", "private, no-store");
+    const id = res.locals.humanUser.id;
+    const project = req.params.project;
+    const { version } = personal(id, project, "private");
+    const { version: measured, ...body } = store.read(id, project, "cli", {});
+    const result = measurement.safeParse(body);
+    res.json({
+      version,
+      measurement: measured === version && result.success ? result.data : null,
+    });
+  });
   router.get("/:project/team", (req, res) => {
     const u: HumanUser = res.locals.humanUser,
       p = req.params.project;

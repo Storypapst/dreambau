@@ -17,3 +17,9 @@ Projektberechtigte Testmails-Administratoren können nach Passkey-Anmeldung Arbe
 ## Betrieb
 
 Die neue Tabelle wird beim Start angelegt. Beim Zurückrollen der Anwendung bleibt sie erhalten. Der Import ist auf 256 KiB und 600 Einträge begrenzt. Bei parallelen Änderungen schützt die Versionsprüfung vor Überschreiben. Entwurf vor dem Neuladen separat sichern.
+
+## Startkatalog live prüfen
+
+Unter ORISO → Privat zeigt ein gekoppelter Mac nach einer Archivänderung zunächst eine Schätzung aus der Skill-Zeile. Danach vergleicht er zwei frische CLI-Starts im lokalen ORISO-Ordner mit demselben Modell. Nur der Skill-Block wird mit o200k_base gezählt. Der lokale HTTP-Empfänger beendet die Anfrage vor der Inferenz. Die Differenz ist die Änderung des gesamten Skill-Katalogs für diesen Vorgang. Sie umfasst keine Gespräche, Projektregeln oder abgerechneten Tokens. Desktop und laufende Chats werden dadurch nicht bestätigt.
+
+Der persönliche Archivdienst ruft scripts/context-live/live.py innerhalb seiner Sperre mit der aktuellen Versionsnummer, den Zeilen, der lokalen Pfadzuordnung und der bisherigen Archivfunktion auf. Der separate lokale Kontozugriff stellt über SSH die SQLite-Verbindung c und die geprüfte Benutzerkennung u für receipt-owner.py bereit. Nur Messzeit, Zähler, Zeilenindizes und Prüfstatus gehen zurück. Der Server akzeptiert den Nachweis nur für die aktuelle private Version. Andere Profile bleiben beim Import. Bei mehreren Änderungen innerhalb eines Abgleichs gilt die Summe. Bei sonstigen Katalogänderungen oder fehlender Vormessung entfällt der Vergleich. Die letzte Messung ist mit Uhrzeit ausgewiesen. Nach 45 Sekunden ohne Bestätigung prüft das Studio in längeren Abständen weiter.
