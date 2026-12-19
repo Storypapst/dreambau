@@ -259,3 +259,61 @@
   max-height: min(70vh, 670px);
   overflow: auto;
 }
+.studio .receipt {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  margin-bottom: 12px;
+  padding: 14px 18px;
+  display: grid;
+  gap: 6px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+  & b {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 20px;
+    padding: 4px 10px;
+    background: #e1edf9;
+    color: #184d79;
+  }
+  & .done {
+    background: #d6f5e6;
+    color: #10563f;
+  }
+  & .warn {
+    background: #fff0d4;
+    color: #794505;
+  }
+  & .line span {
+    margin-left: auto;
+    color: var(--muted-foreground);
+  }
+  & small {
+    margin: 0;
+  }
+  @media (max-width: 690px) {
+    padding: 12px;
+    & .line span {
+      margin: 0;
+    }
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .studio {
+    color-scheme: dark;
+    --background: #10191e;
+    --card: #18242b;
+    --foreground: #eff6f6;
+    --card-foreground: var(--foreground);
+    --muted-foreground: #b6c8ce;
+    --secondary: #273840;
+    --muted: var(--secondary);
+    --border: #3a505a;
+    --input: var(--border);
+    --primary: #dbf5e9;
+    --primary-foreground: #102b23;
+    --secondary-foreground: var(--foreground);
+  }
+}

@@ -1,3 +1,4 @@
+import { Measurement, useMeasurement } from "./measurement";
 import { onDemandGroups, isActive } from "./selection";
 import { useEffect, useState } from "react";
 import {
@@ -155,6 +156,12 @@ function Board({
     [body, D] = useState(""),
     [manual, M] = useState("");
   const base = "/context-studio/" + p + "/" + scope;
+  const eligible = p === "oriso" && scope === "private" && !!ws?.inventory;
+  const live = useMeasurement(
+    eligible ? base + "/measurement" : "",
+    ws?.version,
+  );
+  const paired = eligible && live.paired;
   const problem = tr(
     "Zugriff oder Speichern fehlgeschlagen. Prüfe das Dateiformat und lade bei Konflikten neu.",
     "Access or save failed. Check the file format and reload if another edit was saved.",
@@ -200,6 +207,7 @@ function Board({
         );
       toast.success(tr("Gespeichert", "Saved"));
     } catch {
+      live.preview(undefined);
       E(problem);
     } finally {
       B(false);
@@ -215,10 +223,17 @@ function Board({
   }
   const info = ws?.inventory,
     all = info?.skills ?? [],
-    active = all.filter(
-      (x) => isActive(x.mode, selected.includes(key(x))),
+    measured = live.sample,
+    catalog = measured?.after ?? info?.catalog,
+    displayed = measured
+      ? all.map((x, i) => ({ ...x, start: measured.sizes[i] ?? null }))
+      : all,
+    active = displayed.filter((x) =>
+      isActive(x.mode, selected.includes(key(x))),
     );
-  const inactive = all.filter((x) => !active.includes(x));
+  const inactive = displayed.filter(
+    (x) => !isActive(x.mode, selected.includes(key(x))),
+  );
   const choices = [
     tr("Immer laden", "Always"),
     tr("KI entscheidet", "AI decides"),
@@ -316,6 +331,24 @@ function Board({
   if (!ws) return <main>{status || "…"}</main>;
   function move(id: string, mode: Mode) {
     if (!info || busy || !all.some((s) => key(s) === id)) return;
+    const skill = displayed.find((x) => key(x) === id)!;
+    if (skill.mode === mode) return;
+    if (paired && (mode === "archive" || skill.mode === "archive")) {
+      const cost =
+        mode === "archive"
+          ? skill.start
+          : all.find((x) => key(x) === id)?.start;
+      live.preview({
+        version: ws!.version + 1,
+        name: skill.name,
+        delta:
+          cost == null || (!cost && mode !== "archive")
+            ? null
+            : mode === "archive"
+              ? cost
+              : -cost,
+      });
+    }
     A(selected.filter((k) => k !== id));
     void send({
       kind: "inventory",
@@ -383,7 +416,7 @@ function Board({
       E(problem);
     }
   }
-  const filtered = all
+  const filtered = displayed
     .filter(
       (x) =>
         (!filter || x.mode === filter) &&
@@ -518,10 +551,15 @@ function Board({
       {(tab === 0 || tab === 2) && info && (
         <div className="budget">
           {[
-            [tr("Startkatalog", "Startup catalog"), info.catalog],
+            [
+              measured
+                ? tr("Startkatalog · CLI", "Startup catalog · CLI")
+                : tr("Startkatalog · Import", "Startup catalog · import"),
+              catalog,
+            ],
             [
               tr("Davon inaktive Einträge", "Inactive entries within it"),
-              info.catalog === null ? null : sum(inactive, "start"),
+              catalog == null ? null : sum(inactive, "start"),
             ],
             [
               tr("Aktive Volltexte · Vorschau", "Active bodies · preview"),
@@ -535,6 +573,9 @@ function Board({
           ))}
         </div>
       )}
+      {paired && (tab === 0 || tab === 2) && (
+        <Measurement state={live} skills={all} de={locale === "de"} />
+      )}
       {tab === 0 &&
         (!info ? (
           setup
@@ -542,7 +583,7 @@ function Board({
           <>
             <div className="modes">
               {modes.map((m, j) => {
-                const a = all.filter((x) => x.mode === m),
+                const a = displayed.filter((x) => x.mode === m),
                   Icon = [Power, Brain, Hand, Archive][j];
                 return (
                   <button
@@ -560,7 +601,7 @@ function Board({
                       {choices[j]} · {a.length}
                     </b>
                     <strong>
-                      {fmt(info.catalog === null ? null : sum(a, "start"))}{" "}
+                      {fmt(catalog == null ? null : sum(a, "start"))}{" "}
                       {tr("im Katalog", "in catalog")}
                     </strong>
                     <small>
@@ -642,7 +683,9 @@ function Board({
                             variant="outline"
                             aria-label={tr("Sitzung ", "Session ") + x.name}
                             disabled={
-                              busy || x.mode === "always" || x.mode === "archive"
+                              busy ||
+                              x.mode === "always" ||
+                              x.mode === "archive"
                             }
                             onClick={() =>
                               A(
@@ -689,8 +732,8 @@ function Board({
                 <article>
                   <small>
                     {tr(
-                      "Die Auswahl gilt für den kopierten Auftrag. Codex-Einstellungen bleiben unverändert. Chats sind optionale Lesehinweise je Name, keine Ausführungszahlen.",
-                      "Selection applies to the copied prompt. Codex settings stay unchanged. Chats are optional read hints by name, not execution counts.",
+                      "Die Auswahl gilt für den kopierten Auftrag. Das Archiv wirkt auf gekoppelten Macs für neue Starts. Chats sind optionale Lesehinweise je Name, keine Ausführungszahlen.",
+                      "Selection applies to the copied prompt. Archives affect new starts on paired Macs. Chats are optional read hints by name, not execution counts.",
                     )}
                   </small>
                 </article>
@@ -785,8 +828,8 @@ function Board({
           <h2>{tr("Was sieht die KI?", "What does the AI see?")}</h2>
           <p>
             {tr(
-              "Kontext umfasst Anweisungen, Katalog, gelesene Dateien, Prompt, Verlauf und Werkzeugausgaben. Die Größe des importierten Katalogs bleibt beim Umsortieren gleich. Die Vorschau zeigt nur ausgewählte Volltexte. Fehlende Messungen erscheinen als Strich.",
-              "Context includes instructions, catalog, files read, prompt, history and tool output. Changing modes leaves the imported catalog size unchanged. Preview counts selected bodies only. Missing measurements show a dash.",
+              "Kontext umfasst Anweisungen, Katalog, gelesene Dateien, Prompt, Verlauf und Werkzeugausgaben. Ein gekoppelter Mac misst den CLI-Katalog nach der Änderung. Die Vorschau zeigt nur ausgewählte Volltexte. Fehlende Messungen erscheinen als Strich.",
+              "Context includes instructions, catalog, files read, prompt, history and tool output. A paired Mac measures the CLI catalog after the change. Preview counts selected bodies only. Missing measurements show a dash.",
             )}
           </p>
           <p>AGENTS.md · {fmt(info?.rules)} Token</p>
