@@ -425,3 +425,27 @@ A clean-up pass for the age group (NB3 edit, `prompts/v5/clean*.txt`):
 Text is set in Atkinson Hyperlegible (`tools/mock_text_v5.py`); 153b's touch rings are drawn in code. Finals are in `mockups/v5/`.
 
 Cost: 26 calls, about 1.30 USD. Project total: 161 calls, about 8.02 USD.
+
+## v6: clarity, selective colour, zoom, rust menu, a clumsy hero (19 Dec 2026)
+
+Frank's feedback on v5:
+
+- The style is right, but most frames feel "matschig" (muddy). The operating room's density reads best.
+- He wants a grey filter: the world in black and white, only the hero (and enemies in action) in colour, with red splatter.
+- Zoom: wide shots where the ant is tiny, then dramatic close-ups that slam onto the action.
+- The menu should be run-down punk with realistic, elegant old rust textures, not ornate.
+- The car: a grungy fur-covered steering wheel; words on the signs in real perspective.
+- **The hero must be a clumsy, good-natured klutz, not aggro**: he trips over bananas, takes out 20 enemies by accident and apologises, and is tired of being revived. The enemies are nasty crooks.
+
+What changed:
+
+- `prompts/v6/style.txt` asks for clarity: few large shapes, calm backgrounds, strong silhouettes, no clutter.
+- New cast `v6-cast-nb3` (NB3 edit of the v5 cast): the lanky hero has big worried eyes, crooked goggles, plasters and an untied lace, in four poses (tripping, slipping on a banana, apologising, slumped "not again"). The enemies stay mean crooks.
+- Frames (NB3 picked every time, because it reads clearer than Flux):
+  - **a, wide shot:** the ant is tiny on a rusty pipe in a huge grey city. Selective colour by prompt was not fully reliable (the pipes stayed brown), so it is done in code with `tools/selective.py` (grey everywhere, colour in a soft ellipse around the hero). **In the game this is a shader, not art: draw the world desaturated and the sprites in colour.**
+  - **b, close-up slam:** a banana slip; the flying sword and pebbles take out three beetles at once; red splats, "'tschuldigung!". A grey world, with the hero, the three beetles and the red in colour.
+  - **c, rust menu:** a realistic rust plate with turquoise paint residue, rivets and moss. Worn stencil text (Kieselalarm / Spielen / Werkstatt / Einstellungen) is added in code with a speckled alpha.
+  - **d, cockpit:** a matted fur steering wheel; the angled signs carry Hund / Walt / Wald / Hunt, rendered by NB3 in perspective and spelled correctly.
+  - **e, revived again:** the ant slumps on the matchbox table ("Nicht schon wieder …"); one robot arm hands him the sword, another pushes him toward the door.
+
+Finals are in `mockups/v6/`. Cost: 12 calls, about 0.65 USD. Project total about 8.66 USD.
