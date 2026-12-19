@@ -490,4 +490,4 @@ Open points:
 - The OR props are for a close-up scene (draw the ant at about 2.5×).
 - The cockpit source shows mostly the footwell, not a windscreen view.
 
-Cost of kit v2: 17 calls, about 1.33 USD of the 3 USD cap. Project total: 192 calls, about 10.03 USD.
+Cost of kit v2: 17 calls, about 1.31 USD of the 3 USD cap. Project total: 192 calls, about 10.01 USD.

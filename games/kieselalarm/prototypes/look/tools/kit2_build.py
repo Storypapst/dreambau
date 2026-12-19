@@ -6,7 +6,7 @@ import sys, json, pathlib
 import numpy as np
 from PIL import Image
 sys.path.insert(0, str(pathlib.Path(__file__).parent)); from kitlib import key_magenta, tile
-OUT = pathlib.Path("game-kit-v2"); SCALES = (2, 3)
+OUT = pathlib.Path("game-kit-v2"); SCALES = (2, 3)  # rebuild with: rm -rf game-kit-v2/*/ && python3 tools/kit2_drop2.py (keeps README.md)
 def raw(n):
     p = pathlib.Path(f"raw/{n}-0.png"); return Image.open(p if p.exists() else f"raw/{n}-0.webp")
 def kill_shadow(img):
