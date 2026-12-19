@@ -40,6 +40,12 @@ class DesktopTest(unittest.TestCase):
         )
         return read_start(stream, identity(self.meta), Encoder())
 
+    def test_requested_main_chat(self):
+        self.assertIsNotNone(self.start(thread_source="agent_created_thread"))
+        self.assertIsNone(
+            self.start(thread_source="agent_created_thread", source={"subagent": {}})
+        )
+
     def test_not_desktop(self):
         for x in [
             dict(originator="codex_cli_rs"),

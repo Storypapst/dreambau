@@ -23,7 +23,7 @@ def read_start(stream, owner, enc):
         head["type"] != "session_meta"
         or m.get("originator") != "Codex Desktop"
         or m.get("source") != "vscode"
-        or m.get("thread_source") != "user"
+        or m.get("thread_source") not in ("user", "agent_created_thread")
         or m.get("forked_from_id")
         or not m.get("creator_user_id")
         or not m.get("creator_account_id")
@@ -150,7 +150,7 @@ def recent(root, owner, now, write):
             / (today - dt.timedelta(days=days)).strftime("%Y/%m/%d")
         )
         for path in folder.glob("rollout-*.jsonl"):
-            key = digest(path.name)
+            key = digest(["main-chat-v2", path.name])
             if key in entries or path.is_symlink():
                 continue
             try:
