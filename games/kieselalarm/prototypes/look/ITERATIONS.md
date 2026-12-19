@@ -486,7 +486,7 @@ Composite check at in-game size, with the world desaturated the way the app's sh
 
 Open points:
 
-- The Boule-Opas have human-like old-man faces on beetle bodies; they read as comic, but Frank should confirm.
+- The Boule-Opas have human-like old-man faces on beetle bodies. Frank confirmed this on 19 Dec 2026 ("Ja, passt").
 - The OR props are for a close-up scene (draw the ant at about 2.5×).
 - The cockpit source shows mostly the footwell, not a windscreen view.
 
