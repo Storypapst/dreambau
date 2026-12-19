@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, existsSync, writeFileSync, copyFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, existsSync, writeFileSync, copyFileSync, readdirSync, lstatSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,6 +8,18 @@ const assets = dirname(fileURLToPath(import.meta.url));
 const instructions = join(root, 'instructions');
 mkdirSync(instructions, { recursive: true, mode: 0o700 });
 for (const name of ['OPERATING_RULES.md', 'FIRST_RUN.md', 'REVIEWER_PROMPT.md']) copyFileSync(join(assets, name), join(instructions, name));
+// Managed agent skills (e.g. Nested Loops) are installed into the user's Claude skills directory.
+// They are owned by this repository: edit them here, a rerun replaces the installed copy.
+const skillsSource = join(assets, 'skills');
+const isLink = (path) => { try { return lstatSync(path).isSymbolicLink(); } catch { return false; } };
+if (existsSync(skillsSource)) for (const entry of readdirSync(skillsSource, { withFileTypes: true })) {
+  const source = join(skillsSource, entry.name, 'SKILL.md');
+  if (!entry.isDirectory() || !existsSync(source)) continue;
+  const target = join(homedir(), '.claude', 'skills', entry.name);
+  for (const path of [target, join(target, 'SKILL.md')]) if (isLink(path)) throw new Error(`Skill path ${path} is a symlink; merge manually`);
+  mkdirSync(target, { recursive: true, mode: 0o700 });
+  copyFileSync(source, join(target, 'SKILL.md'));
+}
 const defaults = {
  TEST_ACCESS_IDENTITY: 'claude-cloud-oriso-dev', EVIDENCE_IDENTITY: 'claude-cloud-oriso-evidence-dev',
  TEST_ACCESS_AUTH_MODE: mode, EVIDENCE_AUTH_MODE: mode,
