@@ -44,7 +44,12 @@ def read_start(stream, owner, enc):
         if event["type"] == "turn_context":
             if not blocks or not p.get("model"):
                 return None
-            total, prices = catalog({"input": blocks}, enc)
+            lines = []
+            if enc is None:
+                import tiktoken
+
+                enc = tiktoken.get_encoding("o200k_base")
+            total, prices = catalog({"input": blocks}, enc, lines)
             profile = digest(
                 [m["cwd"], m["cli_version"], m.get("model_provider"), p["model"]]
             )
@@ -52,6 +57,10 @@ def read_start(stream, owner, enc):
                 at=at,
                 profile=profile,
                 total=total,
+                lines=[
+                    [digest(path) if path else None, digest(text)]
+                    for path, text in lines
+                ],
                 prices={digest(k): v for k, v in prices.items()},
             )
         if event["type"] == "response_item":
@@ -74,16 +83,17 @@ def transition(old, rows, now):
 
 
 def compare(samples, applied, rows, changed, paths):
-    latest = max(
-        (s for s in samples if s["at"] > applied), key=lambda s: s["at"], default=None
+    # Archiving is Mac-wide. Pin each comparison to the last pre-change chat.
+    prior = max(
+        (s for s in samples if s["at"] < applied), key=lambda s: s["at"], default=None
     )
+    fresh = [s for s in samples if s["at"] > applied]
+    matching = [s for s in fresh if prior and s["profile"] == prior["profile"]]
+    latest = max(matching or fresh, key=lambda s: s["at"], default=None)
     if not latest:
         return None
-    prior = max(
-        (s for s in samples if s["at"] < applied and s["profile"] == latest["profile"]),
-        key=lambda s: s["at"],
-        default=None,
-    )
+    if not matching:
+        prior = None
     after = latest["prices"]
     before = prior["prices"] if prior else {}
     sizes = []
@@ -111,6 +121,8 @@ def compare(samples, applied, rows, changed, paths):
         prior
         and changes
         and all(c["confirmed"] for c in changes)
+        and [row for row in prior["lines"] if row[0] not in affected]
+        == [row for row in latest["lines"] if row[0] not in affected]
         and all(
             before.get(k) == after.get(k)
             for k in (before.keys() | after.keys()) - affected
@@ -127,9 +139,10 @@ def compare(samples, applied, rows, changed, paths):
 
 def recent(root, owner, now, write):
     cache = root / "desktop-starts.json"
-    entries = json.loads(cache.read_text()) if cache.exists() else {}
+    cached = json.loads(cache.read_text()) if cache.exists() else {}
+    entries = cached.get("entries", {}) if cached.get("owner") == owner else {}
+    dirty = False
     today = dt.date.today()
-    enc = None
     for days in range(3):
         folder = (
             Path.home()
@@ -141,12 +154,9 @@ def recent(root, owner, now, write):
             if key in entries or path.is_symlink():
                 continue
             try:
-                if enc is None:
-                    import tiktoken
-
-                    enc = tiktoken.get_encoding("o200k_base")
                 with path.open("rb") as stream:
-                    sample = read_start(stream, owner, enc)
+                    sample = read_start(stream, owner, None)
+                dirty = True
                 entries[key] = dict(day=today.toordinal(), sample=sample)
             except (OSError, ValueError, TypeError, KeyError, EOFError):
                 continue
@@ -155,12 +165,8 @@ def recent(root, owner, now, write):
         for k, v in entries.items()
         if today.toordinal() - v["day"] < (14 if v["sample"] else 3)
     }
-    if (
-        keep != entries
-        or not cache.exists()
-        or cache.stat().st_size != len(json.dumps(keep))
-    ):
-        write(cache, json.dumps(keep))
+    if dirty or keep != entries or cached.get("owner") != owner:
+        write(cache, json.dumps(dict(owner=owner, entries=keep)))
     return [
         v["sample"] for v in keep.values() if v["sample"] and v["sample"]["at"] <= now
     ]
@@ -168,15 +174,15 @@ def recent(root, owner, now, write):
 
 PUBLISH = """
 with c:
-    c.execute('''
+    written=c.execute('''
       INSERT INTO context_studio(owner, project, scope, version, payload)
       SELECT owner, project, 'desktop', version, ?
       FROM context_studio WHERE owner=? AND project='oriso' AND scope='private' AND version=?
       ON CONFLICT(owner,project,scope) DO UPDATE SET
         version=excluded.version, payload=excluded.payload
       WHERE context_studio.version <= excluded.version
-    ''', (json.dumps(report),u,version))
-print('ok')
+    ''', (json.dumps(report),u,version)).rowcount
+print('ok' if written else 'superseded')
 """
 
 
@@ -184,8 +190,11 @@ def observe_desktop(root, version, rows, paths, ssh, write):
     owner = (root / "desktop-owner").read_text().strip()
     dest = root / "desktop-state.json"
     old = json.loads(dest.read_text()) if dest.exists() else {}
+    if old.get("owner") != owner:
+        old = {}
     now = int(time.time() * 1000)
     state = transition(old, rows, now)
+    state["owner"] = owner
     state["version"] = version
     if state["modes"] != old.get("modes"):
         write(dest, json.dumps(state))

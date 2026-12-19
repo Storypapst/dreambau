@@ -41,11 +41,12 @@ export function useMeasurement(url: string, version: number | undefined) {
         });
         if (ctrl.signal.aborted) return;
         set(data);
-        if (!data.paired || data.version !== version) {
+        if (data.version !== version) {
           clearTimeout(timeout);
           return;
         }
-        if (data.desktop || data.measurement) {
+        if (!data.paired) interval = 30000;
+        if (data.desktop) {
           clearTimeout(timeout);
           interval = data.desktop?.sample ? 15000 : 4000;
         }
@@ -170,8 +171,8 @@ export function Measurement({
             )
           : s
             ? tr(
-                "Erster Skill-Katalog eines Desktop-Chats · o200k_base · bestehende Chats bleiben unverändert.",
-                "First skill catalog of a Desktop chat · o200k_base · existing chats are unchanged.",
+                "Mac-weit · erster Skill-Katalog im Desktop-Chat · o200k_base. Vergleich nur im selben Projekt.",
+                "Mac-wide · first Desktop chat catalog · o200k_base. Comparison within the same project only.",
               )
             : tr(
                 "Warte auf den Abgleich. Erst danach einen neuen Desktop-Chat öffnen.",

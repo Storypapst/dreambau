@@ -78,3 +78,43 @@ class DesktopTest(unittest.TestCase):
         s = transition({}, [["g", "s", "auto"]], 1)
         s = transition(s, [["g", "s", "archive"]], 2)
         self.assertEqual(transition(s, [["g", "s", "archive"]], 3)["applied"], 2)
+
+    def test_other_project_and_header_drift(self):
+        base = self.start()
+        after = self.start(("other",), timestamp="2026-12-15T12:01:00Z")
+        foreign = self.start(timestamp="2026-12-15T12:02:00Z", cwd="/elsewhere")
+
+        def check():
+            return compare(
+                [base, after, foreign],
+                base["at"] + 1,
+                [["local", "wizard", "archive"]],
+                [["local", "wizard"]],
+                {("local", "wizard"): ["/skills/wizard/SKILL.md"]},
+            )
+
+        self.assertEqual(check()["measuredAt"], after["at"])
+        after["lines"][0][1] = "changed preamble"
+        self.assertIsNone(check()["before"])
+
+    def test_scoped_delivery(self):
+        from desktop import PUBLISH
+        import sqlite3
+
+        c = sqlite3.connect(":memory:")
+        c.executescript(
+            """CREATE TABLE context_studio(owner,project,scope,version,payload,PRIMARY KEY(owner,project,scope));
+          INSERT INTO context_studio VALUES('me','oriso','private',2,'{}');"""
+        )
+        for version in (2, 2, 1, 3):
+            scope = dict(
+                c=c, u="me", version=version, report={"value": version}, json=json
+            )
+            exec(PUBLISH, scope)
+            self.assertEqual(scope["written"], int(version == 2))
+        self.assertEqual(
+            c.execute(
+                "select version from context_studio where scope='desktop'"
+            ).fetchall(),
+            [(2,)],
+        )
