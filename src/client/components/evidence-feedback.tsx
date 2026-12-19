@@ -30,6 +30,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "./ui/dialog";
+import { useFeedbackDictation } from "./feedback-dictation";
 import "./evidence-feedback.css";
 
 type Batch = { items: ScreenshotFeedback[]; next?: string | null };
@@ -223,6 +224,22 @@ export function FeedbackImage({
   const saving = useRef(false);
   const submission = useRef<{ body: string; id: string } | null>(null);
   const [manual, setManual] = useState("");
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const [overflow, setOverflow] = useState("");
+  const appendWords = (words: string) =>
+    text + (text && !/\s$/.test(text) ? " " : "") + words;
+  const insertion = appendWords(overflow);
+  const voice = useFeedbackDictation(de, busy || !!overflow, (words) => {
+    const value = appendWords(words);
+    if (value.length > 4000) {
+      setOverflow(words);
+      return;
+    }
+    setText(value);
+    setNotice("");
+    inputRef.current?.focus();
+  });
+  const locked = busy || voice.active || !!overflow;
   async function copyImage() {
     if (!(await save())) return;
     setBusy(true);
@@ -300,7 +317,7 @@ export function FeedbackImage({
     };
   }, [file.id, file.runId, project, selected, file.sha256, de]);
   async function save() {
-    if (saving.current) return false;
+    if (saving.current || locked) return false;
     if (!text.trim() && !marks.length) {
       setTool(null);
       return true;
@@ -443,7 +460,7 @@ export function FeedbackImage({
               <Undo2 />
               {de ? "Zurück" : "Undo"}
             </Button>
-            <Button size="sm" disabled={busy} onClick={() => void save()}>
+            <Button size="sm" disabled={locked} onClick={() => void save()}>
               {de ? "Fertig" : "Done"}
             </Button>
           </>
@@ -519,44 +536,77 @@ export function FeedbackImage({
           </svg>
         </div>
       </div>
-      <textarea
-        disabled={busy}
-        aria-label={de ? "Kommentar" : "Comment"}
-        placeholder={
-          de ? "Was soll sich hier ändern?" : "What needs to change?"
-        }
-        value={text}
-        maxLength={4000}
-        onChange={(e) => {
-          setText(e.target.value);
-          setNotice("");
-        }}
-      />
-      <div className="shot-tools">
-        <small role="status">
-          {notice ||
-            (tool
-              ? de
-                ? "Fertig speichert Bild und Kommentar"
-                : "Done saves the image and comment"
-              : de
-                ? "Mit diesem Screenshot verknüpft"
-                : "Linked to this screenshot")}
-        </small>
-        {!tool && (
+      <div className="shot-composer">
+        <div className="shot-heading">
+          <label htmlFor="evidence-comment">
+            <MessageSquareText size={17} />
+            {de ? "Kommentar" : "Comment"}
+          </label>
+          {voice.button}
+        </div>
+        {voice.hint}
+        <textarea
+          id="evidence-comment"
+          ref={inputRef}
+          rows={4}
+          readOnly={voice.active}
+          disabled={busy}
+          placeholder={
+            de
+              ? "Was fällt dir auf? Beschreibe hier, was sich ändern soll."
+              : "What did you notice? Describe what should change."
+          }
+          value={text}
+          maxLength={4000}
+          onChange={(e) => {
+            setText(e.target.value);
+            setNotice("");
+          }}
+        />
+        {overflow && (
+          <div className="dictate-info" role="alert">
+            <p>
+              {de
+                ? "Nicht genug Platz. Kürze deinen Kommentar und füge das Diktat ein."
+                : "Shorten your comment to insert the dictation."}
+            </p>
+            <p>{overflow}</p>
+            <Button
+              size="sm"
+              disabled={insertion.length > 4000}
+              onClick={() => {
+                setText(insertion);
+                setOverflow("");
+              }}
+            >
+              {de ? "Einfügen" : "Insert"}
+            </Button>
+            <Button size="sm" variant="ghost" onClick={() => setOverflow("")}>
+              {de ? "Verwerfen" : "Discard"}
+            </Button>
+          </div>
+        )}
+        <div className="shot-footer">
+          <small>{text.length} / 4000</small>
           <Button
             size="sm"
-            disabled={busy || (!text.trim() && !marks.length)}
+            disabled={locked || (!text.trim() && !marks.length)}
             onClick={() => void save()}
           >
             {de ? "Speichern" : "Save"}
           </Button>
-        )}
+        </div>
       </div>
-      <Button variant="outline" size="sm" disabled={busy} onClick={copyImage}>
+      <Button className="shot-copy" disabled={locked} onClick={copyImage}>
         <Copy />
-        {de ? "Dieses Bild für KI kopieren" : "Copy this image for AI"}
+        {de ? "Bild und Kommentar kopieren" : "Copy image and comment"}
       </Button>
+      <small role="status" className="shot-status">
+        {notice ||
+          (de
+            ? "Für KI · Bildlink, Kommentar und Laufdaten"
+            : "For AI · Image link, comment and run details")}
+      </small>
       {manual && (
         <textarea readOnly value={manual} onFocus={(e) => e.target.select()} />
       )}
@@ -570,7 +620,15 @@ export function FeedbackImage({
           onClick={() => setView(note.marks)}
         >
           <strong>
-            {note.marks.length} {de ? "Markierungen" : "marks"}
+            {note.marks.length === 0
+              ? de
+                ? "Kommentar"
+                : "Comment"
+              : note.marks.length === 1
+                ? de
+                  ? "1 Markierung"
+                  : "1 mark"
+                : note.marks.length + " " + (de ? "Markierungen" : "marks")}
           </strong>{" "}
           {note.text}
         </button>

@@ -105,3 +105,35 @@ it("copies twenty distinct images, including uncommented ones, with no session o
     expect(row.comments).toEqual([]);
   }
 });
+
+it("places multiline feedback directly under its marked link in every export", async () => {
+  const { exportImages, feedbackLink } = await import(
+    "../src/client/feedback-export"
+  );
+  const origin = "https://dreambau.com";
+  const note = {
+    id: crypto.randomUUID(),
+    fileId: "f",
+    runId: "r",
+    project: "orimo",
+    sha256: "abc",
+    marks: [],
+    text: "Erste Zeile\nZweite Zeile",
+    filename: "bild.png",
+    links: [],
+  } as unknown as ScreenshotFeedback;
+  const file = { id: "f", runId: "r", sha256: "abc", filename: "bild.png" };
+  const run = {
+    id: "r",
+    source: "evidence-run",
+    project: "orimo",
+    references: [],
+  };
+  const block = feedbackLink(note, origin) + "\n> Erste Zeile\n> Zweite Zeile";
+  for (const value of [
+    exportFeedback([note], origin),
+    exportImages(run as any, [file] as any, [note], origin),
+  ]) {
+    expect(value).toContain(block);
+  }
+});

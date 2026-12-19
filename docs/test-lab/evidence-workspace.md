@@ -30,11 +30,13 @@ Archived, quarantined and rejected files do not gain an ordinary preview. A miss
 
 Open a ready image in Runs. Type below the screenshot, select **Number** to place consecutive pins or **Pen** to draw, and use **Undo** to remove the last mark. **Done** saves the annotation. Closing the viewer also saves a nonempty draft. If saving fails, the dialog stays open for a retry. The original image stays unchanged. Its checksum binds the saved marks to that version.
 
-- **Copy this image for AI** saves pending edits and copies the current image link with comments.
+- **Copy image and comment** saves pending edits and copies the current image link with comments.
 - **Copy images** in a run lets you select screenshots, including images without comments.
 - **Feedback** above the run list lets you select your own comments across runs in the current project.
 
-Each export is plain text containing private links and review instructions. Run data and linked issues or pull requests travel with the observations. No files are attached. A recipient can open a shared comment only with the appropriate project and environment permissions and access to the original image. The copied text itself contains the comments. Share it only in an authorized context. Copying neither sends the text to a model nor creates a ticket or pull request.
+The comment field shows the remaining space through a character counter. Use **Dictate** and confirm **Start dictation** to append speech to the existing draft. Review the text before saving. Your browser may use its own remote speech service. Testmails receives text only. If browser recognition is unavailable, you can type or use keyboard dictation.
+
+Each export puts readable quoted comments immediately below their marked image links. Each export is plain text containing private links and review instructions. Run data and linked issues or pull requests travel with the observations. No files are attached. A recipient can open a shared comment only with the appropriate project and environment permissions and access to the original image. The copied text itself contains the comments. Share it only in an authorized context. Copying neither sends the text to a model nor creates a ticket or pull request.
 
 For an isolated browser check with synthetic data run `node tests/e2e/feedback-local.mjs` after installing Playwright Chromium.
 
