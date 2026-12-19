@@ -377,3 +377,22 @@ The look demo (`play/`) is renamed "Kieselalarm Look-Demo"; the scroller keeps "
 | 3 | Sun and hands looked smoother than the HD-pixel world | Every power except the paw is now pixel-snapped: an adaptive 28-colour palette without dithering, giving flat colour steps, plus the same dark outline weight as the boss |
 
 Cost: 1 call, 0.08 USD. Project total: 115 calls, about 5.77 USD.
+
+---
+
+# Mockups for the 19 Dec round (#153, #154, #156, #157)
+
+Frank's new tickets, briefed by the map session: still frames in the trash-city HD-pixel look with the same cast, invented weapon names only, and German text in the frames. Prompts are in `prompts/mock/`. Each frame was generated with NB3 edit and Flux 3.1 edit, with the cast sheet and a round-3 frame as references; the best one was picked. Text was added afterwards in Atkinson Hyperlegible Bold (`tools/mock_text.py`; the font is OFL, in `tools/`).
+
+| Frame | Pick | Why | Fix pass |
+|---|---|---|---|
+| 153a arsenal | Flux | The launcher sits above the head, plus the missile pack with faces, the seed-pod sling and the antenna laser; NB3 put the launcher in its hands | callouts: Kopf-Kanone, Such-Raketen, Kern-Schleuder, Fühler-Laser |
+| 153b multi-touch | NB3 | exactly three touch circles on three targets, a bigger wave | chainsaw ants recoloured copper (NB3 edit); numbers 1–3 |
+| 153c unlock | NB3 | crate, wrenches and bolts; the missile pack is mounted on the ant | the crate read "HUND" → "Hund" (real case) and the ant copper (NB3 edit); banner "Such-Raketen!" |
+| 154a operating room | NB3 | matchbox operating table, DNA syringe, chains and KLONK, an empty monitor | sentence gap task on the monitor, d/t choices |
+| 154b revived | NB3 | robot leg, metal jaw, chain arm; Flux added pseudo-text ("ANI DNA") | callouts |
+| 156a turn the phone | NB3 | big rotation icon, empty banner | "Dreh dein Handy!" |
+| 156b portrait kart | Flux | clearest upward road through three bottle-glass gates | chainsaw ant copper (NB3 edit); the gates spell R · a · d |
+| 157 first person | NB3 | bottle-cap steering wheel, ant hands, four empty signs, crosshair | Hund / Walt / Wald / Hunt on the signs, tilt hint |
+
+Finals are in `mockups/*.jpg`. Cost: 20 calls, about 0.95 USD. Project total: 135 calls, about 6.72 USD.
