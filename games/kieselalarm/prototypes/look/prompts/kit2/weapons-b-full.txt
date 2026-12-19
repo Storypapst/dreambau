@@ -1,0 +1,11 @@
+Use the exact character designs and the gritty run-down punk comic style of the reference sheet (image 1). Draw a GAME SPRITE SHEET on a plain flat magenta (#FF00FF) background: a strict grid as described, one pose centred in each cell with plenty of empty magenta around it, nothing touching the cell edges, side view, no text, no labels, no shadows on the background, no cigarettes, no real brands. Hi-bit HD pixel art, crisp pixels, bold dark ink outlines, clear readable silhouettes.
+SUBJECT: more home-made junk WEAPONS for the clumsy hero ant, each drawn ALONE as an object, side view pointing RIGHT, no ant. Comic, absurd, invented designs.
+GRID 4 columns x 4 rows; odd cells are the mounted WEAPON, the cell right after it is its PROJECTILE or effect.
+(1) SOCK CLOUD launcher, a smelly old sock stretched over a pipe; (2) a green-grey stink cloud puff with flies.
+(3) SPRING HEDGEHOG thrower, a cup with a coiled spring; (4) a ball of bent wire and springs with spikes, bouncing.
+(5) PAPER LASSO, a loop of toilet paper on a stick; (6) a toilet-paper lasso loop flying.
+(7) FEELER LASER, a tiny laser pointer taped to a wire clip; (8) a thin beam segment with a spark at the tip, warm yellow.
+(9) FIREFLY CHAIN, a jam jar full of fireflies with a lid; (10) a chain of three fireflies linked by little sparks.
+(11) CRATER MORTAR, a short wide mortar made from a yoghurt pot and rubber bands; (12) a round lump of mud with a fuse.
+(13) KETCHUP MORTAR, a squeeze bottle on a tripod of matches (plain red bottle, no label); (14) a fat blob of ketchup in flight.
+(15) a clothes-peg grabber; (16) a burst of comic sparks.

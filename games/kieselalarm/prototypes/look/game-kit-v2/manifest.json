@@ -653,6 +653,830 @@
     ]
    },
    "note": "rotate in code while it rolls; the king art already includes a ball for idle/roll poses"
+  },
+  "weapon_pebble": {
+   "folder": "weapon_pebble",
+   "frameW": 24,
+   "frameH": 20,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    12,
+    10
+   ],
+   "loop": false,
+   "note": "mounted on the ant; anchor = mount point (centre)"
+  },
+  "weapon_pebble_shot": {
+   "folder": "weapon_pebble_shot",
+   "frameW": 16,
+   "frameH": 16,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    8,
+    8
+   ],
+   "loop": false,
+   "hitbox": {
+    "circle": [
+     8,
+     8,
+     7
+    ]
+   }
+  },
+  "weapon_capShot": {
+   "folder": "weapon_capShot",
+   "frameW": 28,
+   "frameH": 20,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    14,
+    10
+   ],
+   "loop": false,
+   "note": "mounted on the ant; anchor = mount point (centre)"
+  },
+  "weapon_capShot_shot": {
+   "folder": "weapon_capShot_shot",
+   "frameW": 16,
+   "frameH": 16,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    8,
+    8
+   ],
+   "loop": false,
+   "hitbox": {
+    "circle": [
+     8,
+     8,
+     7
+    ]
+   }
+  },
+  "weapon_headRocket": {
+   "folder": "weapon_headRocket",
+   "frameW": 40,
+   "frameH": 28,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    20,
+    14
+   ],
+   "loop": false,
+   "note": "mounted on the ant; anchor = mount point (centre)"
+  },
+  "weapon_headRocket_shot": {
+   "folder": "weapon_headRocket_shot",
+   "frameW": 16,
+   "frameH": 16,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    8,
+    8
+   ],
+   "loop": false,
+   "hitbox": {
+    "circle": [
+     8,
+     8,
+     7
+    ]
+   }
+  },
+  "weapon_gumMine": {
+   "folder": "weapon_gumMine",
+   "frameW": 28,
+   "frameH": 20,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    14,
+    10
+   ],
+   "loop": false,
+   "note": "mounted on the ant; anchor = mount point (centre)"
+  },
+  "weapon_gumMine_shot": {
+   "folder": "weapon_gumMine_shot",
+   "frameW": 16,
+   "frameH": 16,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    8,
+    8
+   ],
+   "loop": false,
+   "hitbox": {
+    "circle": [
+     8,
+     8,
+     7
+    ]
+   }
+  },
+  "weapon_capBoomerang": {
+   "folder": "weapon_capBoomerang",
+   "frameW": 28,
+   "frameH": 20,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    14,
+    10
+   ],
+   "loop": false,
+   "note": "mounted on the ant; anchor = mount point (centre)"
+  },
+  "weapon_capBoomerang_shot": {
+   "folder": "weapon_capBoomerang_shot",
+   "frameW": 16,
+   "frameH": 16,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    8,
+    8
+   ],
+   "loop": false,
+   "hitbox": {
+    "circle": [
+     8,
+     8,
+     7
+    ]
+   }
+  },
+  "weapon_canCannon": {
+   "folder": "weapon_canCannon",
+   "frameW": 40,
+   "frameH": 28,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    20,
+    14
+   ],
+   "loop": false,
+   "note": "mounted on the ant; anchor = mount point (centre)"
+  },
+  "weapon_canCannon_shot": {
+   "folder": "weapon_canCannon_shot",
+   "frameW": 16,
+   "frameH": 16,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    8,
+    8
+   ],
+   "loop": false,
+   "hitbox": {
+    "circle": [
+     8,
+     8,
+     7
+    ]
+   }
+  },
+  "weapon_seekerRocket": {
+   "folder": "weapon_seekerRocket",
+   "frameW": 32,
+   "frameH": 24,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    16,
+    12
+   ],
+   "loop": false,
+   "note": "mounted on the ant; anchor = mount point (centre)"
+  },
+  "weapon_seekerRocket_shot": {
+   "folder": "weapon_seekerRocket_shot",
+   "frameW": 16,
+   "frameH": 16,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    8,
+    8
+   ],
+   "loop": false,
+   "hitbox": {
+    "circle": [
+     8,
+     8,
+     7
+    ]
+   }
+  },
+  "weapon_slingBomb": {
+   "folder": "weapon_slingBomb",
+   "frameW": 28,
+   "frameH": 24,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    14,
+    12
+   ],
+   "loop": false,
+   "note": "mounted on the ant; anchor = mount point (centre)"
+  },
+  "weapon_slingBomb_shot": {
+   "folder": "weapon_slingBomb_shot",
+   "frameW": 16,
+   "frameH": 16,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    8,
+    8
+   ],
+   "loop": false,
+   "hitbox": {
+    "circle": [
+     8,
+     8,
+     7
+    ]
+   }
+  },
+  "weapon_sockCloud": {
+   "folder": "weapon_sockCloud",
+   "frameW": 32,
+   "frameH": 24,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    16,
+    12
+   ],
+   "loop": false,
+   "note": "mounted on the ant; anchor = mount point (centre)"
+  },
+  "weapon_sockCloud_shot": {
+   "folder": "weapon_sockCloud_shot",
+   "frameW": 36,
+   "frameH": 24,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    18,
+    12
+   ],
+   "loop": false,
+   "hitbox": {
+    "circle": [
+     18,
+     12,
+     11
+    ]
+   }
+  },
+  "weapon_springHedgehog": {
+   "folder": "weapon_springHedgehog",
+   "frameW": 32,
+   "frameH": 24,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    16,
+    12
+   ],
+   "loop": false,
+   "note": "mounted on the ant; anchor = mount point (centre)"
+  },
+  "weapon_springHedgehog_shot": {
+   "folder": "weapon_springHedgehog_shot",
+   "frameW": 16,
+   "frameH": 16,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    8,
+    8
+   ],
+   "loop": false,
+   "hitbox": {
+    "circle": [
+     8,
+     8,
+     7
+    ]
+   }
+  },
+  "weapon_paperLasso": {
+   "folder": "weapon_paperLasso",
+   "frameW": 32,
+   "frameH": 24,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    16,
+    12
+   ],
+   "loop": false,
+   "note": "mounted on the ant; anchor = mount point (centre)"
+  },
+  "weapon_paperLasso_shot": {
+   "folder": "weapon_paperLasso_shot",
+   "frameW": 16,
+   "frameH": 16,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    8,
+    8
+   ],
+   "loop": false,
+   "hitbox": {
+    "circle": [
+     8,
+     8,
+     7
+    ]
+   }
+  },
+  "weapon_feelerLaser": {
+   "folder": "weapon_feelerLaser",
+   "frameW": 28,
+   "frameH": 16,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    14,
+    8
+   ],
+   "loop": false,
+   "note": "mounted on the ant; anchor = mount point (centre)"
+  },
+  "weapon_feelerLaser_shot": {
+   "folder": "weapon_feelerLaser_shot",
+   "frameW": 48,
+   "frameH": 12,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    24,
+    6
+   ],
+   "loop": false,
+   "hitbox": {
+    "circle": [
+     24,
+     6,
+     5
+    ]
+   }
+  },
+  "weapon_fireflyChain": {
+   "folder": "weapon_fireflyChain",
+   "frameW": 28,
+   "frameH": 28,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    14,
+    14
+   ],
+   "loop": false,
+   "note": "mounted on the ant; anchor = mount point (centre)"
+  },
+  "weapon_fireflyChain_shot": {
+   "folder": "weapon_fireflyChain_shot",
+   "frameW": 36,
+   "frameH": 24,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    18,
+    12
+   ],
+   "loop": false,
+   "hitbox": {
+    "circle": [
+     18,
+     12,
+     11
+    ]
+   }
+  },
+  "weapon_craterMortar": {
+   "folder": "weapon_craterMortar",
+   "frameW": 32,
+   "frameH": 28,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    16,
+    14
+   ],
+   "loop": false,
+   "note": "mounted on the ant; anchor = mount point (centre)"
+  },
+  "weapon_craterMortar_shot": {
+   "folder": "weapon_craterMortar_shot",
+   "frameW": 16,
+   "frameH": 16,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    8,
+    8
+   ],
+   "loop": false,
+   "hitbox": {
+    "circle": [
+     8,
+     8,
+     7
+    ]
+   }
+  },
+  "weapon_ketchupMortar": {
+   "folder": "weapon_ketchupMortar",
+   "frameW": 32,
+   "frameH": 28,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    16,
+    14
+   ],
+   "loop": false,
+   "note": "mounted on the ant; anchor = mount point (centre)"
+  },
+  "weapon_ketchupMortar_shot": {
+   "folder": "weapon_ketchupMortar_shot",
+   "frameW": 36,
+   "frameH": 24,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    18,
+    12
+   ],
+   "loop": false,
+   "hitbox": {
+    "circle": [
+     18,
+     12,
+     11
+    ]
+   }
+  },
+  "fx_splatter": {
+   "folder": "fx_splatter",
+   "frameW": 48,
+   "frameH": 40,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    24,
+    20
+   ],
+   "loop": false
+  },
+  "fx_splatter_decal": {
+   "folder": "fx_splatter_decal",
+   "frameW": 36,
+   "frameH": 12,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    18,
+    11
+   ],
+   "loop": false
+  },
+  "fx_poop": {
+   "folder": "fx_poop",
+   "frameW": 32,
+   "frameH": 24,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    16,
+    23
+   ],
+   "loop": false
+  },
+  "fx_mould": {
+   "folder": "fx_mould",
+   "frameW": 40,
+   "frameH": 36,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    20,
+    18
+   ],
+   "loop": false
+  },
+  "fx_chain": {
+   "folder": "fx_chain",
+   "frameW": 40,
+   "frameH": 36,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    20,
+    18
+   ],
+   "loop": false
+  },
+  "fx_crater": {
+   "folder": "fx_crater",
+   "frameW": 48,
+   "frameH": 28,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    24,
+    27
+   ],
+   "loop": false
+  },
+  "fx_paper": {
+   "folder": "fx_paper",
+   "frameW": 44,
+   "frameH": 40,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    22,
+    20
+   ],
+   "loop": false
+  },
+  "fx_skidmark": {
+   "folder": "fx_skidmark",
+   "frameW": 56,
+   "frameH": 16,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    28,
+    15
+   ],
+   "loop": false
+  },
+  "fx_dust": {
+   "folder": "fx_dust",
+   "frameW": 36,
+   "frameH": 28,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    18,
+    27
+   ],
+   "loop": false
+  },
+  "fx_impact": {
+   "folder": "fx_impact",
+   "frameW": 32,
+   "frameH": 32,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    16,
+    16
+   ],
+   "loop": false
+  },
+  "fx_sparks": {
+   "folder": "fx_sparks",
+   "frameW": 32,
+   "frameH": 32,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    16,
+    16
+   ],
+   "loop": false
+  },
+  "fx_smoke": {
+   "folder": "fx_smoke",
+   "frameW": 36,
+   "frameH": 32,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    18,
+    16
+   ],
+   "loop": false
+  },
+  "kart_top": {
+   "folder": "kart_top",
+   "frameW": 48,
+   "frameH": 72,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    24,
+    36
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     8,
+     6,
+     32,
+     60
+    ]
+   }
+  },
+  "kart_cockpit": {
+   "folder": "kart_cockpit",
+   "frameW": 640,
+   "frameH": 288,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    320,
+    287
+   ],
+   "loop": false,
+   "note": "first person: draw at the bottom of the screen, full width; steering wheel separate (kart_wheel_fur)"
+  },
+  "kart_wheel_fur": {
+   "folder": "kart_wheel_fur",
+   "frameW": 200,
+   "frameH": 200,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    100,
+    100
+   ],
+   "loop": false,
+   "note": "rotate with the gyro steering"
+  },
+  "or_table": {
+   "folder": "or_table",
+   "frameW": 200,
+   "frameH": 120,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    100,
+    119
+   ],
+   "loop": false,
+   "note": "close-up scene: draw the ant at about 2.5x its scroller size on this table"
+  },
+  "or_arm": {
+   "folder": "or_arm",
+   "frameW": 120,
+   "frameH": 140,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    60,
+    139
+   ],
+   "loop": false,
+   "note": "single pose; rotate the whole arm about its base in code"
+  },
+  "or_monitor": {
+   "folder": "or_monitor",
+   "frameW": 120,
+   "frameH": 100,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    60,
+    99
+   ],
+   "loop": false,
+   "note": "screen area is empty: draw the spelling task on it in code"
+  },
+  "or_dna_jar": {
+   "folder": "or_dna_jar",
+   "frameW": 48,
+   "frameH": 64,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    24,
+    63
+   ],
+   "loop": false
+  },
+  "cyborg_dosenbein": {
+   "folder": "cyborg_dosenbein",
+   "frameW": 32,
+   "frameH": 32,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    16,
+    16
+   ],
+   "loop": false,
+   "note": "overlay on the ant; anchor = attachment point (centre); position per ant frame in code"
+  },
+  "cyborg_kronkorkenKiefer": {
+   "folder": "cyborg_kronkorkenKiefer",
+   "frameW": 32,
+   "frameH": 32,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    16,
+    16
+   ],
+   "loop": false,
+   "note": "overlay on the ant; anchor = attachment point (centre); position per ant frame in code"
+  },
+  "cyborg_fahrradkettenArm": {
+   "folder": "cyborg_fahrradkettenArm",
+   "frameW": 32,
+   "frameH": 32,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    16,
+    16
+   ],
+   "loop": false,
+   "note": "overlay on the ant; anchor = attachment point (centre); position per ant frame in code"
+  },
+  "cyborg_gluehbirnenAuge": {
+   "folder": "cyborg_gluehbirnenAuge",
+   "frameW": 32,
+   "frameH": 32,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    16,
+    16
+   ],
+   "loop": false,
+   "note": "overlay on the ant; anchor = attachment point (centre); position per ant frame in code"
+  },
+  "cyborg_drahtbuegelFuehler": {
+   "folder": "cyborg_drahtbuegelFuehler",
+   "frameW": 32,
+   "frameH": 32,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    16,
+    16
+   ],
+   "loop": false,
+   "note": "overlay on the ant; anchor = attachment point (centre); position per ant frame in code"
+  },
+  "cyborg_sprungfederBauch": {
+   "folder": "cyborg_sprungfederBauch",
+   "frameW": 32,
+   "frameH": 32,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    16,
+    16
+   ],
+   "loop": false,
+   "note": "overlay on the ant; anchor = attachment point (centre); position per ant frame in code"
+  },
+  "menu_button": {
+   "folder": "menu_button",
+   "frameW": 168,
+   "frameH": 44,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    84,
+    22
+   ],
+   "loop": false,
+   "note": "empty; draw the label in code (Atkinson Hyperlegible, worn stencil look)"
+  },
+  "menu_logo": {
+   "folder": "menu_logo",
+   "frameW": 320,
+   "frameH": 84,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    160,
+    42
+   ],
+   "loop": false
   }
  },
  "backgrounds": {
@@ -688,6 +1512,15 @@
    "parallax": 1.0,
    "tile": true,
    "note": "draw at y=232; the walkable top of the pipe/asphalt is about y=246-248"
+  },
+  "menu_bg_rust": {
+   "folder": "menu_bg_rust",
+   "w": 640,
+   "h": 360,
+   "y": 0,
+   "parallax": 0,
+   "tile": false,
+   "note": "16:9, scale to cover the screen; panels are empty: title panel centre (258,97), button panels centre x 258, y 198/254/311"
   }
  }
 }

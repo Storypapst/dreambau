@@ -449,3 +449,45 @@ What changed:
   - **e, revived again:** the ant slumps on the matchbox table ("Nicht schon wieder …"); one robot arm hands him the sword, another pushes him toward the door.
 
 Finals are in `mockups/v6/`. Cost: 12 calls, about 0.65 USD. Project total about 8.66 USD.
+
+---
+
+# Game kit v2 for the native app (19 Dec 2026)
+
+Frank rated the v6 look 5 out of 5 ("genau dieses zufällige und dann trotzdem abgerundete Mega"). The map session sent the asset contract from Storypapst/kieselalarm `docs/SPEC-LEVEL1.md`:
+
+- logical height 288, ground line at y=248, feet anchor;
+- `@2x` and `@3x` PNG, one folder per animation, `manifest.json`;
+- a 3 USD cap.
+
+Output is in `game-kit-v2/`, built by `tools/kit2_build.py` and `tools/kit2_drop2.py`.
+
+All sheets are NB3 edits with the v6 cast as the reference (the operating-room and kart props use the v6 frames as references):
+
+- 3 ant sheets;
+- 2 enemy sheets;
+- the boss;
+- 4 background layers;
+- 2 weapon sheets;
+- FX;
+- kart and operating room;
+- cyborg parts.
+
+The menu background is the v6 rust-menu frame; the logo lettering is added in code. Each ant sheet is normalised on its own standing reference pose, so every sheet gives the same ant height (54 logical px).
+
+Composite check at in-game size, with the world desaturated the way the app's shader will do it. Problems found and fixed:
+
+| # | Problem | Fix |
+|---|---|---|
+| 1 | The mid-layer houses filled the whole screen; the ant was tiny next to them | Mid layer scaled to 150 logical px tall (houses about 2.8× the ant) and tiled with a cross-fade, so it has no hard seam |
+| 2 | The model painted dark magenta drop shadows under figures; the boss stood on a purple ellipse | Shadow key: `min(r,b)-g > 80` everywhere, plus a dark-purple key in the bottom band of the boss cells |
+| 3 | The second weapon sheet had English text labels under every item, and the "paper lasso" looked like a noose | One NB3 edit: labels removed; the lasso is now an open cowboy loop |
+| 4 | The menu crop cut off the bottom button | `menu_bg_rust` ships as 16:9 (640×360); the manifest gives the panel centres |
+
+Open points:
+
+- The Boule-Opas have human-like old-man faces on beetle bodies; they read as comic, but Frank should confirm.
+- The OR props are for a close-up scene (draw the ant at about 2.5×).
+- The cockpit source shows mostly the footwell, not a windscreen view.
+
+Cost of kit v2: 17 calls, about 1.33 USD of the 3 USD cap. Project total: 192 calls, about 10.03 USD.

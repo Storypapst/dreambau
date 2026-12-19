@@ -1,0 +1,3 @@
+Edit this sprite sheet. Keep every object exactly where and how it is, and keep the flat magenta background. Change only:
+1. Remove ALL text labels and captions under the objects completely, so only flat magenta remains there.
+2. Cell 5 (row 2, first): replace the hanging loop with a simple cowboy-style LASSO: a toilet-paper rope coiled around the stick with an open, round lasso loop at the end, no knot, nothing that looks like a noose. Cell 6: the same open round toilet-paper lasso loop flying, no knot.
