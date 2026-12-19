@@ -1,0 +1,5 @@
+SUBJECT: the clumsy hero ant (big worried eyes, crooked goggles, taped antenna, plasters, torn turquoise bandana, pebble pouch, thorn sword, worn sneakers), FACING RIGHT.
+GRID 3 columns x 3 rows. (1) standing idle, reference pose. (2) DEATH frame 1: hit, collapsing backwards, eyes turning into X; (3) DEATH frame 2: lying flat on his back, X-eyes, tongue out, antenna drooping, comic, no blood.
+(4) SPIN attack frame 1: spinning on one foot like a top with the sword held out, dizzy motion lines; (5) SPIN attack frame 2: the same spin from the other side, a swirl trail.
+(6) BERSERK frame 1: completely panicked frenzy, flailing the sword in every direction, steam from the antennae, eyes spiralling; (7) BERSERK frame 2: the same frenzy, different limbs, a blur of arms.
+(8) DECAY frame 1: exhausted after too many revivals, loose robot parts rattling, a bolt pops off, he slumps; (9) DECAY frame 2: falling apart comically, an arm drops off and he catches it, sighing apologetically.

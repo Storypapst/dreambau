@@ -1,0 +1,5 @@
+SUBJECT: enemies, all FACING LEFT, nasty sly crooks in the same gritty style.
+GRID 4 columns x 3 rows.
+Row 1 MISTKÄFER (a grubby dung beetle crook who loves toilet paper: a streamer of dirty toilet paper stuck to one foot and trailing behind, a smug grin, a brown stained shell, flies buzzing around): (1) walk frame A, (2) walk frame B, (3) attack: flinging a lump of muck forward, (4) death: slipping on its own toilet paper and bursting in a comic splat, X-eyes.
+Row 2 BOULE-OPA (a grumpy old grandpa beetle: white bushy eyebrows, a flat cap, cardigan, a walking stick, a pouch of rusty steel boule balls): (5) walk frame A, hobbling with the stick; (6) walk frame B; (7) attack: poking forward with the walking stick; (8) THROW: tossing a rusty boule ball underarm with a sly grin.
+Row 3: (9) BOULE-OPA death: knocked over, cap flying, comic red splat; (10) a single rusty steel boule ball, the projectile; (11) a second BOULE-OPA variant in a vest and beret, walking; (12) the beret grandpa throwing.

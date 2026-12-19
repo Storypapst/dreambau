@@ -1,0 +1,2 @@
+SUBJECT: the clumsy hero ant (big worried eyes, crooked goggles, taped antenna, plasters, torn turquoise bandana, pebble pouch, thorn sword in his hand, worn sneakers with an untied lace), FACING RIGHT.
+GRID 4 columns x 2 rows. Cell 1: standing idle, reference pose. Cells 2 to 7: a smooth, gangly, slightly flailing RUN CYCLE in six consecutive frames (contact, down, passing, up, contact other leg, passing), arms swinging, the untied lace flapping. Cell 8: the same ant standing, looking around nervously.

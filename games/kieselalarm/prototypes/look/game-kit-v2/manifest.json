@@ -1,0 +1,693 @@
+{
+ "contract": {
+  "logicalHeight": 288,
+  "groundY": 248,
+  "anchor": "feet centre (flyers: body centre), in logical px from the frame's top-left",
+  "scales": [
+   "@2x",
+   "@3x"
+  ],
+  "layout": "<name>/<name>_<NN>@2x.png and @3x.png; group per folder into a SpriteKit .atlas",
+  "hitbox": "logical px: rect [x,y,w,h] or circle [cx,cy,r]",
+  "colour": "sprites in full colour; desaturate world layers in the app"
+ },
+ "sprites": {
+  "ant_idle": {
+   "folder": "ant_idle",
+   "frameW": 80,
+   "frameH": 64,
+   "frames": 4,
+   "fps": 4,
+   "anchor": [
+    40,
+    63
+   ],
+   "loop": true,
+   "hitbox": {
+    "rect": [
+     32,
+     18,
+     16,
+     45
+    ]
+   }
+  },
+  "ant_run": {
+   "folder": "ant_run",
+   "frameW": 80,
+   "frameH": 64,
+   "frames": 6,
+   "fps": 12,
+   "anchor": [
+    40,
+    63
+   ],
+   "loop": true,
+   "hitbox": {
+    "rect": [
+     32,
+     18,
+     16,
+     45
+    ]
+   }
+  },
+  "ant_jump": {
+   "folder": "ant_jump",
+   "frameW": 80,
+   "frameH": 64,
+   "frames": 3,
+   "fps": 10,
+   "anchor": [
+    40,
+    63
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     32,
+     18,
+     16,
+     45
+    ]
+   }
+  },
+  "ant_duck": {
+   "folder": "ant_duck",
+   "frameW": 80,
+   "frameH": 64,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    40,
+    63
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     26,
+     40,
+     28,
+     23
+    ]
+   }
+  },
+  "ant_slash": {
+   "folder": "ant_slash",
+   "frameW": 80,
+   "frameH": 64,
+   "frames": 3,
+   "fps": 14,
+   "anchor": [
+    40,
+    63
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     32,
+     18,
+     16,
+     45
+    ]
+   }
+  },
+  "ant_hurt": {
+   "folder": "ant_hurt",
+   "frameW": 80,
+   "frameH": 64,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    40,
+    63
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     32,
+     18,
+     16,
+     45
+    ]
+   }
+  },
+  "ant_trip": {
+   "folder": "ant_trip",
+   "frameW": 80,
+   "frameH": 64,
+   "frames": 2,
+   "fps": 8,
+   "anchor": [
+    40,
+    63
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     32,
+     18,
+     16,
+     45
+    ]
+   }
+  },
+  "ant_death": {
+   "folder": "ant_death",
+   "frameW": 80,
+   "frameH": 64,
+   "frames": 2,
+   "fps": 6,
+   "anchor": [
+    40,
+    63
+   ],
+   "loop": false,
+   "hitbox": null
+  },
+  "ant_spin": {
+   "folder": "ant_spin",
+   "frameW": 80,
+   "frameH": 64,
+   "frames": 2,
+   "fps": 14,
+   "anchor": [
+    40,
+    63
+   ],
+   "loop": true,
+   "hitbox": {
+    "rect": [
+     32,
+     18,
+     16,
+     45
+    ]
+   }
+  },
+  "ant_berserk": {
+   "folder": "ant_berserk",
+   "frameW": 80,
+   "frameH": 64,
+   "frames": 2,
+   "fps": 14,
+   "anchor": [
+    40,
+    63
+   ],
+   "loop": true,
+   "hitbox": {
+    "rect": [
+     32,
+     18,
+     16,
+     45
+    ]
+   }
+  },
+  "ant_decay": {
+   "folder": "ant_decay",
+   "frameW": 80,
+   "frameH": 64,
+   "frames": 2,
+   "fps": 4,
+   "anchor": [
+    40,
+    63
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     32,
+     18,
+     16,
+     45
+    ]
+   }
+  },
+  "enemy_crumb_walk": {
+   "folder": "enemy_crumb_walk",
+   "frameW": 48,
+   "frameH": 32,
+   "frames": 2,
+   "fps": 8,
+   "anchor": [
+    24,
+    31
+   ],
+   "loop": true,
+   "hitbox": {
+    "circle": [
+     24,
+     20,
+     10
+    ]
+   }
+  },
+  "enemy_crumb_attack": {
+   "folder": "enemy_crumb_attack",
+   "frameW": 48,
+   "frameH": 32,
+   "frames": 1,
+   "fps": 10,
+   "anchor": [
+    24,
+    31
+   ],
+   "loop": false,
+   "hitbox": {
+    "circle": [
+     24,
+     20,
+     10
+    ]
+   }
+  },
+  "enemy_crumb_death": {
+   "folder": "enemy_crumb_death",
+   "frameW": 48,
+   "frameH": 32,
+   "frames": 1,
+   "fps": 10,
+   "anchor": [
+    24,
+    31
+   ],
+   "loop": false
+  },
+  "enemy_roach_walk": {
+   "folder": "enemy_roach_walk",
+   "frameW": 48,
+   "frameH": 44,
+   "frames": 2,
+   "fps": 8,
+   "anchor": [
+    24,
+    43
+   ],
+   "loop": true,
+   "hitbox": {
+    "rect": [
+     16,
+     10,
+     16,
+     33
+    ]
+   }
+  },
+  "enemy_roach_attack": {
+   "folder": "enemy_roach_attack",
+   "frameW": 48,
+   "frameH": 44,
+   "frames": 1,
+   "fps": 10,
+   "anchor": [
+    24,
+    43
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     16,
+     10,
+     16,
+     33
+    ]
+   }
+  },
+  "enemy_roach_death": {
+   "folder": "enemy_roach_death",
+   "frameW": 48,
+   "frameH": 44,
+   "frames": 1,
+   "fps": 10,
+   "anchor": [
+    24,
+    43
+   ],
+   "loop": false
+  },
+  "enemy_wasp_walk": {
+   "folder": "enemy_wasp_walk",
+   "frameW": 56,
+   "frameH": 48,
+   "frames": 2,
+   "fps": 14,
+   "anchor": [
+    28,
+    24
+   ],
+   "loop": true,
+   "hitbox": {
+    "circle": [
+     28,
+     24,
+     12
+    ]
+   }
+  },
+  "enemy_wasp_attack": {
+   "folder": "enemy_wasp_attack",
+   "frameW": 56,
+   "frameH": 48,
+   "frames": 1,
+   "fps": 10,
+   "anchor": [
+    28,
+    24
+   ],
+   "loop": false,
+   "hitbox": {
+    "circle": [
+     28,
+     24,
+     12
+    ]
+   }
+  },
+  "enemy_wasp_death": {
+   "folder": "enemy_wasp_death",
+   "frameW": 56,
+   "frameH": 48,
+   "frames": 1,
+   "fps": 10,
+   "anchor": [
+    28,
+    24
+   ],
+   "loop": false
+  },
+  "enemy_dung_walk": {
+   "folder": "enemy_dung_walk",
+   "frameW": 52,
+   "frameH": 44,
+   "frames": 2,
+   "fps": 8,
+   "anchor": [
+    26,
+    43
+   ],
+   "loop": true,
+   "hitbox": {
+    "rect": [
+     14,
+     12,
+     24,
+     31
+    ]
+   }
+  },
+  "enemy_dung_attack": {
+   "folder": "enemy_dung_attack",
+   "frameW": 52,
+   "frameH": 44,
+   "frames": 1,
+   "fps": 10,
+   "anchor": [
+    26,
+    43
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     14,
+     12,
+     24,
+     31
+    ]
+   }
+  },
+  "enemy_dung_death": {
+   "folder": "enemy_dung_death",
+   "frameW": 52,
+   "frameH": 44,
+   "frames": 1,
+   "fps": 10,
+   "anchor": [
+    26,
+    43
+   ],
+   "loop": false
+  },
+  "enemy_grandpa_walk": {
+   "folder": "enemy_grandpa_walk",
+   "frameW": 56,
+   "frameH": 48,
+   "frames": 2,
+   "fps": 8,
+   "anchor": [
+    28,
+    47
+   ],
+   "loop": true,
+   "hitbox": {
+    "rect": [
+     16,
+     10,
+     20,
+     37
+    ]
+   }
+  },
+  "enemy_grandpa_attack": {
+   "folder": "enemy_grandpa_attack",
+   "frameW": 56,
+   "frameH": 48,
+   "frames": 1,
+   "fps": 10,
+   "anchor": [
+    28,
+    47
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     16,
+     10,
+     20,
+     37
+    ]
+   }
+  },
+  "enemy_grandpa_throw": {
+   "folder": "enemy_grandpa_throw",
+   "frameW": 56,
+   "frameH": 48,
+   "frames": 1,
+   "fps": 10,
+   "anchor": [
+    28,
+    47
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     16,
+     10,
+     20,
+     37
+    ]
+   }
+  },
+  "enemy_grandpa_death": {
+   "folder": "enemy_grandpa_death",
+   "frameW": 56,
+   "frameH": 48,
+   "frames": 1,
+   "fps": 10,
+   "anchor": [
+    28,
+    47
+   ],
+   "loop": false
+  },
+  "enemy_grandpa_ball": {
+   "folder": "enemy_grandpa_ball",
+   "frameW": 12,
+   "frameH": 12,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    6,
+    6
+   ],
+   "loop": false,
+   "hitbox": {
+    "circle": [
+     6,
+     6,
+     5
+    ]
+   }
+  },
+  "enemy_grandpa_alt_walk": {
+   "folder": "enemy_grandpa_alt_walk",
+   "frameW": 56,
+   "frameH": 48,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    28,
+    47
+   ],
+   "loop": true,
+   "hitbox": {
+    "rect": [
+     16,
+     10,
+     20,
+     37
+    ]
+   },
+   "note": "beret variant, single frame; pair with enemy_grandpa_walk timing"
+  },
+  "enemy_grandpa_alt_throw": {
+   "folder": "enemy_grandpa_alt_throw",
+   "frameW": 56,
+   "frameH": 48,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    28,
+    47
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     16,
+     10,
+     20,
+     37
+    ]
+   }
+  },
+  "boss_king_idle": {
+   "folder": "boss_king_idle",
+   "frameW": 220,
+   "frameH": 150,
+   "frames": 2,
+   "fps": 3,
+   "anchor": [
+    110,
+    149
+   ],
+   "loop": true,
+   "hitbox": {
+    "rect": [
+     70,
+     30,
+     100,
+     100
+    ]
+   }
+  },
+  "boss_king_roll": {
+   "folder": "boss_king_roll",
+   "frameW": 220,
+   "frameH": 150,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    110,
+    149
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     70,
+     30,
+     100,
+     100
+    ]
+   }
+  },
+  "boss_king_stunned": {
+   "folder": "boss_king_stunned",
+   "frameW": 220,
+   "frameH": 150,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    110,
+    149
+   ],
+   "loop": false,
+   "hitbox": {
+    "rect": [
+     70,
+     30,
+     100,
+     100
+    ]
+   },
+   "note": "weak spots exposed"
+  },
+  "boss_king_defeated": {
+   "folder": "boss_king_defeated",
+   "frameW": 220,
+   "frameH": 150,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    110,
+    149
+   ],
+   "loop": false
+  },
+  "boss_ball": {
+   "folder": "boss_ball",
+   "frameW": 96,
+   "frameH": 96,
+   "frames": 1,
+   "fps": 1,
+   "anchor": [
+    48,
+    95
+   ],
+   "loop": false,
+   "hitbox": {
+    "circle": [
+     48,
+     48,
+     44
+    ]
+   },
+   "note": "rotate in code while it rolls; the king art already includes a ball for idle/roll poses"
+  }
+ },
+ "backgrounds": {
+  "bg_sky": {
+   "folder": "bg_sky",
+   "w": 640,
+   "h": 288,
+   "y": 0,
+   "parallax": 0.0,
+   "tile": false
+  },
+  "bg_far": {
+   "folder": "bg_far",
+   "w": 1024,
+   "h": 288,
+   "y": 0,
+   "parallax": 0.2,
+   "tile": true
+  },
+  "bg_mid": {
+   "folder": "bg_mid",
+   "w": 2048,
+   "h": 288,
+   "y": 0,
+   "parallax": 0.5,
+   "tile": true
+  },
+  "bg_ground": {
+   "folder": "bg_ground",
+   "w": 1024,
+   "h": 56,
+   "y": 232,
+   "parallax": 1.0,
+   "tile": true,
+   "note": "draw at y=232; the walkable top of the pipe/asphalt is about y=246-248"
+  }
+ }
+}

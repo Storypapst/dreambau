@@ -1,0 +1,5 @@
+SUBJECT: enemies, all FACING LEFT, nasty sly crooks in the same gritty style.
+GRID 4 columns x 3 rows.
+Row 1 KRÜMELKÄFER (a small mutated crumb beetle, purple-grey, three mismatched eyes, boils, green drool, bread crumbs stuck on its shell): (1) walk frame A, (2) walk frame B (legs alternate), (3) attack: lunging forward with its mandibles snapping, (4) death: bursting in a comic red splat with stars, X-eyes.
+Row 2 KAKERLAKE (cockroach gang member: a lanky shiny brown cockroach in cheap dark sunglasses, a gold chain, a smug grin, long twitchy antennae): (5) walk frame A, swaggering; (6) walk frame B; (7) attack: swinging a bent spoon like a club; (8) death: flipped on its back, sunglasses flying off, comic red splat.
+Row 3 POLIZEIWESPE (fat wasp cop with dented riot helmet, cracked red siren light on top, sunglasses, a toothpick, a baton): (9) flying frame A, wings up; (10) flying frame B, wings down; (11) attack: diving forward, swinging the baton, siren flashing; (12) death: crashing down spinning, helmet popping off, comic red splat.
