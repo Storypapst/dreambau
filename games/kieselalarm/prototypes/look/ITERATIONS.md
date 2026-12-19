@@ -396,3 +396,32 @@ Frank's new tickets, briefed by the map session: still frames in the trash-city 
 | 157 first person | NB3 | bottle-cap steering wheel, ant hands, four empty signs, crosshair | Hund / Walt / Wald / Hunt on the signs, tilt hint |
 
 Finals are in `mockups/*.jpg`. Cost: 20 calls, about 0.95 USD. Project total: 135 calls, about 6.72 USD.
+
+## Grittier pass (v5) after Frank's feedback (19 Dec 2026)
+
+Frank's feedback: "a notch too childish", aimed at three- to five-year-olds. He wants it punkier, run-down and more realistic, still comic. Some enemies should be mutated ("ate something wrong"), and the ant should not glow.
+
+What changed in `prompts/v5/style.txt` (appended to every frame):
+
+- target is teens: underground comic, grime, rust, duct tape, chipped paint, a muted dirty palette;
+- attitude instead of cute: squints, scars, chipped teeth;
+- **no glow, no neon outline**. The ant's player colour is now a torn turquoise bandana instead of a cyan glow outline.
+
+New cast `v5-cast-flux` (Flux 3.1, 2K) beat NB3, whose version was still too round and cute:
+
+- a lean punk ant with a taped antenna, cracked goggles and sneakers;
+- mutated beetles (three eyes, boils, green drool, extra legs);
+- a grinning chainsaw ant;
+- a wasp cop with a riot helmet, sunglasses and a baton;
+- a tumour-covered boss leaking goo.
+
+The 8 frames were regenerated with the Flux cast plus a round-3 frame as references (Flux and NB3 each). The pick per frame: 153a/153b/153c/154b Flux, 154a/156b/157 NB3, 156a Flux (the ant at the wheel of a wrecked car).
+
+A clean-up pass for the age group (NB3 edit, `prompts/v5/clean*.txt`):
+
+- **The gritty prompts produced cigarette butts and blood-like stains on furniture; both were removed.**
+- Pseudo-lettering ("PAAK", fake posters) became scribbles; banner and sign faces were left blank for real text.
+
+Text is set in Atkinson Hyperlegible (`tools/mock_text_v5.py`); 153b's touch rings are drawn in code. Finals are in `mockups/v5/`.
+
+Cost: 26 calls, about 1.30 USD. Project total: 161 calls, about 8.02 USD.
