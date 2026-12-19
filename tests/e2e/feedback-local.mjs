@@ -28,7 +28,7 @@ try {
           stop() {
             this.onresult({
               results: [
-                { isFinal: true, 0: { transcript: "Diktierter Zusatz." } },
+                { isFinal: true, 0: { transcript: calls === 3 ? "x".repeat(4000) : "Diktierter Zusatz." } },
               ],
             });
             this.onend();
@@ -193,6 +193,14 @@ try {
         await expect(page.getByLabel("Kommentar")).toHaveValue(
           /sichtbar\? Diktierter Zusatz\.$/,
         );
+        await button("Diktieren").click();
+        await button("Diktat starten").click();
+        await button("Stopp").click();
+        await expect(button("Einfügen")).toBeDisabled();
+        await page.getByLabel("Kommentar").fill("");
+        await expect(button("Einfügen")).toBeEnabled();
+        await button("Einfügen").click();
+        await expect(page.getByLabel("Kommentar")).toHaveValue("x".repeat(4000));
         await page
           .getByLabel("Kommentar")
           .fill("Erste Zeile\nKorrigierter Text zum Abstand");

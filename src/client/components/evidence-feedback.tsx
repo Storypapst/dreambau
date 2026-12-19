@@ -226,8 +226,11 @@ export function FeedbackImage({
   const [manual, setManual] = useState("");
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [overflow, setOverflow] = useState("");
+  const appendWords = (words: string) =>
+    text + (text && !/\s$/.test(text) ? " " : "") + words;
+  const insertion = appendWords(overflow);
   const voice = useFeedbackDictation(de, busy || !!overflow, (words) => {
-    const value = text + (text && !/\s$/.test(text) ? " " : "") + words;
+    const value = appendWords(words);
     if (value.length > 4000) {
       setOverflow(words);
       return;
@@ -570,9 +573,9 @@ export function FeedbackImage({
             <p>{overflow}</p>
             <Button
               size="sm"
-              disabled={text.length + overflow.length + 1 > 4000}
+              disabled={insertion.length > 4000}
               onClick={() => {
-                setText((text + " " + overflow).trim());
+                setText(insertion);
                 setOverflow("");
               }}
             >
