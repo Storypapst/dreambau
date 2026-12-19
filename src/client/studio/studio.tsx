@@ -223,7 +223,7 @@ function Board({
   }
   const info = ws?.inventory,
     all = info?.skills ?? [],
-    measured = live.sample,
+    measured = live.desktop?.sample,
     catalog = measured?.after ?? info?.catalog,
     displayed = measured
       ? all.map((x, i) => ({ ...x, start: measured.sizes[i] ?? null }))
@@ -553,7 +553,7 @@ function Board({
           {[
             [
               measured
-                ? tr("Startkatalog · CLI", "Startup catalog · CLI")
+                ? tr("Startkatalog · Desktop", "Startup catalog · Desktop")
                 : tr("Startkatalog · Import", "Startup catalog · import"),
               catalog,
             ],
@@ -828,8 +828,8 @@ function Board({
           <h2>{tr("Was sieht die KI?", "What does the AI see?")}</h2>
           <p>
             {tr(
-              "Kontext umfasst Anweisungen, Katalog, gelesene Dateien, Prompt, Verlauf und Werkzeugausgaben. Ein gekoppelter Mac misst den CLI-Katalog nach der Änderung. Die Vorschau zeigt nur ausgewählte Volltexte. Fehlende Messungen erscheinen als Strich.",
-              "Context includes instructions, catalog, files read, prompt, history and tool output. A paired Mac measures the CLI catalog after the change. Preview counts selected bodies only. Missing measurements show a dash.",
+              "Kontext umfasst Anweisungen, Katalog, gelesene Dateien, Prompt, Verlauf und Werkzeugausgaben. Desktop und CLI haben eigene Startkataloge. Die Vorschau zeigt nur ausgewählte Volltexte. Fehlende Messungen erscheinen als Strich.",
+              "Context includes instructions, catalog, files read, prompt, history and tool output. Desktop and CLI have separate startup catalogs. Preview counts selected bodies only. Missing measurements show a dash.",
             )}
           </p>
           <p>AGENTS.md · {fmt(info?.rules)} Token</p>

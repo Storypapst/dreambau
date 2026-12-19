@@ -22,6 +22,19 @@ print('published' if written else 'superseded')
 
 def observe(root, version, rows, paths, apply, ssh, write):
     from probe import codex
+    from desktop import observe_desktop
+
+    apply_archive = apply
+
+    def apply():
+        result = apply_archive()
+        if (root / "desktop-owner").exists():
+            try:
+                observe_desktop(root, version, rows, paths, ssh, write)
+                result["desktop"] = "ok"
+            except Exception as exc:
+                result["desktop"] = type(exc).__name__
+        return result
 
     state = root / "measurement.json"
     last = json.loads(state.read_text()) if state.exists() else {}
