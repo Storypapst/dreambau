@@ -486,7 +486,7 @@ Composite check at in-game size, with the world desaturated the way the app's sh
 
 Open points:
 
-- The Boule-Opas have human-like old-man faces on beetle bodies. Frank confirmed this on 19 Dec 2026 ("Ja, passt").
+- The Boule-Opas first had human-like old-man faces. Frank approved them, then his son found them weird ("auf einmal so menschlich"). They are redrawn as real grandpa beetles (insect head, mandibles, curled antennae as eyebrows, flat cap or beret) in `raw/kit2-grandpa2`; same file names and frame sizes in the kit, 0.07 USD.
 - The OR props are for a close-up scene (draw the ant at about 2.5×).
 - The cockpit source shows mostly the footwell, not a windscreen view.
 

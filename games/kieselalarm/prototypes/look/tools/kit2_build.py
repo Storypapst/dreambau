@@ -84,13 +84,13 @@ enemy("enemy_crumb", EA[0:4], 22, 48, 32, (24, 31), {"circle": [24, 20, 10]})
 enemy("enemy_roach", EA[4:8], 36, 48, 44, (24, 43), {"rect": [16, 10, 16, 33]})
 enemy("enemy_wasp", EA[8:12], 32, 56, 48, (28, 24), {"circle": [28, 24, 12]}, fps=14, flyer=True)
 enemy("enemy_dung", EB[0:4], 34, 52, 44, (26, 43), {"rect": [14, 12, 24, 31]})
-gp = EB[4:8] + EB[8:12]
-enemy("enemy_grandpa", gp, 40, 56, 48, (28, 47), {"rect": [16, 10, 20, 37]}, anims=("walk", "attack", "throw", "death"),
+GP = cells("kit2-grandpa2", 4, 2)   # v2: real beetle faces (Frank's son found the human faces weird)
+enemy("enemy_grandpa", GP, 40, 56, 48, (28, 47), {"rect": [16, 10, 20, 37]}, anims=("walk", "attack", "throw", "death"),
       idx={"walk": [0, 1], "attack": [2], "throw": [3], "death": [4]})
-emit("enemy_grandpa_ball", [EB[9]], 12, 12, 6, 6, 10 / EB[9].height, 1, {"circle": [6, 6, 5]}, loop=False, mode="centre")
-emit("enemy_grandpa_alt_walk", [EB[10]], 56, 48, 28, 47, 40 / EB[4].height * (EB[4].height / EB[10].height) * (EB[10].height / EB[4].height), 1,
-     {"rect": [16, 10, 20, 37]}, extra={"note": "beret variant, single frame; pair with enemy_grandpa_walk timing"})
-emit("enemy_grandpa_alt_throw", [EB[11]], 56, 48, 28, 47, 40 / EB[4].height, 1, {"rect": [16, 10, 20, 37]}, loop=False)
+emit("enemy_grandpa_ball", [GP[5]], 12, 12, 6, 6, 10 / GP[5].height, 1, {"circle": [6, 6, 5]}, loop=False, mode="centre")
+kg = 40 / GP[0].height
+emit("enemy_grandpa_alt_walk", [GP[6]], 56, 48, 28, 47, kg, 1, {"rect": [16, 10, 20, 37]}, extra={"note": "beret variant, single frame; pair with enemy_grandpa_walk timing"})
+emit("enemy_grandpa_alt_throw", [GP[7]], 56, 48, 28, 47, kg, 1, {"rect": [16, 10, 20, 37]}, loop=False)
 
 # ---------------- boss ----------------
 def floor_shadow(img, band=.12):
