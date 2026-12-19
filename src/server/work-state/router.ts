@@ -1,3 +1,5 @@
+import { availableSkills } from "./handover.js";
+import type { ContextStore } from "../context-studio.js";
 import { createContextService } from "./context.js";
 import express from "express";
 import { createAttentionService } from "./attention.js";
@@ -10,7 +12,7 @@ import type { WorkStateStore } from "./store.js";
 /** Must be mounted behind requireActiveHumanSession. No grants can be mutated here. */
 export function createWorkStateRouter(
   store: WorkStateStore | undefined,
-  options: { mode?: FreshnessMode } = {},
+  options: { mode?: FreshnessMode; studio?: ContextStore } = {},
 ) {
   const router = express.Router();
   const attention = store ? createAttentionService(store, options) : undefined;
@@ -36,6 +38,10 @@ export function createWorkStateRouter(
   );
   router.get("/repositories", (_req, res) => res.json({ items: store!.listRepositories(scope(res)) }));
   router.get("/pulls", (req, res) => res.json(store!.listPullRequests(scope(res), req.query)));
+  router.get("/skills", (_req, res) => res.json({ items: availableSkills(options.studio, scope(res)) }));
+  router.put("/items/:id/ticket", (req, res) =>
+    res.json(store!.updateTicket(scope(res), String(req.params.id), req.body)),
+  );
   router.get("/items", (_req, res) => res.json({ items: store!.listWorkItems(scope(res)) }));
   router.post("/items", (req, res) => res.status(201).json(store!.createWorkItem(scope(res), req.body)));
   router.get("/items/:id", (req, res) => res.json(store!.getWorkItem(scope(res), String(req.params.id))));
@@ -70,6 +76,9 @@ export function createContextRoutes(
     service = store ? createContextService(store, options) : undefined;
   const scope = (res: express.Response) => res.locals.workStateScope as RepoScope;
   router.get("/context/attention", (req, res) => res.json(service!.summary(scope(res), req.query)));
+  router.get("/items/:id/handover", (req, res) =>
+    res.json(service!.handoverPage(scope(res), String(req.params.id), req.query)),
+  );
   router.get("/items/:id/context", (req, res) =>
     res.json(service!.resume(scope(res), String(req.params.id))),
   );

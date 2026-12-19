@@ -156,7 +156,7 @@ test("local scoped dashboard, copy, ticket persistence and PR list", async ({ pa
     const tickets = page.getByRole("heading", { name: "Interne Tickets" }).locator("../..");
     if (snap) await tickets.screenshot({ path: join(snap, "Tickets.png") });
     await tickets.getByRole("button", { name: /Mehr · Codex/ }).click();
-    await page.getByRole("menuitem", { name: "Kontext kopieren" }).click();
+    await page.getByRole("menuitem", { name: "Übergabe kopieren" }).click();
     await expect(tickets.getByRole("status").first()).toBeVisible();
     await tickets.getByRole("button", { name: "Mehr · Tickets", exact: true }).click();
     await page.getByRole("menuitem", { name: "Pull Requests" }).click();
@@ -179,7 +179,7 @@ test("local scoped dashboard, copy, ticket persistence and PR list", async ({ pa
     });
     await page.route(listUrl, resolveList, { times: 1 });
     await page.route(
-      listUrl + "/*/context",
+      listUrl + "/*/handover?*",
       (route) => route.fulfill({ status: 403, json: { error: "scope_denied" } }),
       { times: 1 },
     );
@@ -187,7 +187,7 @@ test("local scoped dashboard, copy, ticket persistence and PR list", async ({ pa
     const list = await pendingList;
     const authorized = await list.fetch();
     await tickets.getByRole("button", { name: /Mehr · Codex/ }).click();
-    await page.getByRole("menuitem", { name: "Kontext kopieren" }).click();
+    await page.getByRole("menuitem", { name: "Übergabe kopieren" }).click();
     await expect(status).toHaveCount(0);
     await list.fulfill({ response: authorized });
     await expect.poll(() => list.request().failure()?.errorText).toContain("ERR_ABORTED");

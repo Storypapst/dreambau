@@ -506,7 +506,7 @@ export function createApp(options: AppOptions = {}) {
       if (!req.is("application/json")) return res.status(415).json({ error: "json_required" });
     }
     next();
-  }, requireActiveHumanSession, createWorkStateRouter(options.workStateStore));
+  }, requireActiveHumanSession, createWorkStateRouter(options.workStateStore, { studio: database.contextStudio }));
 
   api.use("/v1", createTestAccessRouter({
     identities: machineIdentitySource,

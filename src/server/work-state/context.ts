@@ -1,3 +1,4 @@
+import { handover } from "./handover.js";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { createAttentionService, attentionQuerySchema } from "./attention.js";
@@ -173,6 +174,23 @@ export function createContextService(
         if (rows.length && !items.length) throw new WorkStateError(422, "projection_too_large");
         return result();
       });
+    },
+    handoverPage(scope: RepoScope, id: string, input: unknown = {}) {
+      const { cursor, revision, locale } = pageQuery
+        .extend({ locale: z.enum(["de", "en"]).default("de") })
+        .parse(input);
+      const result = handover(store, scope, id, locale);
+      const hash = createHash("sha256").update(result.markdown).digest("hex");
+      if ((cursor > 0 || revision) && revision !== hash) throw new WorkStateError(409, "version_conflict");
+      const pages = chunks(result.markdown, 9000, 10500);
+      if (cursor >= pages.length) throw new WorkStateError(400, "invalid_cursor");
+      return {
+        id,
+        version: result.version,
+        markdown: pages[cursor],
+        revision: hash,
+        nextCursor: cursor + 1 < pages.length ? cursor + 1 : null,
+      };
     },
     resume(scope: RepoScope, id: string) {
       return store.readSnapshot(() => {

@@ -1,3 +1,4 @@
+import { readHandover } from "./read-handover.js";
 import { execFileSync } from "node:child_process";
 import { readFileSync, realpathSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -11,7 +12,7 @@ interface Dependencies extends Omit<MachineHttpDependencies, "service"> {
   writeError?: (v: string) => void;
 }
 const help =
-  "work-state attention [--project oriso --limit 25 --cursor 0]\nwork-state resume ITEM_ID [--checkout PATH]\nwork-state detail PR_NUMBER --repo REPO_ID --section overview|checks|reviews|threads\nwork-state text ITEM_ID --section FIELD [--cursor N --version N]\nwork-state checkpoint ITEM_ID --input FILE --idempotency-key KEY\nAdd --markdown to wrap the result as a handoff prompt. Use WORK_STATE_IDENTITY or --identity with its own work-state credential.\n";
+  "work-state attention [--project oriso --limit 25 --cursor 0]\nwork-state resume ITEM_ID [--checkout PATH]\nwork-state handover ITEM_ID [--markdown]\nwork-state detail PR_NUMBER --repo REPO_ID --section overview|checks|reviews|threads\nwork-state text ITEM_ID --section FIELD [--cursor N --version N]\nwork-state checkpoint ITEM_ID --input FILE --idempotency-key KEY\nAdd --markdown to wrap the result as a handoff prompt. Use WORK_STATE_IDENTITY or --identity with its own work-state credential.\n";
 const packetSchema = z
   .object({
     branch: z.string().nullable().optional(),
@@ -113,7 +114,7 @@ function parse(args: string[]) {
   }
   const [command, id] = pos;
   if (
-    !["attention", "resume", "checkpoint", "detail", "text"].includes(command) ||
+    !["attention", "resume", "handover", "checkpoint", "detail", "text"].includes(command) ||
     pos.length !== (command === "attention" ? 1 : 2)
   )
     throw new CommandError(help);
@@ -140,6 +141,7 @@ function parse(args: string[]) {
     path = "/attention";
     copy(["limit", "cursor", "view", "repo", "person", "priority", "reason"]);
   }
+  if (command === "handover") path = `/items/${encodeURIComponent(id)}/handover`;
   if (command === "resume") path = `/items/${encodeURIComponent(id)}/context`;
   if (command === "text") {
     if (!options.section) throw new CommandError("--section required");
@@ -225,6 +227,15 @@ export async function runWorkStateCli(args: string[], deps: Dependencies) {
         service: "work-state",
       }),
       base = deps.baseUrl.replace(/\/$/, "");
+    if (r.command === "handover") {
+      const text = await readHandover(async (query) =>
+        jsonWithin(
+          await http.fetch(base + r.path + query, { signal: AbortSignal.timeout(15000), redirect: "error" }),
+        ),
+      );
+      deps.write(markdown ? text : JSON.stringify({ markdown: text }) + "\n");
+      return 0;
+    }
     const result = await jsonWithin(
       await http.fetch(base + r.path, {
         method: r.method,

@@ -1,3 +1,4 @@
+import { ticketSchema, ticketUpdate, issueTree, type IssueNode } from "./ticket.js";
 import Database from "better-sqlite3";
 import { GitHubReader } from "./github.js";
 import { createWorkStateSources } from "./sources.js";
@@ -100,6 +101,11 @@ export function createWorkStateStore(path: string, options: { existingOnly?: boo
       id TEXT PRIMARY KEY, project TEXT NOT NULL CHECK(project='oriso'), goal TEXT NOT NULL, owner TEXT, priority TEXT,
       state TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS ticket_details (
+      item_id TEXT PRIMARY KEY REFERENCES work_items(id), parent_id TEXT REFERENCES work_items(id),
+      epic INTEGER NOT NULL, payload TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS ticket_children ON ticket_details(parent_id);
     CREATE TABLE IF NOT EXISTS work_item_links (
       item_id TEXT NOT NULL REFERENCES work_items(id), repository_id TEXT NOT NULL REFERENCES repositories(id),
       kind TEXT NOT NULL, number INTEGER, UNIQUE(item_id,repository_id,kind,number)
@@ -224,6 +230,9 @@ export function createWorkStateStore(path: string, options: { existingOnly?: boo
         url: `https://github.com/${repo.full_name}${link.kind === "repository" ? "" : `/${link.kind === "pull" ? "pull" : "issues"}/${link.number}`}`,
       };
     });
+    const detail = sqlite
+      .prepare("SELECT parent_id,epic,payload FROM ticket_details WHERE item_id=?")
+      .get(id) as { parent_id: string | null; epic: number; payload: string } | undefined;
     const checkpointRow = sqlite
       .prepare("SELECT payload FROM checkpoints WHERE item_id=? ORDER BY version DESC LIMIT 1")
       .get(id) as JsonRow | undefined;
@@ -242,6 +251,9 @@ export function createWorkStateStore(path: string, options: { existingOnly?: boo
     return {
       id: row.id,
       project: row.project,
+      parentId: detail?.parent_id && access.itemAllowed(scope, detail.parent_id) ? detail.parent_id : null,
+      epic: Boolean(detail?.epic),
+      brief: ticketSchema.parse(detail ? JSON.parse(detail.payload) : {}),
       goal: row.goal,
       owner: row.owner,
       priority: row.priority,
@@ -285,6 +297,26 @@ export function createWorkStateStore(path: string, options: { existingOnly?: boo
         "INSERT INTO work_item_history(item_id,version,kind,author_id,created_at,payload) VALUES(?,?,?,?,?,?)",
       )
       .run(id, version, kind, actorId, at, JSON.stringify(payload));
+  }
+  function setDetail(id: string, parent: string | null, epic: boolean, brief: unknown) {
+    // All hierarchy writes are in immediate transactions. A hidden ancestor is never returned.
+    if (
+      parent &&
+      sqlite
+        .prepare(
+          `WITH RECURSIVE ancestors(id) AS (
+        SELECT ? UNION SELECT d.parent_id FROM ticket_details d JOIN ancestors a ON a.id=d.item_id WHERE d.parent_id IS NOT NULL
+      ) SELECT 1 FROM ancestors WHERE id=?`,
+        )
+        .get(parent, id)
+    )
+      throw new WorkStateError(400, "invalid_parent");
+    sqlite
+      .prepare(
+        `INSERT INTO ticket_details(item_id,parent_id,epic,payload) VALUES(?,?,?,?)
+      ON CONFLICT(item_id) DO UPDATE SET parent_id=excluded.parent_id,epic=excluded.epic,payload=excluded.payload`,
+      )
+      .run(id, parent, Number(epic), JSON.stringify(brief));
   }
   function assertExpectedVersion(input: unknown, actual: number) {
     const version =
@@ -668,6 +700,87 @@ export function createWorkStateStore(path: string, options: { existingOnly?: boo
         }));
       })();
     },
+    ticketChildren(scope: RepoScope, id: string) {
+      return sqlite.transaction(() => {
+        const parsed = access.assertItem(scope, id);
+        const rows = sqlite
+          .prepare(
+            `SELECT w.id, w.goal, w.state FROM ticket_details d JOIN work_items w ON d.item_id=w.id
+          WHERE d.parent_id=? ORDER BY w.created_at,w.rowid`,
+          )
+          .all(id) as Pick<ItemRow, "id" | "goal" | "state">[];
+        return rows.filter((row) => access.itemAllowed(parsed, row.id));
+      })();
+    },
+    updateTicket(scope: RepoScope, id: string, input: unknown) {
+      return sqlite
+        .transaction(() => {
+          const actor = access.assertItem(scope, id);
+          assertExpectedVersion(input, currentVersion(id));
+          const value = ticketUpdate.parse(input);
+          if (value.parentId) access.assertItem(actor, value.parentId);
+          const oldParent = sqlite
+            .prepare("SELECT parent_id FROM ticket_details WHERE item_id=?")
+            .pluck()
+            .get(id) as string | null | undefined;
+          const parent = value.parentId === undefined ? (oldParent ?? null) : value.parentId;
+          setDetail(id, parent, value.epic, value.brief);
+          const at = new Date().toISOString();
+          sqlite.prepare("UPDATE work_items SET version=version+1,updated_at=? WHERE id=?").run(at, id);
+          history(id, value.expectedVersion + 1, "ticket", actor.actorId, at, value);
+          return readItem(actor, id);
+        })
+        .immediate();
+    },
+    // Operator-only, create missing issues without replacing local edits or inferring new grants.
+    importIssueTree(repositoryId: string, fullName: string, input: IssueNode[]) {
+      const nodes = issueTree.parse(input);
+      return sqlite
+        .transaction(() => {
+          const repo = repository(repositoryId);
+          if (!repo?.active || repo.full_name !== fullName)
+            throw new WorkStateError(409, "repository_identity_changed");
+          const ids = new Map<number, string>();
+          const created: number[] = [];
+          const linked = sqlite.prepare(
+            "SELECT item_id FROM work_item_links WHERE kind='issue' AND repository_id=? AND number=?",
+          );
+          for (const node of nodes) {
+            const parent = node.parent === null ? null : ids.get(node.parent);
+            if (parent === undefined || ids.has(node.number)) throw new WorkStateError(400, "invalid_tree");
+            const existing = linked.pluck().all(repositoryId, node.number) as string[];
+            if (existing.length > 1) throw new WorkStateError(409, "ambiguous_issue_link");
+            const id = existing[0] ?? randomUUID();
+            ids.set(node.number, id);
+            const at = new Date().toISOString();
+            if (existing.length) {
+              // A previously linked ticket may not have any notes yet. Seed only once.
+              if (!sqlite.prepare("SELECT 1 FROM ticket_details WHERE item_id=?").get(id)) {
+                setDetail(id, parent, node.epic, node.brief);
+                sqlite.prepare("UPDATE work_items SET version=version+1,updated_at=? WHERE id=?").run(at, id);
+                history(id, currentVersion(id), "ticket", "github-import", at, {
+                  parentId: parent,
+                  epic: node.epic,
+                  brief: node.brief,
+                });
+              }
+              continue;
+            }
+            const links = [{ repositoryId, kind: "issue" as const, number: node.number }];
+            sqlite
+              .prepare(
+                "INSERT INTO work_items(id,project,goal,state,created_at,updated_at) VALUES(?,?,?,?,?,?)",
+              )
+              .run(id, repo.project, node.title, node.closed ? "done" : "open", at, at);
+            setLinks(id, links);
+            setDetail(id, parent, node.epic, node.brief);
+            history(id, 1, "created", "github-import", at, { links, goal: node.title });
+            created.push(node.number);
+          }
+          return { created, existing: nodes.length - created.length };
+        })
+        .immediate();
+    },
     createWorkItem(scope: RepoScope, input: WorkItemInput) {
       const value = workItemSchema.parse(input);
       return sqlite
@@ -693,7 +806,7 @@ export function createWorkStateStore(path: string, options: { existingOnly?: boo
       return sqlite.transaction(() => {
         const parsed = scopeSchema.parse(scope);
         const rows = sqlite
-          .prepare("SELECT id FROM work_items WHERE project=? ORDER BY created_at,id")
+          .prepare("SELECT id FROM work_items WHERE project=? ORDER BY created_at,rowid")
           .all(parsed.project) as Array<{ id: string }>;
         return rows
           .filter((row) => access.itemAllowed(parsed, row.id))
