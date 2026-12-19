@@ -1,4 +1,5 @@
 """Adapter for the existing single-user Mac archive worker, inside its lock."""
+
 import json
 import time
 from pathlib import Path
@@ -21,40 +22,72 @@ print('published' if written else 'superseded')
 
 def observe(root, version, rows, paths, apply, ssh, write):
     from probe import codex
-    state = root / 'measurement.json'
+
+    state = root / "measurement.json"
     last = json.loads(state.read_text()) if state.exists() else {}
-    if last.get('version') == version and last.get('published'):
+    if last.get("version") == version and last.get("published"):
         return apply()
-    if last.get('version') != version:
-        previous = {(g,n): value for g,n,value in last.get('modes', [])}
-        modes = [[g,n,m == 'archive'] for g,n,m in rows]
-        cwd = Path.home() / 'ORISO'
-        changed = any((g,n) in previous and previous[g,n] != value for g,n,value in modes)
-        pre = root / 'before.json'
+    if last.get("version") != version:
+        prior = (
+            last["prior"] if last.get("applied") == version else last.get("modes", [])
+        )
+        previous = {(g, n): value for g, n, value in prior}
+        modes = [[g, n, m == "archive"] for g, n, m in rows]
+        cwd = Path.home() / "ORISO"
+        changed = any(
+            (g, n) in previous and previous[g, n] != value for g, n, value in modes
+        )
+        pre = root / "before.json"
         try:
             before = None
             if changed:
                 saved = json.loads(pre.read_text()) if pre.exists() else {}
-                if saved.get('version') != version:
-                    saved = dict(version=version, sample=measure(codex,cwd))
-                    write(pre,json.dumps(saved))
-                before = saved['sample']
+                if saved.get("version") != version:
+                    saved = dict(version=version, sample=measure(codex, cwd))
+                    write(pre, json.dumps(saved))
+                before = saved["sample"]
         except Exception:
             # The archive still works when the tokenizer or CLI is unavailable.
             before = None
         result = apply()
-        after = measure(codex,cwd)
-        report = receipt(before or after, after, rows, previous, paths, int(time.time()*1000))
+        try:
+            after = measure(codex, cwd)
+        except Exception:
+            # Retry this version against its original baseline. Later edits
+            # start from the modes already applied, even if sampling failed.
+            write(
+                state,
+                json.dumps(
+                    dict(
+                        applied=version,
+                        modes=modes,
+                        prior=(
+                            last.get("prior")
+                            if last.get("applied") == version
+                            else last.get("modes", [])
+                        ),
+                    )
+                ),
+            )
+            raise
+        report = receipt(
+            before or after, after, rows, previous, paths, int(time.time() * 1000)
+        )
         if before is None:
-            report['before'] = None
-        last = dict(version=version,modes=modes,report=report,published=False)
-        write(state,json.dumps(last))
+            report["before"] = None
+        last = dict(version=version, modes=modes, report=report, published=False)
+        write(state, json.dumps(last))
     else:
         result = apply()
-    prefix = (root / 'receipt-owner.py').read_text()
-    code = prefix + '\nversion,report=json.loads(' + repr(json.dumps([version,last['report']])) + ')\n'
-    if ssh(code + PUBLISH) not in ('published','superseded'):
-        raise RuntimeError('missing receipt acknowledgement')
-    last['published'] = True
-    write(state,json.dumps(last))
+    prefix = (root / "receipt-owner.py").read_text()
+    code = (
+        prefix
+        + "\nversion,report=json.loads("
+        + repr(json.dumps([version, last["report"]]))
+        + ")\n"
+    )
+    if ssh(code + PUBLISH) not in ("published", "superseded"):
+        raise RuntimeError("missing receipt acknowledgement")
+    last["published"] = True
+    write(state, json.dumps(last))
     return result

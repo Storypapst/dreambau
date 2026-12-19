@@ -127,7 +127,7 @@ export class ContextStore {
     project: string,
     scope: string,
     expected: number,
-    value: Workspace | Assignment,
+    value: Workspace | Assignment | z.infer<typeof measurement>,
   ) {
     const body = JSON.stringify(value);
     return (
@@ -172,6 +172,7 @@ export function studioRouter(store: ContextStore, users: () => HumanUser[]) {
     const result = measurement.safeParse(body);
     res.json({
       version,
+      paired: measured > 0,
       measurement: measured === version && result.success ? result.data : null,
     });
   });

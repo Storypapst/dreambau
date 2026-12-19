@@ -9,7 +9,7 @@ type Sample = {
   sizes: (number | null)[];
   changes: { index: number; archived: boolean; confirmed: boolean }[];
 };
-type Result = { version: number; measurement: Sample | null };
+type Result = { paired: boolean; version: number; measurement: Sample | null };
 type Estimate = { version: number; name: string; delta: number | null };
 
 export function useMeasurement(url: string, version: number | undefined) {
@@ -31,7 +31,7 @@ export function useMeasurement(url: string, version: number | undefined) {
         });
         if (ctrl.signal.aborted) return;
         set(data);
-        if (data.version !== version || data.measurement) {
+        if (!data.paired || data.version !== version || data.measurement) {
           clearTimeout(timeout);
           return;
         }
@@ -47,11 +47,13 @@ export function useMeasurement(url: string, version: number | undefined) {
       clearTimeout(timer);
     };
   }, [url, version]);
+  const saving = !!estimate && estimate.version === (version ?? 0) + 1;
   return {
-    sample: result?.version === version ? result?.measurement : null,
+    paired: result?.paired === true,
+    sample: !saving && result?.version === version ? result?.measurement : null,
     stale: !!result && result.version > (version ?? 0),
     slow,
-    estimate: estimate?.version === version ? estimate : null,
+    estimate: saving || estimate?.version === version ? estimate : null,
     preview,
   };
 }

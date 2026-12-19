@@ -156,8 +156,12 @@ function Board({
     [body, D] = useState(""),
     [manual, M] = useState("");
   const base = "/context-studio/" + p + "/" + scope;
-  const paired = p === "oriso" && scope === "private" && !!ws?.inventory;
-  const live = useMeasurement(paired ? base + "/measurement" : "", ws?.version);
+  const eligible = p === "oriso" && scope === "private" && !!ws?.inventory;
+  const live = useMeasurement(
+    eligible ? base + "/measurement" : "",
+    ws?.version,
+  );
+  const paired = eligible && live.paired;
   const problem = tr(
     "Zugriff oder Speichern fehlgeschlagen. Prüfe das Dateiformat und lade bei Konflikten neu.",
     "Access or save failed. Check the file format and reload if another edit was saved.",
@@ -203,6 +207,7 @@ function Board({
         );
       toast.success(tr("Gespeichert", "Saved"));
     } catch {
+      live.preview(undefined);
       E(problem);
     } finally {
       B(false);
@@ -223,7 +228,9 @@ function Board({
     displayed = measured
       ? all.map((x, i) => ({ ...x, start: measured.sizes[i] ?? null }))
       : all,
-    active = all.filter((x) => isActive(x.mode, selected.includes(key(x))));
+    active = displayed.filter((x) =>
+      isActive(x.mode, selected.includes(key(x))),
+    );
   const inactive = displayed.filter(
     (x) => !isActive(x.mode, selected.includes(key(x))),
   );
